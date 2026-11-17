@@ -519,14 +519,19 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// black there made a gray background flash black on image changes.
     /// The translucent background shows the windows behind through a blur; in full screen nothing is behind the
     /// window, so it is black there (docs/UI_SPEC.md §10). `fullScreen` overrides the state during a transition.
+    /// The window stays opaque even then: a `.behindWindow` effect view samples the windows behind an opaque window
+    /// just the same, and a non-opaque titled window made WindowServer recompute its shadow from the content on
+    /// every frame (about 50–100% GPU on an M1 driving 5K, measured; Quick Look's window is opaque too).
     func applyBackground(fullScreen: Bool? = nil) {
         OverlayBackground.apply(.init(clearGlass: settings.barClearGlass, tint: settings.barTint))
         let translucent = settings.background == .translucent && !(fullScreen ?? isFullScreen)
         setBackdrop(visible: translucent)
         metalView.transparent = translucent
-        window.isOpaque = !translucent
+        window.isOpaque = true
         if translucent {
-            window.backgroundColor = .clear
+            // Never seen: the effect view covers the whole content. Any color with alpha < 1 would make AppKit treat
+            // the window as non-opaque again.
+            window.backgroundColor = .black
             content.layer?.backgroundColor = NSColor.clear.cgColor
         } else {
             let rgb = settings.background.rgb

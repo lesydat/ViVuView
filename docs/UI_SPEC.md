@@ -255,7 +255,7 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 | | Thoát app khi đóng cửa sổ | **Bật** / Tắt |
 | **Hiển thị** | Kích thước 100% | **Point** / Pixel |
 | | Khi mở ảnh | **Vừa màn hình, tối đa 100%** / Luôn vừa màn hình / Luôn 100% |
-| | Nền | Đen / Xám đậm / Xám / Xám nhạt / Nửa trong suốt / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Nửa trong suốt: các cửa sổ phía sau hiện qua một lớp làm mờ tối (`NSVisualEffectView` `.behindWindow`, `.hudWindow`); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là đen |
+| | Nền | Đen / Xám đậm / Xám / Xám nhạt / Nửa trong suốt / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Nửa trong suốt: các cửa sổ phía sau hiện qua một lớp làm mờ tối (`NSVisualEffectView` `.behindWindow`, `.hudWindow`), cửa sổ vẫn đục (cửa sổ có thanh tiêu đề mà không đục khiến WindowServer tính lại bóng liên tục, gần 100% GPU, BENCH.md); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là đen |
 | | Status bar | **Khi rê chuột** / Luôn hiện / Không bao giờ |
 | | Click lên ảnh để ghim status bar | Bật / **Tắt** (chỉ dùng được khi Status bar = Khi rê chuột) |
 | | Kính lỏng (thanh tiêu đề, status bar và các thanh nổi; chỉ macOS 26+, macOS 14–15 dùng kính mờ kiểu cũ) | Mờ / **Trong** — hai biến thể Liquid Glass của Apple (`NSGlassEffectView.Style` `.regular` / `.clear`); "kính mờ" là vật liệu cũ, không phải tên của biến thể regular |
