@@ -21,6 +21,7 @@ swift build                      # debug (cần Vendor/: chạy Scripts/build-li
 swift test                       # Swift Testing: ViVuCoreTests, ViVuRenderTests
 Scripts/build-libtiff.sh         # libtiff/libjpeg-turbo/zstd tĩnh universal vào Vendor/ (cần cmake; bundle.sh tự gọi)
 Scripts/bundle.sh                # build/ViVuView.app, universal arm64 + x86_64, ký ad-hoc, kiểm otool -L
+Scripts/dmg.sh [--no-build]      # bundle.sh rồi đóng build/ViVuView-<phiên bản>.dmg (kéo thả vào Applications)
 build/ViVuView.app/Contents/MacOS/ViVuView --script Tests/Scripts/smoke.txt          # smoke, ghi build/smoke/*.png
 arch -x86_64 build/ViVuView.app/Contents/MacOS/ViVuView --script Tests/Scripts/smoke.txt  # lát Intel qua Rosetta
 Scripts/strings.sh               # cập nhật Resources/Localizable.xcstrings từ mã nguồn, liệt kê chuỗi thiếu bản dịch ở từng ngôn ngữ (12 ngôn ngữ, UI_SPEC §12)
