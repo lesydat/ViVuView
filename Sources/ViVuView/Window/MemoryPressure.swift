@@ -28,21 +28,42 @@ final class MemoryPressureWatcher {
 
 extension ViewerController {
     func memoryPressureChanged(_ level: MemoryPressureWatcher.Level) {
-        let tileBudget = settings.tileMemoryMB << 20
+        applyMemoryBudgets()
         switch level {
         case .normal:
-            detail.tiles.setBudget(tileBudget)
-            thumbs.setBudget(megabytes: settings.effectiveThumbnailMemoryMB)
+            break
         case .warning:
-            detail.tiles.setBudget(tileBudget / 2)
-            thumbs.setBudget(megabytes: settings.effectiveThumbnailMemoryMB / 2)
             dropSlots(keeping: 2)
         case .critical:
-            detail.tiles.setBudget(tileBudget / 4)
-            thumbs.setBudget(megabytes: 32)
             thumbs.clearTextures()
             dropSlots(keeping: 1)
             animation.frames = animation.frames.filter { $0.key == animation.index }
+            // The RAM pyramid of a large image (up to 1/8 of the Mac's memory) goes too unless its tiles are on
+            // screen right now; zooming in again rebuilds it.
+            if !needsDetail, detail.source is RAMPyramidSource {
+                detail.source = nil
+                detail.dwelled = false
+                detail.tiles.removeAll()
+                metalView.setNeedsRender()
+            }
+        }
+    }
+
+    /// Cache budgets from the settings, reduced while the system is short of memory. Also called when a setting
+    /// changes, so that does not lift the reduction.
+    func applyMemoryBudgets() {
+        let tileBudget = settings.tileMemoryMB << 20
+        let thumbMB = settings.effectiveThumbnailMemoryMB
+        switch memoryLevel {
+        case .normal:
+            detail.tiles.setBudget(tileBudget)
+            thumbs.setBudget(megabytes: thumbMB)
+        case .warning:
+            detail.tiles.setBudget(tileBudget / 2)
+            thumbs.setBudget(megabytes: thumbMB / 2)
+        case .critical:
+            detail.tiles.setBudget(tileBudget / 4)
+            thumbs.setBudget(megabytes: min(thumbMB, 32))
         }
     }
 

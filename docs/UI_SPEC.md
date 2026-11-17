@@ -129,7 +129,9 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 | Esc | Đóng panel thông tin → thoát Gallery → thoát fullscreen → đóng cửa sổ |
 | `?` · ⌘/ | Bảng phím tắt (mục 6.1) |
 
-Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery).
+Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery). Mục menu làm mờ khi lệnh không làm gì lúc đó (không có ảnh, không phải ảnh động, không phải TIFF kéo giãn được) và có dấu ✓ cho các lệnh bật/tắt đang bật (Thông tin, Filmstrip, Gallery, Toàn màn hình, Theo kích thước ảnh, Kéo giãn, Phát). Menu Xem có thêm Kéo giãn tương phản (E), Phát/tạm dừng, Khung trước/sau.
+
+Bố cục bàn phím không phải chữ Latin (Nga, Hàn, Nhật kana…): phím chữ đọc theo bố cục Latin của người dùng ở cùng vị trí phím, như macOS làm với phím ⌘ (phím F gõ ra "а" trên bàn phím Nga vẫn là toàn màn hình). Gõ-tìm trong Gallery vẫn dùng ký tự thật để tìm tên file bằng mọi chữ viết.
 
 ### 6.1 Bảng phím tắt
 
@@ -221,7 +223,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
   3. **Máy ảnh:** hãng/model, ống kính, tiêu cự, khẩu độ, tốc độ, ISO, bù phơi sáng, flash, cân bằng trắng.
   4. **Vị trí:** bản đồ nhỏ 160pt + toạ độ (click → mở Maps). Chỉ khi ảnh có GPS.
   5. **Hiển thị:** mức zoom, độ phân giải đang hiển thị (với ảnh khổng lồ: level và trạng thái nạp), số khung (ảnh động).
-- Mọi giá trị chọn và copy được. `I` hoặc Esc để đóng; trạng thái mở/đóng được nhớ.
+- Mọi giá trị chọn và copy được: nhấp vào giá trị thì panel nhận bàn phím, ⌘C chép chữ đang chọn (không phải ảnh), ⌘A chọn cả giá trị; phím khác trả bàn phím về cửa sổ xem ảnh. `I` hoặc Esc để đóng; trạng thái mở/đóng được nhớ.
 
 ## 10. Cửa sổ cấu hình (⌘,)
 

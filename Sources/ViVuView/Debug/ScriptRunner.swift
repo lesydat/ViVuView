@@ -102,13 +102,17 @@ final class ScriptRunner {
             }
             view.cacheDisplay(in: view.bounds, to: rep)
             // Glass and blur do not render into bitmaps: put the picture on a dark backdrop.
-            let out = NSImage(size: view.bounds.size)
-            out.lockFocus()
-            NSColor(white: 0.14, alpha: 1).setFill()
-            view.bounds.fill()
-            rep.draw(in: view.bounds)
-            out.unlockFocus()
-            guard let cg = out.cgImage(forProposedRect: nil, context: nil, hints: nil) else { throw ScriptError.message("capture") }
+            guard let shot = rep.cgImage,
+                  let context = CGContext(data: nil, width: shot.width, height: shot.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                throw ScriptError.message("capture")
+            }
+            let all = CGRect(x: 0, y: 0, width: shot.width, height: shot.height)
+            context.setFillColor(gray: 0.14, alpha: 1)
+            context.fill(all)
+            context.draw(shot, in: all)
+            guard let cg = context.makeImage() else { throw ScriptError.message("capture") }
             try Self.write(cg, to: path)
         case .snapshotFilmstrip(let path):
             try await settle()
@@ -125,6 +129,14 @@ final class ScriptRunner {
             try FileManager.default.createDirectory(at: URL(fileURLWithPath: path).deletingLastPathComponent(), withIntermediateDirectories: true)
             try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
             print("snapshot: \(path)")
+        case .copyFile(let from, let to):
+            // Files changing on disk under the viewer (folder watcher tests).
+            let destination = URL(fileURLWithPath: to)
+            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(at: destination)
+            try FileManager.default.copyItem(at: URL(fileURLWithPath: from), to: destination)
+        case .removeFile(let path):
+            try? FileManager.default.removeItem(at: URL(fileURLWithPath: path))
         case .expect(let text):
             let state = viewer.scriptState()
             guard state.contains(text) else { throw ScriptError.message("expected \"\(text)\" in: \(state)") }
@@ -161,6 +173,8 @@ enum ScriptCommand: Equatable {
     case snapshotFilmstrip(String)
     case makeFixture(String, PixelSize)
     case snapshotWindow(String, String)
+    case copyFile(String, String)
+    case removeFile(String)
 }
 
 enum ScriptParser {
@@ -191,6 +205,11 @@ enum ScriptParser {
                 let parts = rest.split(separator: " ", maxSplits: 1).map(String.init)
                 guard parts.count == 2 else { throw ScriptError.badLine(index + 1, line) }
                 command = .snapshotWindow(parts[0], parts[1])
+            case ("copy-file", let rest?):
+                let parts = rest.split(separator: " ").map(String.init)
+                guard parts.count == 2 else { throw ScriptError.badLine(index + 1, line) }
+                command = .copyFile(parts[0], parts[1])
+            case ("remove-file", let path?): command = .removeFile(path)
             case ("make-fixture", let rest?):
                 let parts = rest.split(separator: " ").map(String.init)
                 let dims = parts.last?.split(separator: "x").compactMap { Int($0) } ?? []

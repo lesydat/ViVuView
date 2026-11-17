@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// Everything the viewer can be asked to do from keys, menus, buttons, gestures and scripts.
 enum Command: String, CaseIterable {
@@ -23,10 +24,41 @@ enum KeyBindings {
         var inGallery: Bool
     }
 
+    @MainActor
     static func command(for event: NSEvent, context: Context) -> Command? {
         let mods = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        return command(key: Key(event: event), characters: shortcutCharacters(event), modifiers: mods, context: context)
+    }
+
+    /// The characters a key stands for in shortcuts. On a non-Latin layout (Russian, Korean, Japanese kana…)
+    /// the key that types "а" is the F key: like macOS does for ⌘ shortcuts, the character comes from the
+    /// user's Latin (ASCII-capable) layout at the same key, so F, T, G, I, E, [ and ] work on every layout.
+    @MainActor
+    static func shortcutCharacters(_ event: NSEvent) -> String {
         let chars = event.charactersIgnoringModifiers ?? ""
-        return command(key: Key(event: event), characters: chars, modifiers: mods, context: context)
+        guard chars.unicodeScalars.contains(where: { !$0.isASCII }),
+              let latin = latinCharacters(keyCode: event.keyCode, shift: event.modifierFlags.contains(.shift)) else { return chars }
+        return latin
+    }
+
+    /// What `keyCode` types in the current ASCII-capable keyboard layout (Text Input Sources, main thread only).
+    @MainActor
+    static func latinCharacters(keyCode: UInt16, shift: Bool) -> String? {
+        guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue() as Data
+        var deadKeys: UInt32 = 0
+        var length = 0
+        var chars = [UniChar](repeating: 0, count: 4)
+        let status = data.withUnsafeBytes { bytes -> OSStatus in
+            guard let layout = bytes.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return -1 }
+            return UCKeyTranslate(layout, keyCode, UInt16(kUCKeyActionDown), shift ? UInt32(shiftKey >> 8) : 0,
+                                  UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysBit), &deadKeys,
+                                  chars.count, &length, &chars)
+        }
+        guard status == noErr, length > 0 else { return nil }
+        let text = String(utf16CodeUnits: chars, count: length)
+        return text.unicodeScalars.allSatisfy(\.isASCII) ? text : nil
     }
 
     enum Key: Equatable {

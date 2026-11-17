@@ -8,6 +8,8 @@ import ViVuRender
 final class GalleryState {
     var isOpen = false
     var layout: MasonryLayout?
+    /// The column width setting `layout` was built with.
+    var layoutColumnWidth = 0.0
     /// Content offset from the top, points.
     var scroll: Double = 0
     var selected = 0
@@ -23,7 +25,6 @@ final class GalleryState {
 }
 
 extension ViewerController {
-    static let galleryAnimation = 0.22
     /// Same height as the main window's title bar, with the traffic lights in it (docs/UI_SPEC.md §8).
     var galleryHeaderHeight: Double { Double(window.titleBarHeight) }
 
@@ -35,11 +36,12 @@ extension ViewerController {
     private func galleryURL(_ i: Int) -> URL { nav.entries[i].url }
 
     func rebuildGalleryLayout(keepAnchor anchor: Int? = nil) {
-        let oldY = anchor.flatMap { a in gallery.layout.map { Double($0.frames[a].minY) - gallery.scroll } }
+        let oldY = anchor.flatMap { a in gallery.layout.flatMap { a < $0.count ? Double($0.frames[a].minY) - gallery.scroll : nil } }
         let aspects = nav.entries.map { thumbs.aspect(for: $0.url) }
         let layout = MasonryLayout(aspects: aspects, width: galleryViewSize.width, targetColumnWidth: settings.galleryColumnWidth,
                                    top: galleryHeaderHeight)
         gallery.layout = layout
+        gallery.layoutColumnWidth = settings.galleryColumnWidth
         if let anchor, let oldY, anchor < layout.count {
             gallery.scroll = layout.clampScroll(Double(layout.frames[anchor].minY) - oldY, height: galleryViewSize.height)
         } else {
@@ -107,7 +109,8 @@ extension ViewerController {
         }
     }
 
-    private func finishClosingGallery(_ index: Int) {
+    /// Back to the viewer's window and chrome.
+    private func leaveGallery() {
         gallery.isOpen = false
         gallery.animation = nil
         thumbs.want([], client: "gallery")
@@ -115,6 +118,34 @@ extension ViewerController {
         window.setTrafficLightsHidden(!chromeVisible)
         strip.suppressed = false
         if !isFullScreen, let frame = gallery.savedFrame { window.setFrame(frame, display: false, animate: false) }
+    }
+
+    /// Leaves the gallery at once, without the zoom animation and without changing image (another file is
+    /// being opened, or the folder has no images left).
+    func dismissGalleryNow() {
+        guard gallery.isOpen else { return }
+        leaveGallery()
+        updateStatusVisibility()
+        layoutInfoPanel()
+        metalView.setNeedsRender()
+    }
+
+    /// The file list changed under the open gallery: the layout holds one cell per entry and must follow, or
+    /// drawing indexes past the end of the new list.
+    func galleryFolderChanged() {
+        guard gallery.isOpen else { return }
+        let count = nav.entries.count
+        guard count > 0 else { dismissGalleryNow(); return }
+        if let a = gallery.animation, a.index >= count { gallery.animation?.index = count - 1 }
+        gallery.selected = min(gallery.selected, count - 1)
+        gallery.openedFrom = nav.index ?? min(gallery.openedFrom, count - 1)
+        gallery.hovered = nil
+        rebuildGalleryLayout()
+        updateGalleryHeader()
+    }
+
+    private func finishClosingGallery(_ index: Int) {
+        leaveGallery()
         if index != nav.index {
             go(to: index, direction: index > (nav.index ?? 0) ? 1 : -1)
         } else {
@@ -132,7 +163,7 @@ extension ViewerController {
         gallery.animation = (CACurrentMediaTime(), entering, index, from, to, done)
         metalView.animationStep = { [weak self] now in
             guard let self, let a = gallery.animation else { return false }
-            if now - a.start >= Self.galleryAnimation {
+            if now - a.start >= Tuning.galleryAnimation {
                 gallery.animation = nil
                 DispatchQueue.main.async { a.done() }
                 return false
@@ -144,7 +175,7 @@ extension ViewerController {
 
     private var galleryAnimationProgress: Double {
         guard let a = gallery.animation else { return 1 }
-        return Transition.easeOut((CACurrentMediaTime() - a.start) / Self.galleryAnimation)
+        return Transition.easeOut((CACurrentMediaTime() - a.start) / Tuning.galleryAnimation)
     }
 
     // MARK: Geometry helpers
@@ -261,10 +292,14 @@ extension ViewerController {
 
     func galleryKeyDown(_ event: NSEvent) -> Bool {
         galleryKey(KeyBindings.Key(event: event), characters: event.charactersIgnoringModifiers ?? "",
-                   modifiers: event.modifierFlags)
+                   shortcut: KeyBindings.shortcutCharacters(event), modifiers: event.modifierFlags)
     }
 
-    func galleryKey(_ key: KeyBindings.Key, characters chars: String, modifiers: NSEvent.ModifierFlags) -> Bool {
+    /// `chars` are what the key types (type-to-select matches file names in any script); `shortcut` is the same
+    /// key read on the Latin layout (G, ⌘+, ?).
+    func galleryKey(_ key: KeyBindings.Key, characters chars: String, shortcut: String? = nil,
+                    modifiers: NSEvent.ModifierFlags) -> Bool {
+        let shortcut = shortcut ?? chars
         let cmd = modifiers.contains(.command)
         guard let layout = gallery.layout, gallery.animation == nil else { return true }
         let count = layout.count
@@ -277,14 +312,14 @@ extension ViewerController {
         case .home: selectCell(0)
         case .end: selectCell(count - 1)
         case .enter: closeGallery(opening: gallery.selected)
-        case .escape: closeGallery(opening: gallery.openedFrom)
+        case .escape: perform(.escape)
         case .space: closeGallery(opening: gallery.selected)
         default:
-            if cmd && (chars == "+" || chars == "=") { changeColumnWidth(by: 1.25); return true }
-            if cmd && chars == "-" { changeColumnWidth(by: 0.8); return true }
+            if cmd && (shortcut == "+" || shortcut == "=") { changeColumnWidth(by: 1.25); return true }
+            if cmd && shortcut == "-" { changeColumnWidth(by: 0.8); return true }
             if cmd { return false }
-            if chars == "?" && gallery.typeahead.isEmpty { perform(.showShortcuts); return true }
-            if !cmd && (chars == "g" || chars == "G") && gallery.typeahead.isEmpty { closeGallery(opening: gallery.openedFrom); return true }
+            if shortcut == "?" && gallery.typeahead.isEmpty { perform(.showShortcuts); return true }
+            if (shortcut == "g" || shortcut == "G") && gallery.typeahead.isEmpty { closeGallery(opening: gallery.openedFrom); return true }
             typeahead(chars)
         }
         return true
@@ -328,7 +363,8 @@ extension ViewerController {
     }
 
     func changeColumnWidth(by factor: Double) {
-        settings.galleryColumnWidth = min(max(settings.galleryColumnWidth * factor, 120), 480)
+        let range = Settings.galleryColumnWidthRange
+        settings.galleryColumnWidth = min(max(settings.galleryColumnWidth * factor, range.lowerBound), range.upperBound)
         rebuildGalleryLayout(keepAnchor: gallery.selected)
     }
 
@@ -365,7 +401,7 @@ extension ViewerController {
     func galleryMagnify(_ event: NSEvent) {
         if event.phase == .began { gallery.pinchAccumulated = 0 }
         gallery.pinchAccumulated += event.magnification
-        if settings.galleryColumnWidth >= 480 && gallery.pinchAccumulated > 0.4,
+        if settings.galleryColumnWidth >= Settings.galleryColumnWidthRange.upperBound && gallery.pinchAccumulated > 0.4,
            let i = gallery.layout?.index(at: galleryPoint(event)) {
             gallery.pinchAccumulated = 0
             closeGallery(opening: i)

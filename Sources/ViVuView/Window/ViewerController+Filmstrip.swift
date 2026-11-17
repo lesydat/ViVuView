@@ -98,7 +98,7 @@ extension ViewerController {
         guard settings.filmstrip == .autoHide, !strip.pinned else { return }
         strip.hideTask?.cancel()
         strip.hideTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(Tuning.filmstripHideDelay))
             guard let self, !Task.isCancelled, !strip.mouseInside, !strip.pinned else { return }
             hideFilmstrip()
         }

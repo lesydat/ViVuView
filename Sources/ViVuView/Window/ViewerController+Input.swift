@@ -110,6 +110,7 @@ extension ViewerController {
 
     /// Three-finger swipe (when the system sends it): positive deltaX is a swipe to the left → next image.
     func swipe(_ event: NSEvent) {
+        if galleryOpen { return }
         if event.deltaX > 0 { navigate(by: 1, animated: true) } else if event.deltaX < 0 { navigate(by: -1, animated: true) }
     }
 
@@ -136,7 +137,7 @@ extension ViewerController {
         showChrome()
         chromeHideTask?.cancel()
         chromeHideTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(Tuning.chromeHideDelay))
             guard let self, !Task.isCancelled else { return }
             hideChrome()
         }
@@ -197,7 +198,7 @@ extension ViewerController {
 }
 
 /// Content view of the main window: hosts the Metal view and overlays, receives input, accepts dropped files.
-final class ViewerContentView: NSView {
+final class ViewerContentView: NSView, NSMenuItemValidation {
     weak var controller: ViewerController?
     private var tracking: NSTrackingArea?
 
@@ -272,6 +273,17 @@ final class ViewerContentView: NSView {
     @objc func performMenuCommand(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let command = Command(rawValue: raw) else { return }
         MainActor.assumeIsolated { controller?.perform(command) }
+    }
+
+    /// Greys out commands that do nothing right now and ticks the toggles that are on (docs/UI_SPEC.md §2.1, §6).
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        guard menuItem.action == #selector(performMenuCommand(_:)) else { return true }
+        guard let raw = menuItem.representedObject as? String, let command = Command(rawValue: raw) else { return false }
+        return MainActor.assumeIsolated {
+            guard let state = controller?.menuState(for: command) else { return false }
+            menuItem.state = state.on ? .on : .off
+            return state.enabled
+        }
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {

@@ -10,7 +10,7 @@ final class SettingsWindowController: NSWindowController {
     private let tabs = SettingsTabController()
 
     init(settings: Settings) {
-        associations = FileAssociations(defaults: .standard)
+        associations = FileAssociations()
         for tab in SettingsTab.allCases {
             let host = NSHostingController(rootView: SettingsPane(tab: tab, settings: settings, associations: associations))
             host.sizingOptions = [.preferredContentSize]
@@ -209,7 +209,7 @@ private struct DisplayPane: View {
                 }
                 LabeledContent(String(localized: "Độ tối")) {
                     HStack {
-                        MarkedSlider(value: $settings.barTint, in: 0...0.8, mark: Settings.defaultBarTint)
+                        MarkedSlider(value: $settings.barTint, in: Settings.barTintRange, mark: Settings.defaultBarTint)
                         Text(verbatim: "\(Int((settings.barTint * 100).rounded())) %").monospacedDigit().foregroundStyle(.secondary)
                             .frame(width: 52, alignment: .trailing)
                     }
@@ -222,11 +222,11 @@ private struct DisplayPane: View {
                 Picker(String(localized: "Hiệu ứng chuyển ảnh"), selection: $settings.transition) {
                     Text(String(localized: "Trượt + mờ")).tag(Settings.Transition.slideFade)
                     Text(String(localized: "Chỉ mờ")).tag(Settings.Transition.fade)
-                    Text(String(localized: "Không")).tag(Settings.Transition.none)
+                    Text(String(localized: "Không có")).tag(Settings.Transition.none)
                 }
                 LabeledContent(String(localized: "Thời lượng hiệu ứng")) {
                     HStack {
-                        MarkedSlider(value: $settings.transitionMilliseconds, in: 0...300, mark: Settings.defaultTransitionMilliseconds)
+                        MarkedSlider(value: $settings.transitionMilliseconds, in: Settings.transitionMillisecondsRange, mark: Settings.defaultTransitionMilliseconds)
                         Text("\(Int(settings.transitionMilliseconds)) ms").monospacedDigit().foregroundStyle(.secondary)
                             .frame(width: 52, alignment: .trailing)
                     }
@@ -245,7 +245,7 @@ private struct DisplayPane: View {
                 }
                 LabeledContent(String(localized: "Độ rộng cột Gallery")) {
                     HStack {
-                        MarkedSlider(value: $settings.galleryColumnWidth, in: 120...480, mark: Settings.defaultGalleryColumnWidth)
+                        MarkedSlider(value: $settings.galleryColumnWidth, in: Settings.galleryColumnWidthRange, mark: Settings.defaultGalleryColumnWidth)
                         Text("\(Int(settings.galleryColumnWidth)) pt").monospacedDigit().foregroundStyle(.secondary)
                             .frame(width: 52, alignment: .trailing)
                     }
@@ -264,7 +264,7 @@ private struct ControlsPane: View {
             Section {
                 Toggle(String(localized: "Đảo chiều vuốt chuyển ảnh"), isOn: $settings.invertSwipe)
                 Picker(String(localized: "Bước zoom bằng phím"), selection: $settings.zoomStep) {
-                    ForEach([1.1, 1.25, 1.5, 2.0], id: \.self) { Text(String(format: "×%g", $0)).tag($0) }
+                    ForEach(Settings.zoomStepChoices, id: \.self) { Text(String(format: "×%g", $0)).tag($0) }
                 }
                 Toggle(String(localized: "Giữ mức zoom khi chuyển ảnh"), isOn: $settings.keepZoom)
             } footer: {
@@ -285,18 +285,15 @@ private struct PerformancePane: View {
         Form {
             Section {
                 Picker(String(localized: "Số ảnh nạp trước mỗi phía"), selection: $settings.preloadEachSide) {
-                    ForEach(1...4, id: \.self) { Text("\($0)").tag($0) }
+                    ForEach(Settings.preloadEachSideChoices, id: \.self) { Text("\($0)").tag($0) }
                 }
                 Picker(String(localized: "Bộ nhớ cho thumbnail"), selection: $settings.thumbnailMemoryMB) {
                     Text(String(localized: "Tự động") + " (\(Settings.automaticThumbnailMemoryMB) MB)").tag(0)
                     Divider()
-                    Text("128 MB").tag(128)
-                    Text("256 MB").tag(256)
-                    Text("384 MB").tag(384)
-                    Text("768 MB").tag(768)
+                    ForEach(Settings.thumbnailMemoryChoices.filter { $0 > 0 }, id: \.self) { Text("\($0) MB").tag($0) }
                 }
                 Picker(String(localized: "Bộ nhớ cho ảnh lớn (tile)"), selection: $settings.tileMemoryMB) {
-                    ForEach([256, 512, 1024, 2048], id: \.self) { Text("\($0) MB").tag($0) }
+                    ForEach(Settings.tileMemoryChoices, id: \.self) { Text("\($0) MB").tag($0) }
                 }
             } footer: {
                 Text(String(localized: "ViVuView không lưu thumbnail hay bộ nhớ đệm ra đĩa."))
@@ -367,7 +364,7 @@ private struct FormatsPane: View {
         }
         .toggleStyle(.switch)
         .controlSize(.small)
-        .disabled(!associations.canAssociate)
+        .disabled(!associations.canAssociate || associations.busy)
     }
 
     private func detail(_ row: FileAssociations.Row) -> String {

@@ -1,6 +1,7 @@
 import Accelerate
 import CoreGraphics
 import Foundation
+import os
 
 /// Exact area-mean downscaling of a region, run in parallel bands of output rows on every core
 /// (docs/TECH_SPEC.md §4.4). Readers only supply source rows as interleaved 8-bit RGB.
@@ -90,10 +91,9 @@ public enum ColorConvert {
 }
 
 /// First error wins; read by every worker to stop early.
-final class ErrorBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: Error?
-    var error: Error? { lock.withLock { stored } }
-    var failed: Bool { error != nil }
-    func set(_ error: Error) { lock.withLock { if stored == nil { stored = error } } }
+final class ErrorBox: Sendable {
+    private let stored = OSAllocatedUnfairLock<Error?>(initialState: nil)
+    var error: Error? { stored.withLock { $0 } }
+    var failed: Bool { stored.withLock { $0 != nil } }
+    func set(_ error: Error) { stored.withLock { if $0 == nil { $0 = error } } }
 }

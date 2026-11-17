@@ -15,7 +15,8 @@ final class Settings {
         return Settings(defaults: UserDefaults(suiteName: suite) ?? .standard)
     }()
 
-    /// Sets an option by name (scripts): `setting transition fade`.
+    /// Sets an option by name (scripts): `setting transition fade`. Not clamped: scripts may go past the controls'
+    /// ranges on purpose (a 1200 ms transition to photograph it halfway).
     func set(_ key: String, _ value: String) throws {
         switch key {
         case "transition": transition = try parse(value)
@@ -110,14 +111,39 @@ final class Settings {
     static let defaultTransitionMilliseconds = 160.0
     static let defaultGalleryColumnWidth = 220.0
 
+    // Ranges and choices of the controls in Settings. Values read from disk are brought inside them: the file
+    // can be edited by hand (`defaults write`) or come from an older version.
+    static let barTintRange = 0.0...0.8
+    static let transitionMillisecondsRange = 0.0...300.0
+    static let galleryColumnWidthRange = 120.0...480.0
+    static let zoomStepChoices = [1.1, 1.25, 1.5, 2.0]
+    static let preloadEachSideChoices = Array(1...4)
+    /// 0 = automatic.
+    static let thumbnailMemoryChoices = [0, 128, 256, 384, 768]
+    static let tileMemoryChoices = [256, 512, 1024, 2048]
+
+    static func nearest<T: SignedNumeric & Comparable>(_ value: T, in choices: [T]) -> T {
+        choices.min { abs($0 - value) < abs($1 - value) } ?? value
+    }
+
     init(defaults: UserDefaults) {
         self.defaults = defaults
         func value<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
             defaults.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
         }
         func bool(_ key: String, _ fallback: Bool) -> Bool { defaults.object(forKey: key) as? Bool ?? fallback }
-        func double(_ key: String, _ fallback: Double) -> Double { defaults.object(forKey: key) as? Double ?? fallback }
-        func int(_ key: String, _ fallback: Int) -> Int { defaults.object(forKey: key) as? Int ?? fallback }
+        func double(_ key: String, _ fallback: Double, in range: ClosedRange<Double>) -> Double {
+            guard let stored = defaults.object(forKey: key) as? Double, stored.isFinite else { return fallback }
+            return min(max(stored, range.lowerBound), range.upperBound)
+        }
+        func double(_ key: String, _ fallback: Double, choices: [Double]) -> Double {
+            guard let stored = defaults.object(forKey: key) as? Double, stored.isFinite else { return fallback }
+            return Self.nearest(stored, in: choices)
+        }
+        func int(_ key: String, _ fallback: Int, choices: [Int]) -> Int {
+            guard let stored = defaults.object(forKey: key) as? Int else { return fallback }
+            return Self.nearest(stored, in: choices)
+        }
         sortKey = value("sortKey", SortKey.name)
         sortAscending = bool("sortAscending", true)
         wrapAround = bool("wrapAround", false)
@@ -129,18 +155,19 @@ final class Settings {
         statusBar = value("statusBar", StatusBarMode.onHover)
         clickPinsStatusBar = bool("clickPinsStatusBar", false)
         barClearGlass = bool("barClearGlass", true)
-        barTint = double("barTint", Self.defaultBarTint)
+        barTint = double("barTint", Self.defaultBarTint, in: Self.barTintRange)
         transition = value("transition", Transition.slideFade)
-        transitionMilliseconds = double("transitionMilliseconds", Self.defaultTransitionMilliseconds)
+        transitionMilliseconds = double("transitionMilliseconds", Self.defaultTransitionMilliseconds,
+                                        in: Self.transitionMillisecondsRange)
         filmstrip = value("filmstrip", FilmstripMode.autoHide)
         filmstripThumb = value("filmstripThumb", ThumbSize.medium)
-        galleryColumnWidth = double("galleryColumnWidth", Self.defaultGalleryColumnWidth)
+        galleryColumnWidth = double("galleryColumnWidth", Self.defaultGalleryColumnWidth, in: Self.galleryColumnWidthRange)
         invertSwipe = bool("invertSwipe", false)
-        zoomStep = double("zoomStep", 1.25)
+        zoomStep = double("zoomStep", 1.25, choices: Self.zoomStepChoices)
         keepZoom = bool("keepZoom", false)
-        preloadEachSide = int("preloadEachSide", 2)
-        thumbnailMemoryMB = int("thumbnailMemoryMB", 0)
-        tileMemoryMB = int("tileMemoryMB", 512)
+        preloadEachSide = int("preloadEachSide", 2, choices: Self.preloadEachSideChoices)
+        thumbnailMemoryMB = int("thumbnailMemoryMB", 0, choices: Self.thumbnailMemoryChoices)
+        tileMemoryMB = int("tileMemoryMB", 512, choices: Self.tileMemoryChoices)
         rawMode = value("rawMode", RawMode.embeddedPreview)
         infoPanelOpen = bool("infoPanelOpen", false)
     }

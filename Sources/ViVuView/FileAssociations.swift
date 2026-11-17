@@ -4,7 +4,8 @@ import ViVuCore
 
 /// Which formats open with ViVuView when double-clicked in Finder (docs/UI_SPEC.md §10.1, TECH_SPEC §9.1).
 /// The checkboxes reflect the system's real defaults, read each time; nothing is stored except the app that
-/// had a type before ViVuView claimed it, so unticking can give it back.
+/// had a type before ViVuView claimed it, so unticking can give it back. Launch Services is queried off the
+/// main thread; the logic lives in `FileAssociationRunner` (ViVuCore, tested with a fake system).
 @MainActor @Observable
 final class FileAssociations {
     struct Row: Identifiable {
@@ -15,11 +16,13 @@ final class FileAssociations {
     }
 
     private(set) var rows: [Row] = []
+    private(set) var busy = false
     var message = ""
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let system: WorkspaceAssociations
     @ObservationIgnored let ourPath = Bundle.main.bundleURL.standardizedFileURL.path
+    @ObservationIgnored private var refreshGeneration = 0
 
-    init(defaults: UserDefaults) { self.defaults = defaults }
+    init(defaultsSuite: String? = nil) { system = WorkspaceAssociations(defaultsSuite: defaultsSuite) }
 
     /// Linking only makes sense from a packaged app at a stable place (not the build folder).
     var canAssociate: Bool {
@@ -27,13 +30,25 @@ final class FileAssociations {
     }
 
     func refresh() {
-        rows = FormatCatalog.all.map { format in
-            let handlers = format.utis.compactMap { UTType($0) }.map { NSWorkspace.shared.urlForApplication(toOpen: $0) }
-            let first = handlers.compactMap { $0 }.first
-            let ours = !handlers.isEmpty && handlers.allSatisfy { $0?.standardizedFileURL.path == ourPath }
-            let name = first.map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? "—"
-            return Row(format: format, ours: ours, handlerName: name)
+        refreshGeneration += 1
+        let generation = refreshGeneration
+        Task {
+            let rows = await Self.readRows(ours: ourPath, system: system)
+            guard generation == refreshGeneration else { return }
+            self.rows = rows
         }
+    }
+
+    private nonisolated static func readRows(ours: String, system: WorkspaceAssociations) async -> [Row] {
+        await Task.detached(priority: .userInitiated) {
+            let statuses = FileAssociationRunner.status(of: FormatCatalog.all, ours: ours, system: system)
+            return zip(FormatCatalog.all, statuses).map { format, status in
+                let name = status.handlerPath.map {
+                    FileManager.default.displayName(atPath: $0).replacingOccurrences(of: ".app", with: "")
+                } ?? "—"
+                return Row(format: format, ours: status.ours, handlerName: name)
+            }
+        }.value
     }
 
     func set(_ formats: [ImageFormat], on: Bool) async {
@@ -41,34 +56,44 @@ final class FileAssociations {
             message = String(localized: "Hãy chuyển ViVuView vào thư mục Applications trước khi gắn định dạng.")
             return
         }
-        let utis = formats.flatMap(\.utis)
-        var current: [String: String?] = [:]
-        for uti in utis {
-            current[uti] = UTType(uti).flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }?.standardizedFileURL.path
-        }
-        let wantedNow = Set(rows.filter(\.ours).flatMap(\.format.utis))
-        let wanted = on ? wantedNow.union(utis) : wantedNow.subtracting(utis)
-        var remembered: [String: String] = [:]
-        for uti in utis { if let path = defaults.string(forKey: "previousHandler.\(uti)") { remembered[uti] = path } }
-        let steps = FileAssociationPlanner.plan(utis: utis, current: current, ours: ourPath, wanted: wanted, remembered: remembered)
-        var failures = 0
-        for step in steps {
-            do {
-                switch step {
-                case .claim(let uti, let previous):
-                    guard let type = UTType(uti) else { continue }
-                    if let previous { defaults.set(previous, forKey: "previousHandler.\(uti)") }
-                    try await NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: type)
-                case .release(let uti, let to):
-                    guard let type = UTType(uti) else { continue }
-                    try await NSWorkspace.shared.setDefaultApplication(at: URL(fileURLWithPath: to), toOpen: type)
-                    defaults.removeObject(forKey: "previousHandler.\(uti)")
-                }
-            } catch {
-                failures += 1   // e.g. the user declined the system confirmation
-            }
-        }
+        busy = true
+        defer { busy = false }
+        let ownedNow = Set(rows.filter(\.ours).flatMap(\.format.utis))
+        let ours = ourPath, system = system
+        let failures = await Task.detached(priority: .userInitiated) {
+            await FileAssociationRunner.apply(formats, on: on, ownedNow: ownedNow, ours: ours, system: system)
+        }.value
         message = failures == 0 ? "" : String(localized: "\(failures) loại không đổi được (có thể bạn đã từ chối hộp thoại hệ thống).")
-        refresh()
+        refreshGeneration += 1
+        rows = await Self.readRows(ours: ourPath, system: system)
+    }
+}
+
+/// `FileAssociationSystem` through Launch Services (NSWorkspace) and UserDefaults.
+struct WorkspaceAssociations: FileAssociationSystem {
+    /// nil = the standard defaults; scripts and tests use a throwaway suite.
+    let defaultsSuite: String?
+
+    private var defaults: UserDefaults { defaultsSuite.flatMap(UserDefaults.init(suiteName:)) ?? .standard }
+
+    func isDeclared(_ uti: String) -> Bool { UTType(uti)?.isDeclared == true }
+
+    func defaultApp(for uti: String) -> String? {
+        UTType(uti).flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }?.standardizedFileURL.path
+    }
+
+    func setDefaultApp(_ appPath: String, for uti: String) async throws {
+        guard let type = UTType(uti) else { return }
+        try await NSWorkspace.shared.setDefaultApplication(at: URL(fileURLWithPath: appPath), toOpen: type)
+    }
+
+    func appExists(at path: String) -> Bool { FileManager.default.fileExists(atPath: path) }
+
+    func rememberedApp(for uti: String) -> String? { defaults.string(forKey: "previousHandler.\(uti)") }
+
+    func remember(_ appPath: String?, for uti: String) {
+        if let appPath { defaults.set(appPath, forKey: "previousHandler.\(uti)") } else {
+            defaults.removeObject(forKey: "previousHandler.\(uti)")
+        }
     }
 }

@@ -15,7 +15,9 @@ vv_tiff *vv_open(const char *path) {
         TIFFSetWarningHandler(vv_quiet);
         silenced = 1;
     }
-    TIFF *tif = TIFFOpen(path, "rm");   // "m" = memory-map when possible
+    // "m" turns memory mapping off: reads go through read(2), so a file that is truncated or whose volume goes
+    // away while open gives a read error instead of a SIGBUS, and several handles do not each map a multi-GB file.
+    TIFF *tif = TIFFOpen(path, "rm");
     if (!tif) return NULL;
     vv_tiff *t = (vv_tiff *)calloc(1, sizeof(vv_tiff));
     t->tif = tif;

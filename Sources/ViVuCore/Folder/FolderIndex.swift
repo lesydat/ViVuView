@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// One image file in a folder, with what sorting needs. Never reads file contents (docs/TECH_SPEC.md §5.1).
 public struct FolderEntry: Hashable, Sendable {
@@ -79,20 +80,17 @@ public final class FolderWatcher: @unchecked Sendable {
     deinit { source.cancel() }
 }
 
-final class Debouncer: @unchecked Sendable {
-    // Sendable: `pending` is only touched under `lock`.
+final class Debouncer: Sendable {
     private let delay: TimeInterval
-    private let lock = NSLock()
-    private var pending: DispatchWorkItem?
+    /// Each call makes the earlier ones stale; only the latest still runs after the delay.
+    private let latest = OSAllocatedUnfairLock(initialState: 0)
 
     init(delay: TimeInterval) { self.delay = delay }
 
     func call(_ action: @escaping @Sendable () -> Void) {
-        let item = DispatchWorkItem(block: action)
-        lock.withLock {
-            pending?.cancel()
-            pending = item
+        let mine = latest.withLock { $0 += 1; return $0 }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay) { [latest] in
+            if latest.withLock({ $0 }) == mine { action() }
         }
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay, execute: item)
     }
 }

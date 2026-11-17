@@ -52,6 +52,12 @@ import UniformTypeIdentifiers
         }
         #expect(!FormatCatalog.isImage(URL(fileURLWithPath: "/x/a.txt")))
         #expect(FormatCatalog.documentTypesPlistXML().contains("public.jpeg"))
+        // Info.plist gets English names whatever the build machine's language, and every imported type is one
+        // the catalog uses.
+        #expect(!FormatCatalog.documentTypesPlistXML().contains("RAW khác"))
+        let catalogUTIs = Set(FormatCatalog.all.flatMap(\.utis))
+        #expect(FormatCatalog.importedTypes.allSatisfy { catalogUTIs.contains($0.uti) })
+        #expect(FormatCatalog.importedTypesPlistXML().contains("<string>psb</string>"))
     }
 }
 
@@ -69,6 +75,16 @@ import UniformTypeIdentifiers
         let first = try AnimatedDecoder.frame(url, index: 0, maxPixel: 200)
         let second = try AnimatedDecoder.frame(url, index: 1, maxPixel: 200)
         #expect(first.pixel(x: 10, y: 10).r > 180 && second.pixel(x: 10, y: 10).g > 160)
+        // Playback reads through one source kept open: same frames, in any order, and no frame past the end.
+        let reader = try AnimatedDecoder.FrameReader(url)
+        #expect(reader.frameCount == 3)
+        for (index, reference) in [(1, second), (0, first), (1, second)] {
+            let frame = try reader.frame(index, maxPixel: 200)
+            #expect(frame.size == reference.size)
+            let p = frame.pixel(x: 10, y: 10), q = reference.pixel(x: 10, y: 10)
+            #expect(p.r == q.r && p.g == q.g && p.b == q.b)
+        }
+        #expect(throws: (any Error).self) { _ = try reader.frame(3, maxPixel: 200) }
     }
 }
 

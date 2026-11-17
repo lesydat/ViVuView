@@ -31,7 +31,7 @@ build/ViVuView.app/Contents/MacOS/ViVuView --bench-open <file> | --bench-idle <f
 
 Mỗi mốc phải qua `Scripts/check.sh` (test + bundle universal + mọi kịch bản trong `Tests/Scripts/` trên cả arm64 và x86_64 qua Rosetta, chạy với giao diện tiếng Việt; thêm `Tests/Scripts/lang/` kiểm ngôn ngữ); xem lại ảnh snapshot trong `build/smoke/`; ghi số đo vào `docs/BENCH.md`.
 
-Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chuỗi trong trạng thái>`, `key <phím>` (ví dụ `right`, `cmd+right`, `backslash`, `0`), `action <lệnh hoặc hover/unhover/click>`, `wait <ms>`, `snapshot <png>`, `print`, `quit`.
+Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chuỗi trong trạng thái>`, `key <phím>` (ví dụ `right`, `cmd+right`, `backslash`, `0`), `action <lệnh hoặc hover/unhover/click>`, `wait <ms>`, `snapshot <png>`, `copy-file <nguồn> <đích>`, `remove-file <đường dẫn>`, `print`, `quit`. Thêm `action key-event:<keyCode>:<ký tự>` (sự kiện phím thật, thử bố cục khác) và `action menu-state:<lệnh>:<on|off|disabled>`.
 
 ## Cấu trúc
 

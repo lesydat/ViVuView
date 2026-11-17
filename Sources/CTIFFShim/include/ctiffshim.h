@@ -19,7 +19,7 @@ typedef struct {
     int32_t  tiled;
 } vv_dir_info;
 
-/// Opens read-only, memory-mapped; libtiff's error and warning output is silenced. NULL on failure.
+/// Opens read-only, without memory mapping; libtiff's error and warning output is silenced. NULL on failure.
 vv_tiff *vv_open(const char *path);
 void vv_close(vv_tiff *t);
 

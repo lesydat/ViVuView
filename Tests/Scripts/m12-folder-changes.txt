@@ -1,0 +1,53 @@
+# M12: the folder changes on disk under the viewer and under the gallery; a file opened while the gallery is up.
+remove-file build/smoke/m12
+copy-file Tests/Fixtures/orientation-1.jpg build/smoke/m12/a.jpg
+copy-file Tests/Fixtures/orientation-2.jpg build/smoke/m12/b.jpg
+copy-file Tests/Fixtures/orientation-3.jpg build/smoke/m12/c.jpg
+copy-file Tests/Fixtures/pattern.png build/smoke/m12/d.png
+open build/smoke/m12/b.jpg
+expect-loaded
+wait 400
+expect pos=2/4
+# The file on screen is deleted from outside: its neighbour takes its place.
+remove-file build/smoke/m12/b.jpg
+wait 1000
+expect image=c.jpg
+expect pos=2/3
+expect-loaded
+# The gallery is open on the last file and that file disappears: the grid follows, nothing indexes past the end.
+key end
+expect image=d.png
+key g
+wait 400
+expect gallery=open
+expect sel=3
+remove-file build/smoke/m12/d.png
+wait 1000
+expect gallery=open
+expect sel=2
+snapshot build/smoke/m12-gallery-after-delete.png
+# Esc goes back to the image that took the deleted one's place.
+key escape
+wait 400
+expect gallery=closed
+expect pos=2/2
+expect image=c.jpg
+# A file opened from another folder while the gallery is up is shown in the viewer.
+key g
+wait 400
+expect gallery=open
+open Tests/Fixtures/orientation-5.jpg
+expect gallery=closed
+expect image=orientation-5.jpg
+expect-loaded
+# The folder loses its last images.
+open build/smoke/m12/a.jpg
+expect-loaded
+wait 400
+expect pos=1/2
+remove-file build/smoke/m12/a.jpg
+remove-file build/smoke/m12/c.jpg
+wait 1000
+expect image=-
+expect pos=-
+quit

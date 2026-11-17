@@ -40,37 +40,3 @@ public struct Histogram: Sendable, Equatable {
         [red, green, blue, luma].map { $0[1..<255].max() ?? 0 }.max() ?? 0
     }
 }
-
-/// What to change so the chosen formats open with ViVuView and the others go back to their previous apps
-/// (docs/TECH_SPEC.md §9.1). Pure logic; the app performs the steps through NSWorkspace.
-public enum FileAssociationPlanner {
-    public enum Step: Equatable, Sendable {
-        /// Make ViVuView the default for `uti`, remembering `previous` (the app that had it) when known.
-        case claim(uti: String, previous: String?)
-        /// Give `uti` back to `to` (the remembered app, or Preview).
-        case release(uti: String, to: String)
-    }
-
-    public static let previewBundlePath = "/System/Applications/Preview.app"
-
-    /// - Parameters:
-    ///   - current: default app path per UTI right now (nil when none).
-    ///   - ours: ViVuView's app path.
-    ///   - wanted: UTIs that should open with ViVuView.
-    ///   - remembered: app paths saved when ViVuView claimed a UTI earlier.
-    public static func plan(utis: [String], current: [String: String?], ours: String, wanted: Set<String>,
-                            remembered: [String: String]) -> [Step] {
-        var steps: [Step] = []
-        for uti in utis {
-            let owner = current[uti] ?? nil
-            let isOurs = owner == ours
-            if wanted.contains(uti) && !isOurs {
-                steps.append(.claim(uti: uti, previous: owner))
-            } else if !wanted.contains(uti) && isOurs {
-                let back = remembered[uti].flatMap { $0 == ours ? nil : $0 } ?? previewBundlePath
-                steps.append(.release(uti: uti, to: back))
-            }
-        }
-        return steps
-    }
-}

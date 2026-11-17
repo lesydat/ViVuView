@@ -62,7 +62,7 @@ struct InfoPanelView: View {
                         .foregroundStyle(.secondary)
                 }
                 section(String(localized: "Hiển thị")) {
-                    if !model.position.isEmpty { row(String(localized: "Vị trí"), model.position) }
+                    if !model.position.isEmpty { row(String(localized: "Thứ tự"), model.position) }
                     row(String(localized: "Zoom"), model.zoom)
                     if !model.shownResolution.isEmpty { row(String(localized: "Đang hiển thị"), model.shownResolution) }
                     if !model.detail.isEmpty { row(String(localized: "Chi tiết"), model.detail) }
@@ -144,8 +144,11 @@ struct LocationView: View {
             Marker("", coordinate: coordinate)
         }
         .onTapGesture {
-            let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
-            item.openInMaps()
+            // A maps.apple.com link opens the Maps app; MKPlacemark is deprecated and its replacement needs macOS 26.
+            if let url = URL(string: String(format: "https://maps.apple.com/?ll=%.6f,%.6f&q=%.6f,%.6f",
+                                            latitude, longitude, latitude, longitude)) {
+                NSWorkspace.shared.open(url)
+            }
         }
     }
 }
@@ -175,7 +178,46 @@ final class InfoPanelWindow: NSPanel {
         host.layer?.masksToBounds = true
     }
 
-    override var canBecomeKey: Bool { false }
+    /// Key only while the user selects text in it (`becomesKeyOnlyIfNeeded`): selection and ⌘C need a key window.
+    override var canBecomeKey: Bool { true }
+
+    /// ⌘C copies the selected text (docs/UI_SPEC.md §9), ⌘A selects all of a value. There is no Edit menu and the
+    /// main menu's ⌘C copies the picture, so the panel sends the edit actions to its own text first.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let mods = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        if isKeyWindow, mods == .command, let action = Self.editAction(event.charactersIgnoringModifiers ?? ""),
+           let responder = firstResponder, responder !== self, responder.responds(to: action) {
+            NSApp.sendAction(action, to: responder, from: self)
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    /// SwiftUI's selectable text selects on click but does not take first responder in a panel, so ⌘C would not
+    /// reach it: the clicked text view is made first responder here.
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, let content = contentView,
+           let hit = content.hitTest(content.convert(event.locationInWindow, from: nil)),
+           hit.responds(to: #selector(NSText.copy(_:))), hit !== firstResponder {
+            makeFirstResponder(hit)
+        }
+        super.sendEvent(event)
+    }
+
+    private static func editAction(_ key: String) -> Selector? {
+        switch key {
+        case "c": #selector(NSText.copy(_:))
+        case "a": #selector(NSText.selectAll(_:))
+        default: nil
+        }
+    }
+
+    /// Any other key belongs to the viewer: hand the keyboard back to it (arrows, Space, I…).
+    override func keyDown(with event: NSEvent) {
+        guard let parent else { super.keyDown(with: event); return }
+        parent.makeKey()
+        parent.firstResponder?.keyDown(with: event)
+    }
 
     /// Places the panel next to `frame` (right side, or left when the screen has no room).
     func place(beside frame: CGRect, on screen: NSScreen?) {

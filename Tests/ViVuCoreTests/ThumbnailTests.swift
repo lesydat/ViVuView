@@ -16,6 +16,43 @@ import Testing
         #expect(lru.totalCost == 0)
     }
 
+    /// Use order through lookups, replacements and removals; a reference model checks every step.
+    @Test func lruOrderMatchesAReferenceModel() {
+        var lru = ByteLRU<Int, Int>(budget: 50)
+        var model: [(key: Int, cost: Int)] = []      // oldest first
+        var seed: UInt64 = 42
+        func next(_ n: Int) -> Int {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int((seed >> 33) % UInt64(n))
+        }
+        for _ in 0..<2000 {
+            let key = next(30)
+            switch next(4) {
+            case 0:
+                let had = lru.value(for: key) != nil
+                if let i = model.firstIndex(where: { $0.key == key }) { model.append(model.remove(at: i)) }
+                #expect(had == model.contains { $0.key == key })
+            case 1:
+                #expect((lru.remove(key) != nil) == model.contains { $0.key == key })
+                model.removeAll { $0.key == key }
+            default:
+                let cost = 1 + next(12)
+                let evicted = lru.insert(key, for: key, cost: cost)
+                model.removeAll { $0.key == key }
+                model.append((key, cost))
+                var expected: [Int] = []
+                var i = 0
+                while model.reduce(0, { $0 + $1.cost }) > 50, i < model.count {
+                    if model[i].key == key { i += 1 } else { expected.append(model.remove(at: i).key) }
+                }
+                #expect(evicted == expected)
+            }
+            #expect(lru.count == model.count)
+            #expect(lru.totalCost == model.reduce(0) { $0 + $1.cost })
+        }
+        #expect(Set(model.map(\.key)) == Set((0..<30).filter { lru.contains($0) }))
+    }
+
     @Test func lruKeepsAnItemLargerThanTheBudget() {
         var lru = ByteLRU<String, Int>(budget: 10)
         lru.insert(1, for: "big", cost: 50)

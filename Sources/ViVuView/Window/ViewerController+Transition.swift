@@ -23,13 +23,6 @@ final class EffectsState {
 }
 
 extension ViewerController {
-    static let swipeTravelFraction = 0.35      // of the screen width (docs/UI_SPEC.md §4)
-    static let swipeCommitFraction = 0.30
-    static let swipeCommitVelocity = 1.2       // points per millisecond
-    static let axisLockDistance = 8.0          // points
-    static let bounceDuration = 0.22
-    static let bounceFraction = 0.04
-
     var transitionStyle: Transition.Style? {
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { return settings.transition == .none ? nil : .fade }
         switch settings.transition {
@@ -96,7 +89,7 @@ extension ViewerController {
         guard let screen = window.screen ?? NSScreen.main,
               let old = currentTransitionImage(inMainView: inMainView, overlay: overlay) else { return nil }
         let scale = inMainView ? metalView.backingScale : Double(screen.backingScaleFactor)
-        let travel = screen.frame.width * scale * Self.swipeTravelFraction
+        let travel = screen.frame.width * scale * Tuning.swipeTravelFraction
         if let overlay {
             overlay.window.setFrame(screen.frame, display: false)
             // Recompute the old rect now that the overlay covers this screen.
@@ -154,8 +147,12 @@ extension ViewerController {
         if transition.inMainView { metalView.renderNow(synchronously: false) }
         if t >= 1 {
             fx.animation = nil
-            // Run the completion after this frame is drawn.
-            DispatchQueue.main.async { animation.done() }
+            // Run the completion after this frame is drawn, unless another change took over meanwhile (a key
+            // pressed in between starts a new transition, which this completion would end at once).
+            DispatchQueue.main.async { [weak self] in
+                guard let self, fx.transition === transition, fx.animation == nil else { return }
+                animation.done()
+            }
             return false
         }
         return true
@@ -173,7 +170,7 @@ extension ViewerController {
         metalView.renderNow(synchronously: true)
         window.alphaValue = 1
         let overlay = fx.overlay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.034) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Tuning.transitionOverlayLinger) { [weak self] in
             guard self?.fx.transition == nil else { return }
             overlay?.hide()
         }
@@ -213,7 +210,7 @@ extension ViewerController {
             swipe.accumulated.dx += dx
             swipe.accumulated.dy += dy
             swipe.lastTime = event.timestamp
-            if swipe.axis == nil, hypot(swipe.accumulated.dx, swipe.accumulated.dy) >= Self.axisLockDistance {
+            if swipe.axis == nil, hypot(swipe.accumulated.dx, swipe.accumulated.dy) >= Tuning.swipeAxisLockDistance {
                 swipe.axis = abs(swipe.accumulated.dx) >= abs(swipe.accumulated.dy) ? .horizontal : .vertical
                 if swipe.axis == .horizontal && !isZoomed { swipe.target = beginSwipe(dx: swipe.accumulated.dx) }
                 if swipe.axis == .vertical && !isZoomed { verticalSwipe(up: swipe.accumulated.dy < 0) }
@@ -231,7 +228,8 @@ extension ViewerController {
             guard let swipe = fx.swipe else { return false }
             fx.swipe = nil
             if swipe.axis == .horizontal && !isZoomed {
-                endSwipe(target: swipe.target, velocity: swipe.velocity, cancelled: event.phase == .cancelled)
+                endSwipe(target: swipe.target, velocity: swipe.velocity, travelled: swipe.accumulated.dx,
+                         cancelled: event.phase == .cancelled)
             }
             return true
         default:
@@ -263,24 +261,27 @@ extension ViewerController {
 
     private func updateSwipe(dx: Double) {
         guard let transition = fx.transition, transition.committedAt == nil else { return }
-        let travelPoints = (window.screen?.frame.width ?? 1440) * Self.swipeTravelFraction
+        let travelPoints = (window.screen?.frame.width ?? 1440) * Tuning.swipeTravelFraction
         let along = -dx * Double(settings.invertSwipe ? -1 : 1) * Double(transition.direction)
         transition.progress = min(max(along / travelPoints, 0), 1)
         // The incoming picture may have finished decoding meanwhile.
-        if transition.new == nil, let target = fx.swipe?.target, let tex = slot(for: nav.entries[target].url).best {
+        if transition.new == nil, let target = fx.swipe?.target, nav.entries.indices.contains(target),
+           let tex = slot(for: nav.entries[target].url).best {
             transition.new = TransitionImage(texture: tex, rect: .zero, rotation: 0)
             transition.newStartRect = startRect(for: tex, transition: transition)
         }
         redrawTransition()
     }
 
-    private func endSwipe(target: Int?, velocity: Double, cancelled: Bool) {
+    private func endSwipe(target: Int?, velocity: Double, travelled: Double, cancelled: Bool) {
         guard let target, let transition = fx.transition else {
-            if target == nil && !cancelled, nav.entries.count > 0 { bounceAtEnd(direction: swipeDirection(dx: -velocity)) }
+            // Same direction as the image change this swipe asked for (the keys bounce that way too); the last
+            // event's velocity can be zero or point back.
+            if target == nil && !cancelled, nav.entries.count > 0 { bounceAtEnd(direction: swipeDirection(dx: travelled)) }
             return
         }
-        let fast = abs(velocity) >= Self.swipeCommitVelocity && swipeDirection(dx: velocity) == transition.direction
-        if !cancelled && (transition.progress >= Self.swipeCommitFraction || fast) {
+        let fast = abs(velocity) >= Tuning.swipeCommitVelocity && swipeDirection(dx: velocity) == transition.direction
+        if !cancelled && (transition.progress >= Tuning.swipeCommitFraction || fast) {
             commit(transition, to: target, direction: transition.direction)
             let remaining = transitionDuration * (1 - transition.progress)
             animateTransition(to: 1, duration: max(remaining, 0.06)) { [weak self] in self?.endTransition() }
@@ -298,7 +299,7 @@ extension ViewerController {
         fx.bounce = (direction, CACurrentMediaTime())
         metalView.animationStep = { [weak self] now in
             guard let self, let bounce = fx.bounce else { return false }
-            if now - bounce.start >= Self.bounceDuration {
+            if now - bounce.start >= Tuning.bounceDuration {
                 fx.bounce = nil
                 return false
             }
@@ -310,13 +311,14 @@ extension ViewerController {
     /// Horizontal offset (device pixels) of the bounce right now.
     var bounceOffset: Double {
         guard let bounce = fx.bounce else { return 0 }
-        let t = min(1, (CACurrentMediaTime() - bounce.start) / Self.bounceDuration)
-        return -Double(bounce.direction) * viewSize.width * Self.bounceFraction * sin(.pi * t)
+        let t = min(1, (CACurrentMediaTime() - bounce.start) / Tuning.bounceDuration)
+        return -Double(bounce.direction) * viewSize.width * Tuning.bounceFraction * sin(.pi * t)
     }
 
     // MARK: Rotation and pinch gestures
 
     func rotateGesture(_ event: NSEvent) {
+        if galleryOpen { return }
         switch event.phase {
         case .began:
             fx.rotationAccumulated = 0

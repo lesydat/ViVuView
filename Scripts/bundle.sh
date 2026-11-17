@@ -21,6 +21,7 @@ swift build -c release "${ARCH_FLAGS[@]}" --product vivu-bench
 BIN_DIR="$(swift build -c release "${ARCH_FLAGS[@]}" --show-bin-path)"
 # CFBundleDocumentTypes comes from FormatCatalog, the same list the app and the Formats tab use.
 DOC_TYPES="$("$BIN_DIR/vivu-bench" doc-types)"
+IMPORTED_TYPES="$("$BIN_DIR/vivu-bench" doc-types --imported)"
 
 APP="build/$APP_NAME.app"
 echo "==> assembling $APP"
@@ -85,6 +86,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
     <key>CFBundleDocumentTypes</key>
     $DOC_TYPES
+    <key>UTImportedTypeDeclarations</key>
+    $IMPORTED_TYPES
 </dict>
 </plist>
 PLIST

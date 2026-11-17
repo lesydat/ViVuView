@@ -1,7 +1,8 @@
 import Foundation
+import os
 
-/// Two operation queues (docs/TECH_SPEC.md §5.3): `interactive` only for the current image,
-/// `background` for neighbours, thumbnails and pyramids. Work runs off the main thread;
+/// Operation queues (docs/TECH_SPEC.md §5.3): `interactive` only for the current image, `background` for
+/// neighbours and pyramids, two more for thumbnails. Work runs off the main thread;
 /// completions come back on the main actor unless the operation was cancelled.
 public final class DecodeScheduler: Sendable {
     public enum Lane: Sendable { case interactive, background, thumbnails, largeThumbnails }
@@ -84,26 +85,28 @@ public final class DecodeScheduler: Sendable {
 
 /// Handle for one submitted job. Cancelling stops it before it starts, lets a running job
 /// notice through `isCancelled`, and drops its completion.
-public final class DecodeTicket: @unchecked Sendable {
-    // Sendable: all state is guarded by `lock`.
-    private let lock = NSLock()
-    private var cancelled = false
-    private weak var operation: Operation?
+public final class DecodeTicket: Sendable {
+    private struct State: Sendable {
+        var cancelled = false
+        weak var operation: Operation?
+    }
+
+    private let state = OSAllocatedUnfairLock(initialState: State())
 
     public init() {}
 
-    func attach(_ operation: Operation) { lock.withLock { self.operation = operation } }
+    func attach(_ operation: Operation) { state.withLock { $0.operation = operation } }
 
-    public var isCancelled: Bool { lock.withLock { cancelled } }
+    public var isCancelled: Bool { state.withLock { $0.cancelled } }
 
-    public var isFinished: Bool { lock.withLock { operation?.isFinished ?? true } }
+    public var isFinished: Bool { state.withLock { $0.operation?.isFinished ?? true } }
 
-    public var isExecuting: Bool { lock.withLock { operation?.isExecuting ?? false } }
+    public var isExecuting: Bool { state.withLock { $0.operation?.isExecuting ?? false } }
 
     public func cancel() {
-        let op: Operation? = lock.withLock {
-            cancelled = true
-            return operation
+        let op: Operation? = state.withLock {
+            $0.cancelled = true
+            return $0.operation
         }
         op?.cancel()
     }

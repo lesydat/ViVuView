@@ -99,7 +99,7 @@ final class BenchRunner {
         viewer.open(entries[0].url)
         await viewer.waitForLoad()
         try? await Task.sleep(for: .seconds(1))
-        let steps = min(count, entries.count - 1)
+        let steps = max(1, min(count, entries.count - 1))
         let start = MemoryFootprint.current()
 
         // A. Browsing at a reading pace: each step waits until the next neighbour is ready.
