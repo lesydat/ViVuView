@@ -914,7 +914,7 @@
         }
       }
     },
-    "Bước zoom bằng phím": {
+    "Bước thu phóng bằng phím": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -973,7 +973,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bước zoom bằng phím"
+            "value": "Bước thu phóng bằng phím"
           }
         },
         "zh-Hans": {
@@ -990,7 +990,7 @@
         }
       }
     },
-    "Bạn cũng có thể đổi trong Finder: chọn file → Get Info → Open with → Change All.": {
+    "Bạn cũng có thể đổi trong Finder: chọn tệp → Lấy thông tin → Mở bằng → Thay đổi tất cả.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1049,7 +1049,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn cũng có thể đổi trong Finder: chọn file → Get Info → Open with → Change All."
+            "value": "Bạn cũng có thể đổi trong Finder: chọn tệp → Lấy thông tin → Mở bằng → Thay đổi tất cả."
           }
         },
         "zh-Hans": {
@@ -1062,6 +1062,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "你也可以在 Finder 中更改：選取一個檔案 → 取得資訊 → 打開檔案的應用程式 → 全部更改…"
+          }
+        }
+      }
+    },
+    "Bấm vào ảnh để ghim thanh trạng thái": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf das Bild klicken, um die Statusleiste anzuheften"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click the image to pin the status bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer clic en la imagen para fijar la barra de estado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquer sur l’image pour épingler la barre d’état"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic sull’immagine per fissare la barra di stato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像をクリックしてステータスバーを固定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지를 클릭하여 상태 막대 고정"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicar na imagem para fixar a barra de status"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щелчок по изображению закрепляет строку состояния"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm vào ảnh để ghim thanh trạng thái"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击图像以固定状态栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按影像以固定狀態列"
           }
         }
       }
@@ -1142,7 +1218,83 @@
         }
       }
     },
-    "Bộ nhớ cho thumbnail": {
+    "Bộ nhớ cho ảnh lớn (chia ô)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher für große Bilder (Kacheln)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large image memory (tiles)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria para imágenes grandes (teselas)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoire des grandes images (tuiles)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria immagini grandi (riquadri)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大きな画像用メモリ（タイル）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대형 이미지 메모리(타일)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memória para imagens grandes (blocos)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Память для больших изображений (тайлы)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ cho ảnh lớn (chia ô)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大图内存（图块）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大型影像記憶體（圖塊）"
+          }
+        }
+      }
+    },
+    "Bộ nhớ cho ảnh thu nhỏ": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1201,7 +1353,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bộ nhớ cho thumbnail"
+            "value": "Bộ nhớ cho ảnh thu nhỏ"
           }
         },
         "zh-Hans": {
@@ -1214,82 +1366,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "縮圖記憶體"
-          }
-        }
-      }
-    },
-    "Bộ nhớ cho ảnh lớn (tile)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speicher für große Bilder (Kacheln)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Large image memory (tiles)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memoria para imágenes grandes (teselas)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoire des grandes images (tuiles)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memoria immagini grandi (tile)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大きな画像用メモリ（タイル）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대형 이미지 메모리(타일)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memória para imagens grandes (blocos)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Память для больших изображений (тайлы)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ cho ảnh lớn (tile)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大图内存（图块）"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大型影像記憶體（圖塊）"
           }
         }
       }
@@ -1978,234 +2054,6 @@
         }
       }
     },
-    "Click lên ảnh để ghim status bar": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf das Bild klicken, um die Statusleiste anzuheften"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click the image to pin the status bar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hacer clic en la imagen para fijar la barra de estado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cliquer sur l’image pour épingler la barre d’état"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fai clic sull’immagine per fissare la barra di stato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画像をクリックしてステータスバーを固定"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이미지를 클릭하여 상태 막대 고정"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clicar na imagem para fixar a barra de status"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щелчок по изображению закрепляет строку состояния"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click lên ảnh để ghim status bar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击图像以固定状态栏"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點按影像以固定狀態列"
-          }
-        }
-      }
-    },
-    "Copy đường dẫn": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pfad kopieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy Path"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar ruta"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier le chemin"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia percorso"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パスをコピー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "경로 복사하기"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar Caminho"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скопировать путь"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy đường dẫn"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷贝路径"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷貝路徑"
-          }
-        }
-      }
-    },
-    "Copy ảnh": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bild kopieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy Image"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar imagen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier l’image"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia immagine"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画像をコピー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이미지 복사하기"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar Imagem"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скопировать изображение"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy ảnh"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷贝图片"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷貝圖片"
-          }
-        }
-      }
-    },
     "Cài đặt…": {
       "localizations": {
         "de": {
@@ -2434,83 +2282,7 @@
         }
       }
     },
-    "Cỡ thumbnail filmstrip": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miniaturgröße im Filmstreifen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip thumbnail size"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamaño de miniaturas de la tira"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taille des vignettes du filmstrip"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dimensione miniature filmstrip"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フィルムストリップのサムネイルサイズ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "필름스트립 썸네일 크기"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamanho das miniaturas da tira"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Размер миниатюр ленты"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cỡ thumbnail filmstrip"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胶片栏缩略图大小"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "底片列縮圖大小"
-          }
-        }
-      }
-    },
-    "Cỡ ô (⌘− / ⌘+, pinch)": {
+    "Cỡ ô (⌘− / ⌘+, chụm / mở 2 ngón)": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2539,7 +2311,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimensione celle (⌘− / ⌘+, pinch)"
+            "value": "Dimensione celle (⌘− / ⌘+, pizzico)"
           }
         },
         "ja": {
@@ -2569,7 +2341,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cỡ ô (⌘− / ⌘+, pinch)"
+            "value": "Cỡ ô (⌘− / ⌘+, chụm / mở 2 ngón)"
           }
         },
         "zh-Hans": {
@@ -2582,6 +2354,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "格子大小（⌘− / ⌘+，雙指開合）"
+          }
+        }
+      }
+    },
+    "Cỡ ảnh thu nhỏ trong dải ảnh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miniaturgröße im Filmstreifen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstrip thumbnail size"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño de miniaturas de la tira"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille des vignettes de la bande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensione miniature della striscia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィルムストリップのサムネイルサイズ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필름스트립 썸네일 크기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanho das miniaturas da tira"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер миниатюр ленты"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cỡ ảnh thu nhỏ trong dải ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胶片栏缩略图大小"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "底片列縮圖大小"
           }
         }
       }
@@ -2890,6 +2738,158 @@
         }
       }
     },
+    "Dải ảnh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstreifen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstrip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tira de imágenes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bande de vignettes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Striscia di miniature"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィルムストリップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필름스트립"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tira de imagens"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лента"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dải ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胶片栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "底片列"
+          }
+        }
+      }
+    },
+    "Dải ảnh (T)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstreifen (T)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstrip (T)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tira de imágenes (T)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bande de vignettes (T)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Striscia di miniature (T)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィルムストリップ (T)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필름스트립(T)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tira de imagens (T)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лента (T)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dải ảnh (T)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胶片栏 (T)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "底片列 (T)"
+          }
+        }
+      }
+    },
     "Dừng lại": {
       "localizations": {
         "de": {
@@ -3042,234 +3042,6 @@
         }
       }
     },
-    "Filmstrip": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstreifen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tira de imágenes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フィルムストリップ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "필름스트립"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tira de imagens"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лента"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胶片栏"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "底片列"
-          }
-        }
-      }
-    },
-    "Filmstrip (T)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstreifen (T)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip (T)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tira de imágenes (T)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip (T)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip (T)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フィルムストリップ (T)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "필름스트립(T)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tira de imagens (T)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лента (T)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filmstrip (T)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胶片栏 (T)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "底片列 (T)"
-          }
-        }
-      }
-    },
-    "Gallery (G)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galerie (G)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gallery (G)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galería (G)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galerie (G)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galleria (G)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ギャラリー (G)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "갤러리(G)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galeria (G)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Галерея (G)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gallery (G)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "图库 (G)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "圖庫 (G)"
-          }
-        }
-      }
-    },
     "Giới thiệu ViVuView": {
       "localizations": {
         "de": {
@@ -3346,7 +3118,7 @@
         }
       }
     },
-    "Giữ mức zoom khi chuyển ảnh": {
+    "Giữ mức thu phóng khi chuyển ảnh": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3405,7 +3177,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giữ mức zoom khi chuyển ảnh"
+            "value": "Giữ mức thu phóng khi chuyển ảnh"
           }
         },
         "zh-Hans": {
@@ -4030,7 +3802,7 @@
         }
       }
     },
-    "ImageIO không decode được": {
+    "ImageIO không giải mã được": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4089,7 +3861,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ImageIO không decode được"
+            "value": "ImageIO không giải mã được"
           }
         },
         "zh-Hans": {
@@ -5018,7 +4790,7 @@
         }
       }
     },
-    "Kéo ảnh vào đây, nhấn đúp hoặc ⌘O để mở": {
+    "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -5077,7 +4849,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kéo ảnh vào đây, nhấn đúp hoặc ⌘O để mở"
+            "value": "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở"
           }
         },
         "zh-Hans": {
@@ -5854,6 +5626,158 @@
         }
       }
     },
+    "Lưới ảnh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galerie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galerie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galleria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ギャラリー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "갤러리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galeria"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Галерея"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưới ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图库"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖庫"
+          }
+        }
+      }
+    },
+    "Lưới ảnh (G)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galerie (G)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gallery (G)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería (G)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galerie (G)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galleria (G)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ギャラリー (G)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "갤러리(G)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galeria (G)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Галерея (G)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưới ảnh (G)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图库 (G)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖庫 (G)"
+          }
+        }
+      }
+    },
     "Lớn": {
       "localizations": {
         "de": {
@@ -6310,7 +6234,7 @@
         }
       }
     },
-    "Mở bằng ViVuView khi double-click trong Finder:": {
+    "Mở bằng ViVuView khi bấm đúp trong Finder:": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6369,7 +6293,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở bằng ViVuView khi double-click trong Finder:"
+            "value": "Mở bằng ViVuView khi bấm đúp trong Finder:"
           }
         },
         "zh-Hans": {
@@ -6918,7 +6842,7 @@
         }
       }
     },
-    "Nhảy tới file theo tên": {
+    "Nhảy tới tệp theo tên": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6977,7 +6901,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhảy tới file theo tên"
+            "value": "Nhảy tới tệp theo tên"
           }
         },
         "zh-Hans": {
@@ -7906,6 +7830,158 @@
         }
       }
     },
+    "RLE thiếu dữ liệu": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE-Daten unvollständig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE data is incomplete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "datos RLE incompletos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "données RLE incomplètes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dati RLE incompleti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE データが不足しています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE 데이터가 부족함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dados RLE incompletos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "неполные данные RLE"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE thiếu dữ liệu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE 数据不完整"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE 資料不完整"
+          }
+        }
+      }
+    },
+    "RLE vượt hàng": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE-Lauf überschreitet die Zeile"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE run overflows the row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la secuencia RLE desborda la fila"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "séquence RLE au-delà de la ligne"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sequenza RLE oltre la riga"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE が行をはみ出しています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE가 행을 넘침"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sequência RLE ultrapassa a linha"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "серия RLE выходит за строку"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE vượt hàng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE 超出行范围"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RLE 超出列範圍"
+          }
+        }
+      }
+    },
     "SVG không có kích thước": {
       "localizations": {
         "de": {
@@ -7982,78 +8058,154 @@
         }
       }
     },
-    "Status bar": {
+    "Sao chép đường dẫn": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Statusleiste"
+            "value": "Pfad kopieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Status bar"
+            "value": "Copy Path"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barra de estado"
+            "value": "Copiar ruta"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barre d’état"
+            "value": "Copier le chemin"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barra di stato"
+            "value": "Copia percorso"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ステータスバー"
+            "value": "パスをコピー"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "상태 막대"
+            "value": "경로 복사하기"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barra de status"
+            "value": "Copiar Caminho"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Строка состояния"
+            "value": "Скопировать путь"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Status bar"
+            "value": "Sao chép đường dẫn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "状态栏"
+            "value": "拷贝路径"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "狀態列"
+            "value": "拷貝路徑"
+          }
+        }
+      }
+    },
+    "Sao chép ảnh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild kopieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Image"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier l’image"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia immagine"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像をコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지 복사하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar Imagem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать изображение"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝图片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝圖片"
           }
         }
       }
@@ -8362,7 +8514,83 @@
         }
       }
     },
-    "Thanh tiêu đề, status bar và các thanh nổi": {
+    "Thanh tiêu đề": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titelleiste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra de título"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre de titre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra del titolo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトルバー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제목 막대"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra de título"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строка заголовка"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh tiêu đề"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標題列"
+          }
+        }
+      }
+    },
+    "Thanh tiêu đề, thanh trạng thái và các thanh nổi": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8421,7 +8649,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thanh tiêu đề, status bar và các thanh nổi"
+            "value": "Thanh tiêu đề, thanh trạng thái và các thanh nổi"
           }
         },
         "zh-Hans": {
@@ -8434,6 +8662,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "標題列、狀態列及其他浮動列"
+          }
+        }
+      }
+    },
+    "Thanh trạng thái": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statusleiste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra de estado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre d’état"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra di stato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステータスバー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태 막대"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra de status"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строка состояния"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh trạng thái"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狀態列"
           }
         }
       }
@@ -8666,7 +8970,7 @@
         }
       }
     },
-    "Thoát app khi đóng cửa sổ": {
+    "Thoát ứng dụng khi đóng cửa sổ": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8725,7 +9029,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thoát app khi đóng cửa sổ"
+            "value": "Thoát ứng dụng khi đóng cửa sổ"
           }
         },
         "zh-Hans": {
@@ -8890,6 +9194,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "縮到最小"
+          }
+        }
+      }
+    },
+    "Thu phóng": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoomen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ズーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확대/축소"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Масштаб"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu phóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮放"
+          }
+        }
+      }
+    },
+    "Thu phóng và di chuyển": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoomen und verschieben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom and move"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom y desplazamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom et déplacement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom e spostamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ズームと移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확대/축소 및 이동"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom e movimento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Масштаб и сдвиг"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu phóng và di chuyển"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放与移动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮放與移動"
           }
         }
       }
@@ -10414,7 +10870,7 @@
         }
       }
     },
-    "ViVuView không lưu thumbnail hay bộ nhớ đệm ra đĩa.": {
+    "ViVuView không lưu ảnh thu nhỏ hay bộ nhớ đệm ra đĩa.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -10473,7 +10929,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ViVuView không lưu thumbnail hay bộ nhớ đệm ra đĩa."
+            "value": "ViVuView không lưu ảnh thu nhỏ hay bộ nhớ đệm ra đĩa."
           }
         },
         "zh-Hans": {
@@ -11630,154 +12086,306 @@
         }
       }
     },
-    "Zoom": {
+    "bảng độ dài hàng sai": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoomen"
+            "value": "ungültige Zeilenlängentabelle"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom"
+            "value": "invalid row length table"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom"
+            "value": "tabla de longitudes de fila no válida"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom"
+            "value": "table des longueurs de ligne invalide"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom"
+            "value": "tabella delle lunghezze di riga non valida"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ズーム"
+            "value": "行の長さテーブルが不正です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "확대/축소"
+            "value": "행 길이 표가 잘못됨"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom"
+            "value": "tabela de comprimentos de linha inválida"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Масштаб"
+            "value": "неверная таблица длин строк"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom"
+            "value": "bảng độ dài hàng sai"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "缩放"
+            "value": "行长度表无效"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "縮放"
+            "value": "列長度表無效"
           }
         }
       }
     },
-    "Zoom và di chuyển": {
+    "bấm": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoomen und verschieben"
+            "value": "Klicken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom and move"
+            "value": "click"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom y desplazamiento"
+            "value": "clic"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom et déplacement"
+            "value": "clic"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom e spostamento"
+            "value": "clic"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ズームと移動"
+            "value": "クリック"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "확대/축소 및 이동"
+            "value": "클릭"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom e movimento"
+            "value": "clique"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Масштаб и сдвиг"
+            "value": "щелчок"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom và di chuyển"
+            "value": "bấm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "缩放与移动"
+            "value": "点按"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "縮放與移動"
+            "value": "按一下"
+          }
+        }
+      }
+    },
+    "bấm đúp": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doppelklick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "double-click"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doble clic"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "double-clic"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doppio clic"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダブルクリック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이중 클릭"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "clique duplo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "двойной щелчок"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bấm đúp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连按两次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按兩下"
+          }
+        }
+      }
+    },
+    "chuyển màu thất bại (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbkonvertierung fehlgeschlagen (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "color conversion failed (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falló la conversión de color (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échec de la conversion des couleurs (%lld)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "conversione del colore non riuscita (%lld)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色変換に失敗しました（%lld）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색상 변환 실패(%lld)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha na conversão de cor (%lld)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось преобразовать цвета (%lld)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chuyển màu thất bại (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色转换失败（%lld）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色彩轉換失敗（%lld）"
           }
         }
       }
@@ -12086,82 +12694,6 @@
         }
       }
     },
-    "click": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "click"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "clic"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "clic"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "clic"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリック"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "클릭"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "clique"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "щелчок"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "click"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点按"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按一下"
-          }
-        }
-      }
-    },
     "cuộn 2 ngón": {
       "localizations": {
         "de": {
@@ -12238,83 +12770,83 @@
         }
       }
     },
-    "file hỏng (%@)": {
+    "dựng kim tự tháp ảnh thất bại": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "beschädigte Datei (%@)"
+            "value": "Aufbau der Bildpyramide fehlgeschlagen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "damaged file (%@)"
+            "value": "building the image pyramid failed"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "archivo dañado (%@)"
+            "value": "no se pudo crear la pirámide de imagen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "fichier endommagé (%@)"
+            "value": "échec de la construction de la pyramide d’images"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "file danneggiato (%@)"
+            "value": "creazione della piramide di immagini non riuscita"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルが破損しています（%@）"
+            "value": "画像ピラミッドの作成に失敗しました"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "손상된 파일(%@)"
+            "value": "이미지 피라미드 생성 실패"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "arquivo danificado (%@)"
+            "value": "falha ao criar a pirâmide de imagem"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "поврежденный файл (%@)"
+            "value": "не удалось построить пирамиду изображения"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "file hỏng (%@)"
+            "value": "dựng kim tự tháp ảnh thất bại"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文件已损坏（%@）"
+            "value": "构建图像金字塔失败"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檔案已損毀（%@）"
+            "value": "建立影像金字塔失敗"
           }
         }
       }
     },
-    "giảm mẫu 1/%lld, %lld tile": {
+    "giảm mẫu 1/%lld, %lld ô": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12343,7 +12875,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "sottocampionato 1/%1$lld, %2$lld tile"
+            "value": "sottocampionato 1/%1$lld, %2$lld riquadri"
           }
         },
         "ja": {
@@ -12373,7 +12905,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "giảm mẫu 1/%1$lld, %2$lld tile"
+            "value": "giảm mẫu 1/%1$lld, %2$lld ô"
           }
         },
         "zh-Hans": {
@@ -12390,7 +12922,7 @@
         }
       }
     },
-    "khi chưa zoom": {
+    "khi chưa phóng to": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12449,7 +12981,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "khi chưa zoom"
+            "value": "khi chưa phóng to"
           }
         },
         "zh-Hans": {
@@ -12466,7 +12998,7 @@
         }
       }
     },
-    "khi đang zoom": {
+    "khi đang phóng to": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12525,7 +13057,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "khi đang zoom"
+            "value": "khi đang phóng to"
           }
         },
         "zh-Hans": {
@@ -12618,7 +13150,311 @@
         }
       }
     },
-    "không mở được file": {
+    "khung không tồn tại": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "das Einzelbild existiert nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the frame does not exist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el fotograma no existe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’image demandée n’existe pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il fotogramma non esiste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フレームが存在しません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프레임이 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o quadro não existe"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "кадр не существует"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khung không tồn tại"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帧不存在"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影格不存在"
+          }
+        }
+      }
+    },
+    "không chọn được IFD": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IFD konnte nicht ausgewählt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not select the IFD"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo seleccionar el IFD"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de sélectionner l’IFD"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile selezionare l’IFD"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IFD を選択できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IFD를 선택할 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível selecionar o IFD"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось выбрать IFD"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không chọn được IFD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法选择 IFD"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法選擇 IFD"
+          }
+        }
+      }
+    },
+    "không dựng được quy trình vẽ Metal: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal-Render-Pipeline konnte nicht erstellt werden: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not build the Metal render pipeline: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo crear el pipeline de renderizado de Metal: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de créer le pipeline de rendu Metal : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile creare la pipeline di rendering Metal: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal のレンダリングパイプラインを作成できません：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal 렌더링 파이프라인을 만들 수 없음: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível criar o pipeline de renderização Metal: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось создать конвейер рендеринга Metal: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không dựng được quy trình vẽ Metal: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法创建 Metal 渲染管线：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立 Metal 渲染管線：%@"
+          }
+        }
+      }
+    },
+    "không mã hoá được ảnh thu nhỏ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miniatur konnte nicht kodiert werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not encode the thumbnail"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo codificar la miniatura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible d’encoder la vignette"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile codificare la miniatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サムネイルをエンコードできません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "썸네일을 인코딩할 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível codificar a miniatura"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось закодировать миниатюру"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không mã hoá được ảnh thu nhỏ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法编码缩略图"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法編碼縮圖"
+          }
+        }
+      }
+    },
+    "không mở được tệp": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12677,7 +13513,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "không mở được file"
+            "value": "không mở được tệp"
           }
         },
         "zh-Hans": {
@@ -12766,6 +13602,462 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法載入完整解析度"
+          }
+        }
+      }
+    },
+    "không tìm thấy GPU Metal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keine Metal-GPU gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no Metal GPU found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se encontró ninguna GPU Metal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucun GPU Metal trouvé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nessuna GPU Metal trovata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal 対応の GPU が見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal GPU를 찾을 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nenhuma GPU Metal encontrada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU с поддержкой Metal не найден"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tìm thấy GPU Metal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到 Metal GPU"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 Metal GPU"
+          }
+        }
+      }
+    },
+    "không tạo được hàng lệnh Metal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal-Befehlswarteschlange konnte nicht erstellt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not create a Metal command queue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo crear la cola de comandos de Metal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de créer la file de commandes Metal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile creare la coda di comandi Metal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal のコマンドキューを作成できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal 명령 대기열을 만들 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível criar a fila de comandos Metal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось создать очередь команд Metal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tạo được hàng lệnh Metal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法创建 Metal 命令队列"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立 Metal 指令佇列"
+          }
+        }
+      }
+    },
+    "không tạo được vùng nhớ ảnh trên GPU": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU-Textur konnte nicht erstellt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not create a GPU texture"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo crear una textura en la GPU"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de créer une texture GPU"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile creare una texture GPU"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU テクスチャを作成できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU 텍스처를 만들 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível criar uma textura na GPU"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось создать текстуру на GPU"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tạo được vùng nhớ ảnh trên GPU"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法创建 GPU 纹理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立 GPU 紋理"
+          }
+        }
+      }
+    },
+    "không tạo được vùng vẽ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeichenkontext konnte nicht erstellt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not create a drawing context"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo crear el contexto de dibujo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de créer le contexte de dessin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile creare il contesto di disegno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描画コンテキストを作成できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그리기 컨텍스트를 만들 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível criar o contexto de desenho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось создать контекст рисования"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tạo được vùng vẽ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法创建绘图上下文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立繪圖環境"
+          }
+        }
+      }
+    },
+    "không tạo được ảnh thu nhỏ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miniatur konnte nicht erstellt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not create the thumbnail"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo crear la miniatura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de créer la vignette"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile creare la miniatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サムネイルを作成できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "썸네일을 만들 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível criar a miniatura"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось создать миниатюру"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tạo được ảnh thu nhỏ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法创建缩略图"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立縮圖"
+          }
+        }
+      }
+    },
+    "kim tự tháp ảnh trong RAM, %lld ô": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAM-Pyramide, %lld Kacheln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAM pyramid, %lld tiles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pirámide en RAM, %lld teselas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pyramide en RAM, %lld tuiles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "piramide in RAM, %lld riquadri"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAMピラミッド、%lld タイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAM 피라미드, 타일 %lld개"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pirâmide na RAM, %lld blocos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пирамида в RAM, тайлов: %lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kim tự tháp ảnh trong RAM, %lld ô"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存金字塔，%lld 个图块"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶體金字塔，%lld 個圖塊"
           }
         }
       }
@@ -12922,6 +14214,386 @@
         }
       }
     },
+    "kích thước bằng 0": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmessungen sind null"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zero dimensions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensiones nulas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensions nulles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensioni nulle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイズが 0 です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크기가 0임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensões nulas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нулевые размеры"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kích thước bằng 0"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尺寸为 0"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尺寸為 0"
+          }
+        }
+      }
+    },
+    "kích thước khối sai": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ungültige Blockgröße"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid block size"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tamaño de bloque no válido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taille de bloc invalide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensione del blocco non valida"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロックのサイズが不正です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "블록 크기가 잘못됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tamanho de bloco inválido"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "неверный размер блока"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kích thước khối sai"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据块大小无效"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料區塊大小無效"
+          }
+        }
+      }
+    },
+    "kích thước vô lý": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unplausible Abmessungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "implausible dimensions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensiones no válidas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensions invraisemblables"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensioni non plausibili"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイズが不正です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크기가 비정상적임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensões implausíveis"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "недопустимые размеры"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kích thước vô lý"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尺寸不合理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尺寸不合理"
+          }
+        }
+      }
+    },
+    "kích thước ô bằng 0": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kachelgröße ist null"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zero tile size"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tamaño de tesela nulo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taille de tuile nulle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimensione del riquadro nulla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイルのサイズが 0 です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "타일 크기가 0임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tamanho de bloco nulo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нулевой размер тайла"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kích thước ô bằng 0"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图块尺寸为 0"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖塊尺寸為 0"
+          }
+        }
+      }
+    },
+    "libtiff không đọc được khối": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff konnte einen Block nicht lesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff could not read a block"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff no pudo leer un bloque"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff n’a pas pu lire un bloc"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff non è riuscito a leggere un blocco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff がブロックを読み込めません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff가 블록을 읽을 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o libtiff não conseguiu ler um bloco"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff не удалось прочитать блок"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff không đọc được khối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff 无法读取数据块"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libtiff 無法讀取資料區塊"
+          }
+        }
+      }
+    },
     "lăn chuột": {
       "localizations": {
         "de": {
@@ -12994,6 +14666,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "滑鼠滾輪"
+          }
+        }
+      }
+    },
+    "lật ảnh thất bại": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiegeln des Bildes fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flipping the image failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo voltear la imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échec du retournement de l’image"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capovolgimento dell’immagine non riuscito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像の反転に失敗しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지 뒤집기 실패"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha ao espelhar a imagem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось отразить изображение"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lật ảnh thất bại"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻转图像失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻轉影像失敗"
+          }
+        }
+      }
+    },
+    "lỗi đọc: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesefehler: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "read error: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "error de lectura: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erreur de lecture : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "errore di lettura: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込みエラー：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기 오류: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erro de leitura: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ошибка чтения: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lỗi đọc: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取错误：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取錯誤：%@"
           }
         }
       }
@@ -13074,154 +14898,154 @@
         }
       }
     },
-    "nhấn đúp": {
+    "thiếu dữ liệu phần đầu tệp": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doppelklick"
+            "value": "Dateikopfdaten fehlen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "double-click"
+            "value": "file header data is missing"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "doble clic"
+            "value": "faltan datos de la cabecera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "double-clic"
+            "value": "données d’en-tête manquantes"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "doppio clic"
+            "value": "dati dell’intestazione mancanti"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ダブルクリック"
+            "value": "ヘッダーのデータが不足しています"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이중 클릭"
+            "value": "헤더 데이터가 부족함"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "clique duplo"
+            "value": "dados do cabeçalho ausentes"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "двойной щелчок"
+            "value": "не хватает данных заголовка"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "nhấn đúp"
+            "value": "thiếu dữ liệu phần đầu tệp"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "连按两次"
+            "value": "文件头数据缺失"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按兩下"
+            "value": "檔頭資料缺失"
           }
         }
       }
     },
-    "pyramid trong RAM, %lld tile": {
+    "thu nhỏ ảnh thất bại": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RAM-Pyramide, %lld Kacheln"
+            "value": "Verkleinern fehlgeschlagen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "RAM pyramid, %lld tiles"
+            "value": "downscaling failed"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "pirámide en RAM, %lld teselas"
+            "value": "no se pudo reducir la imagen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "pyramide en RAM, %lld tuiles"
+            "value": "échec de la réduction"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "piramide in RAM, %lld tile"
+            "value": "riduzione non riuscita"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "RAMピラミッド、%lld タイル"
+            "value": "縮小に失敗しました"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "RAM 피라미드, 타일 %lld개"
+            "value": "축소 실패"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "pirâmide na RAM, %lld blocos"
+            "value": "falha ao reduzir a imagem"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "пирамида в RAM, тайлов: %lld"
+            "value": "не удалось уменьшить изображение"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "pyramid trong RAM, %lld tile"
+            "value": "thu nhỏ ảnh thất bại"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "内存金字塔，%lld 个图块"
+            "value": "缩小失败"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "記憶體金字塔，%lld 個圖塊"
+            "value": "縮小失敗"
           }
         }
       }
@@ -13375,6 +15199,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "線性"
+          }
+        }
+      }
+    },
+    "tệp bị cắt cụt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Datei ist abgeschnitten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the file is truncated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el archivo está truncado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le fichier est tronqué"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il file è troncato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが途中で切れています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일이 잘려 있음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o arquivo está truncado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "файл обрезан"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tệp bị cắt cụt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件被截断"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案被截斷"
+          }
+        }
+      }
+    },
+    "tệp hỏng (%@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beschädigte Datei (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "damaged file (%@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "archivo dañado (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fichier endommagé (%@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file danneggiato (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが破損しています（%@）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손상된 파일(%@)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "arquivo danificado (%@)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "поврежденный файл (%@)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tệp hỏng (%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件已损坏（%@）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案已損毀（%@）"
           }
         }
       }
@@ -13607,6 +15583,158 @@
         }
       }
     },
+    "vùng đọc rỗng": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "leerer Lesebereich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "empty read region"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "región de lectura vacía"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zone de lecture vide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "regione di lettura vuota"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み領域が空です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기 영역이 비어 있음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "região de leitura vazia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пустая область чтения"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vùng đọc rỗng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取区域为空"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取區域為空"
+          }
+        }
+      }
+    },
+    "vị trí đọc âm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "negativer Leseversatz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "negative read offset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desplazamiento de lectura negativo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "position de lecture négative"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "posizione di lettura negativa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み位置が負です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기 위치가 음수임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "posição de leitura negativa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отрицательная позиция чтения"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vị trí đọc âm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取位置为负"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取位置為負"
+          }
+        }
+      }
+    },
     "xoay 2 ngón": {
       "localizations": {
         "de": {
@@ -13679,6 +15807,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "雙指旋轉"
+          }
+        }
+      }
+    },
+    "xoay ảnh thất bại": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drehen des Bildes fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rotating the image failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo girar la imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échec de la rotation de l’image"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rotazione dell’immagine non riuscita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像の回転に失敗しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지 회전 실패"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha ao girar a imagem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось повернуть изображение"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xoay ảnh thất bại"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋转图像失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋轉影像失敗"
           }
         }
       }
@@ -14367,12 +16571,12 @@
         }
       }
     },
-    "Đóng panel, Gallery, fullscreen, cửa sổ": {
+    "Đóng bảng thông tin, lưới ảnh, toàn màn hình, cửa sổ": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bereich, Gallery, Vollbild, Fenster schließen"
+            "value": "Bereich, Galerie, Vollbild, Fenster schließen"
           }
         },
         "en": {
@@ -14384,61 +16588,61 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerrar panel, Gallery, pantalla completa, ventana"
+            "value": "Cerrar panel, galería, pantalla completa, ventana"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fermer panneau, Gallery, plein écran, fenêtre"
+            "value": "Fermer panneau, galerie, plein écran, fenêtre"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiudi pannello, Gallery, schermo intero, finestra"
+            "value": "Chiudi pannello, galleria, schermo intero, finestra"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パネル、Gallery、フルスクリーン、ウインドウを閉じる"
+            "value": "パネル、ギャラリー、フルスクリーン、ウインドウを閉じる"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "패널, Gallery, 전체 화면, 윈도우 닫기"
+            "value": "패널, 갤러리, 전체 화면, 윈도우 닫기"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fechar painel, Gallery, tela cheia, janela"
+            "value": "Fechar painel, galeria, tela cheia, janela"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрыть панель, Gallery, полный экран, окно"
+            "value": "Закрыть панель, галерею, полный экран, окно"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đóng panel, Gallery, fullscreen, cửa sổ"
+            "value": "Đóng bảng thông tin, lưới ảnh, toàn màn hình, cửa sổ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关闭面板、Gallery、全屏幕、窗口"
+            "value": "关闭面板、图库、全屏幕、窗口"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關閉面板、Gallery、全螢幕、視窗"
+            "value": "關閉面板、圖庫、全螢幕、視窗"
           }
         }
       }
@@ -14671,7 +16875,7 @@
         }
       }
     },
-    "Độ rộng cột Gallery": {
+    "Độ rộng cột lưới ảnh": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14730,7 +16934,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Độ rộng cột Gallery"
+            "value": "Độ rộng cột lưới ảnh"
           }
         },
         "zh-Hans": {
@@ -15431,7 +17635,83 @@
         }
       }
     },
-    "đọc theo vùng từ file, %lld tile": {
+    "đọc quá cuối tệp": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen über das Dateiende hinaus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "read past the end of the file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lectura más allá del final del archivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lecture au-delà de la fin du fichier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lettura oltre la fine del file"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルの終わりを越えて読み込もうとしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 끝을 넘어 읽음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "leitura além do fim do arquivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "чтение за концом файла"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đọc quá cuối tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取超出文件末尾"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取超出檔案結尾"
+          }
+        }
+      }
+    },
+    "đọc theo vùng từ tệp, %lld ô": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -15460,7 +17740,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "lettura per regioni dal file, %lld tile"
+            "value": "lettura per regioni dal file, %lld riquadri"
           }
         },
         "ja": {
@@ -15490,7 +17770,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "đọc theo vùng từ file, %lld tile"
+            "value": "đọc theo vùng từ tệp, %lld ô"
           }
         },
         "zh-Hans": {
@@ -15503,6 +17783,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "從檔案依區域讀取，%lld 個圖塊"
+          }
+        }
+      }
+    },
+    "đọc vùng thất bại": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen des Bereichs fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reading the region failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo leer la región"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échec de la lecture de la zone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lettura della regione non riuscita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "領域の読み込みに失敗しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영역 읽기 실패"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha ao ler a região"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось прочитать область"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đọc vùng thất bại"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取区域失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取區域失敗"
+          }
+        }
+      }
+    },
+    "độ dài phần dữ liệu vô lý": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unplausible Abschnittslänge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "implausible section length"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "longitud de sección no válida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "longueur de section invraisemblable"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lunghezza della sezione non plausibile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セクションの長さが不正です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "섹션 길이가 비정상적임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "comprimento de seção implausível"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "недопустимая длина раздела"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "độ dài phần dữ liệu vô lý"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据段长度不合理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料區段長度不合理"
           }
         }
       }

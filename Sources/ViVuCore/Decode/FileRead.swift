@@ -22,16 +22,16 @@ public final class FileReader: Sendable {
 
     /// Reads exactly `count` bytes at `offset`; throws on any short read or bad range.
     public func read(at offset: Int64, count: Int, into buffer: UnsafeMutableRawPointer) throws {
-        guard offset >= 0, count >= 0 else { throw DecodeError.corrupt("offset âm") }
-        guard offset <= size, Int64(count) <= size - offset else { throw DecodeError.corrupt("đọc quá cuối file") }
+        guard offset >= 0, count >= 0 else { throw DecodeError.corrupt(String(localized: "vị trí đọc âm")) }
+        guard offset <= size, Int64(count) <= size - offset else { throw DecodeError.corrupt(String(localized: "đọc quá cuối tệp")) }
         var done = 0
         while done < count {
             let n = pread(fd, buffer.advanced(by: done), count - done, off_t(offset) + off_t(done))
             if n < 0 {
                 if errno == EINTR { continue }
-                throw DecodeError.corrupt("lỗi đọc: \(String(cString: strerror(errno)))")
+                throw DecodeError.corrupt(String(localized: "lỗi đọc: \(String(cString: strerror(errno)))"))
             }
-            if n == 0 { throw DecodeError.corrupt("file bị cắt cụt") }
+            if n == 0 { throw DecodeError.corrupt(String(localized: "tệp bị cắt cụt")) }
             done += n
         }
     }
@@ -56,7 +56,7 @@ public struct ByteCursor {
     }
 
     public mutating func uint(_ width: Int) throws -> UInt64 {
-        guard position >= 0, position + width <= bytes.count else { throw DecodeError.corrupt("thiếu dữ liệu header") }
+        guard position >= 0, position + width <= bytes.count else { throw DecodeError.corrupt(String(localized: "thiếu dữ liệu phần đầu tệp")) }
         var value: UInt64 = 0
         for i in 0..<width {
             let byte = UInt64(bytes[position + (bigEndian ? i : width - 1 - i)])

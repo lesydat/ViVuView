@@ -109,13 +109,14 @@ final class ViewerController: NSObject, NSWindowDelegate {
         window.delegate = self
         titleBar.onCommand = { [weak self] in self?.perform($0) }
         for view in [titleBar, statusBar] as [NSView] { view.alphaValue = 0; view.isHidden = true }
-        messageView.message = String(localized: "Kéo ảnh vào đây, nhấn đúp hoặc ⌘O để mở")
+        messageView.message = String(localized: "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở")
         metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
         observeSettings()
         observeGalleryColumnWidth()
         observeBackdrop()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
+        updateTitleBarVisibility()
         memoryWatcher = MemoryPressureWatcher { [weak self] level in self?.memoryPressureChanged(level) }
     }
 
@@ -461,6 +462,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     private func observeSettings() {
         withObservationTracking({
             _ = settings.renderUnit
+            _ = settings.titleBar
             _ = settings.statusBar
             _ = settings.clickPinsStatusBar
             _ = settings.barClearGlass
@@ -522,6 +524,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         // Keeps the zoom the user chose: an unrelated option (bar tint, cache size) must not snap it back to fit.
         resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
         if !settings.clickPinsStatusBar || settings.statusBar != .onHover { statusPinned = false }
+        updateTitleBarVisibility()
         updateStatusVisibility()
         updateStatus()
         metalView.setNeedsRender()
@@ -597,6 +600,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     // In full screen the system reveals the title bar at the top of the screen: its buttons must be visible.
     func windowWillEnterFullScreen(_ notification: Notification) {
         fullScreenTransition = true
+        setVisible(titleBar, false, animated: false)
         window.setTrafficLightsHidden(false)
         window.titleVisibility = .visible
         updateWindowTitle(fullScreen: true)
@@ -629,6 +633,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         layoutInfoPanel()
         clampViewport()
         hideChrome()
+        // The overlay stays away in full screen, also when it is always shown in a window.
+        updateTitleBarVisibility()
         // A hide that ran while the window was still entering full screen made them transparent.
         window.setTrafficLightsHidden(false)
         fullScreenTransition = false
@@ -642,7 +648,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             try? await Task.sleep(for: .milliseconds(500))
             self?.fullScreenTransition = false
         }
-        window.setTrafficLightsHidden(!chromeVisible)
+        updateTitleBarVisibility()
         layoutFilmstripInset()
         layoutInfoPanel()
         resizeWindowToImage()
@@ -757,7 +763,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
-            + "status=\(statusBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) "
+            + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) "
             + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoOpen ? "open" : "closed") "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "

@@ -63,7 +63,7 @@ struct InfoPanelView: View {
                 }
                 section(String(localized: "Hiển thị")) {
                     if !model.position.isEmpty { row(String(localized: "Thứ tự"), model.position) }
-                    row(String(localized: "Zoom"), model.zoom)
+                    row(String(localized: "Thu phóng"), model.zoom)
                     if !model.shownResolution.isEmpty { row(String(localized: "Đang hiển thị"), model.shownResolution) }
                     if !model.detail.isEmpty { row(String(localized: "Chi tiết"), model.detail) }
                     if let frames = model.info?.frameCount, frames > 1 { row(String(localized: "Số khung"), "\(frames)") }

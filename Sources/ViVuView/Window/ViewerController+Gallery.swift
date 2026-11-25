@@ -68,6 +68,7 @@ extension ViewerController {
         strip.suppressed = true
         hideFilmstrip()
         hideChrome()
+        updateTitleBarVisibility()
         setVisible(statusBar, false, animated: false)
         showGalleryHeader(true)
         window.setTrafficLightsHidden(false)
@@ -115,7 +116,7 @@ extension ViewerController {
         gallery.animation = nil
         thumbs.want([], client: "gallery")
         showGalleryHeader(false)
-        window.setTrafficLightsHidden(!chromeVisible)
+        updateTitleBarVisibility()
         strip.suppressed = false
         if !isFullScreen, let frame = gallery.savedFrame { window.setFrame(frame, display: false, animate: false) }
     }
@@ -472,7 +473,7 @@ final class GalleryHeader: NSView {
         for b in [smaller, bigger] {
             b.isBordered = false
             b.contentTintColor = NSColor(white: 1, alpha: 0.85)
-            b.toolTip = String(localized: "Cỡ ô (⌘− / ⌘+, pinch)")
+            b.toolTip = String(localized: "Cỡ ô (⌘− / ⌘+, chụm / mở 2 ngón)")
             b.widthAnchor.constraint(equalToConstant: 24).isActive = true
         }
         let buttons = NSStackView(views: [smaller, bigger])

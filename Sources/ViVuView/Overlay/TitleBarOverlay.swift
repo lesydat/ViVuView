@@ -20,8 +20,8 @@ final class TitleBarOverlay: NSView {
         holder.addSubview(titleLabel)
         let buttons = NSStackView(views: [
             button("info.circle", String(localized: "Thông tin (I)"), .toggleInfo),
-            button("square.grid.2x2", String(localized: "Gallery (G)"), .toggleGallery),
-            button("film", String(localized: "Filmstrip (T)"), .toggleFilmstrip),
+            button("square.grid.2x2", String(localized: "Lưới ảnh (G)"), .toggleGallery),
+            button("film", String(localized: "Dải ảnh (T)"), .toggleFilmstrip),
         ])
         buttons.spacing = 4
         buttons.translatesAutoresizingMaskIntoConstraints = false

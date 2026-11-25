@@ -7,6 +7,24 @@ expect info=open
 snapshot-window info build/smoke/m9-info.png
 key escape
 expect info=closed
+# Title bar always shown (Settings → Display → Title bar): on screen without hovering, gone while the gallery
+# (with its own header) is open, back after it, and hover-only again when switched back.
+expect titlebar=false
+setting titleBar always
+wait 300
+expect titlebar=true
+snapshot build/smoke/m9-titlebar-always.png
+key g
+wait 400
+expect gallery=open
+expect titlebar=false
+key escape
+wait 600
+expect gallery=closed
+expect titlebar=true
+setting titleBar onHover
+wait 300
+expect titlebar=false
 setting background lightGray
 wait 100
 snapshot build/smoke/m9-background-lightgray.png

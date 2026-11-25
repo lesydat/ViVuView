@@ -121,7 +121,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     @MainActor func size(for settings: Settings) -> CGSize {
         switch self {
         case .general: CGSize(width: 520, height: 292)
-        case .display: CGSize(width: 520, height: settings.background == .translucent ? 664 : 584)
+        case .display: CGSize(width: 520, height: settings.background == .translucent ? 704 : 624)
         case .controls: CGSize(width: 520, height: 180)
         case .formats: CGSize(width: 520, height: 560)
         case .performance: CGSize(width: 520, height: 252)
@@ -184,7 +184,7 @@ private struct GeneralPane: View {
             }
             Section {
                 Toggle(String(localized: "Hỏi trước khi chuyển vào Thùng rác"), isOn: $settings.confirmTrash)
-                Toggle(String(localized: "Thoát app khi đóng cửa sổ"), isOn: $settings.quitOnLastWindow)
+                Toggle(String(localized: "Thoát ứng dụng khi đóng cửa sổ"), isOn: $settings.quitOnLastWindow)
             }
         }
         .toggleStyle(.switch)
@@ -222,12 +222,16 @@ private struct DisplayPane: View {
                     PercentSlider(title: String(localized: "Độ sáng của nền"), value: $settings.backdropBrightness,
                                   range: Settings.backdropRange, mark: Settings.defaultBackdropBrightness)
                 }
-                Picker(String(localized: "Status bar"), selection: $settings.statusBar) {
+                Picker(String(localized: "Thanh tiêu đề"), selection: $settings.titleBar) {
+                    Text(String(localized: "Khi rê chuột")).tag(Settings.TitleBarMode.onHover)
+                    Text(String(localized: "Luôn hiện")).tag(Settings.TitleBarMode.always)
+                }
+                Picker(String(localized: "Thanh trạng thái"), selection: $settings.statusBar) {
                     Text(String(localized: "Khi rê chuột")).tag(Settings.StatusBarMode.onHover)
                     Text(String(localized: "Luôn hiện")).tag(Settings.StatusBarMode.always)
                     Text(String(localized: "Không bao giờ")).tag(Settings.StatusBarMode.never)
                 }
-                Toggle(String(localized: "Click lên ảnh để ghim status bar"), isOn: $settings.clickPinsStatusBar)
+                Toggle(String(localized: "Bấm vào ảnh để ghim thanh trạng thái"), isOn: $settings.clickPinsStatusBar)
                     .toggleStyle(.switch)
                     .disabled(settings.statusBar != .onHover)
             }
@@ -242,7 +246,7 @@ private struct DisplayPane: View {
                 PercentSlider(title: String(localized: "Độ tối"), value: $settings.barTint,
                               range: Settings.barTintRange, mark: Settings.defaultBarTint)
             } header: {
-                Text(String(localized: "Thanh tiêu đề, status bar và các thanh nổi"))
+                Text(String(localized: "Thanh tiêu đề, thanh trạng thái và các thanh nổi"))
             }
             Section {
                 Picker(String(localized: "Hiệu ứng chuyển ảnh"), selection: $settings.transition) {
@@ -260,16 +264,16 @@ private struct DisplayPane: View {
                 }
             }
             Section {
-                Picker(String(localized: "Filmstrip"), selection: $settings.filmstrip) {
+                Picker(String(localized: "Dải ảnh"), selection: $settings.filmstrip) {
                     Text(String(localized: "Tự ẩn")).tag(Settings.FilmstripMode.autoHide)
                     Text(String(localized: "Luôn hiện")).tag(Settings.FilmstripMode.always)
                 }
-                Picker(String(localized: "Cỡ thumbnail filmstrip"), selection: $settings.filmstripThumb) {
+                Picker(String(localized: "Cỡ ảnh thu nhỏ trong dải ảnh"), selection: $settings.filmstripThumb) {
                     Text(String(localized: "Nhỏ")).tag(Settings.ThumbSize.small)
                     Text(String(localized: "thumbSize.medium", defaultValue: "Vừa", comment: "Medium thumbnail size")).tag(Settings.ThumbSize.medium)
                     Text(String(localized: "Lớn")).tag(Settings.ThumbSize.large)
                 }
-                LabeledContent(String(localized: "Độ rộng cột Gallery")) {
+                LabeledContent(String(localized: "Độ rộng cột lưới ảnh")) {
                     HStack {
                         MarkedSlider(value: $settings.galleryColumnWidth, in: Settings.galleryColumnWidthRange, mark: Settings.defaultGalleryColumnWidth)
                         Text("\(Int(settings.galleryColumnWidth)) pt").monospacedDigit().foregroundStyle(.secondary)
@@ -289,10 +293,10 @@ private struct ControlsPane: View {
         Form {
             Section {
                 Toggle(String(localized: "Đảo chiều vuốt chuyển ảnh"), isOn: $settings.invertSwipe)
-                Picker(String(localized: "Bước zoom bằng phím"), selection: $settings.zoomStep) {
+                Picker(String(localized: "Bước thu phóng bằng phím"), selection: $settings.zoomStep) {
                     ForEach(Settings.zoomStepChoices, id: \.self) { Text(String(format: "×%g", $0)).tag($0) }
                 }
-                Toggle(String(localized: "Giữ mức zoom khi chuyển ảnh"), isOn: $settings.keepZoom)
+                Toggle(String(localized: "Giữ mức thu phóng khi chuyển ảnh"), isOn: $settings.keepZoom)
             } footer: {
                 HStack {
                     Spacer()
@@ -313,16 +317,16 @@ private struct PerformancePane: View {
                 Picker(String(localized: "Số ảnh nạp trước mỗi phía"), selection: $settings.preloadEachSide) {
                     ForEach(Settings.preloadEachSideChoices, id: \.self) { Text("\($0)").tag($0) }
                 }
-                Picker(String(localized: "Bộ nhớ cho thumbnail"), selection: $settings.thumbnailMemoryMB) {
+                Picker(String(localized: "Bộ nhớ cho ảnh thu nhỏ"), selection: $settings.thumbnailMemoryMB) {
                     Text(String(localized: "Tự động") + " (\(Settings.automaticThumbnailMemoryMB) MB)").tag(0)
                     Divider()
                     ForEach(Settings.thumbnailMemoryChoices.filter { $0 > 0 }, id: \.self) { Text("\($0) MB").tag($0) }
                 }
-                Picker(String(localized: "Bộ nhớ cho ảnh lớn (tile)"), selection: $settings.tileMemoryMB) {
+                Picker(String(localized: "Bộ nhớ cho ảnh lớn (chia ô)"), selection: $settings.tileMemoryMB) {
                     ForEach(Settings.tileMemoryChoices, id: \.self) { Text("\($0) MB").tag($0) }
                 }
             } footer: {
-                Text(String(localized: "ViVuView không lưu thumbnail hay bộ nhớ đệm ra đĩa."))
+                Text(String(localized: "ViVuView không lưu ảnh thu nhỏ hay bộ nhớ đệm ra đĩa."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -342,7 +346,7 @@ private struct FormatsPane: View {
     var body: some View {
         Form {
             Section {
-                Text(String(localized: "Mở bằng ViVuView khi double-click trong Finder:"))
+                Text(String(localized: "Mở bằng ViVuView khi bấm đúp trong Finder:"))
                 if !associations.canAssociate {
                     Label(String(localized: "Hãy chuyển ViVuView vào thư mục Applications trước khi gắn định dạng."),
                           systemImage: "exclamationmark.triangle.fill")
@@ -384,7 +388,7 @@ private struct FormatsPane: View {
                     Button(String(localized: "Bỏ chọn tất cả")) { Task { await associations.set(FormatCatalog.all, on: false) } }
                 }
             } footer: {
-                Text(String(localized: "Bạn cũng có thể đổi trong Finder: chọn file → Get Info → Open with → Change All."))
+                Text(String(localized: "Bạn cũng có thể đổi trong Finder: chọn tệp → Lấy thông tin → Mở bằng → Thay đổi tất cả."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

@@ -9,6 +9,18 @@ public enum RendererError: Error, Equatable {
     case texture
 }
 
+/// Shown to the user (the alert when the app cannot start), so it is localized.
+extension RendererError: CustomStringConvertible {
+    public var description: String {
+        switch self {
+        case .noMetalDevice: String(localized: "không tìm thấy GPU Metal")
+        case .commandQueueUnavailable: String(localized: "không tạo được hàng lệnh Metal")
+        case .pipeline(let why): String(localized: "không dựng được quy trình vẽ Metal: \(why)")
+        case .texture: String(localized: "không tạo được vùng nhớ ảnh trên GPU")
+        }
+    }
+}
+
 /// Owns the Metal device, command queue and the single quad pipeline shared by every drawing surface
 /// (main window, filmstrip panel, transition overlay). See docs/TECH_SPEC.md §3.
 public final class Renderer: @unchecked Sendable {

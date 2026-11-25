@@ -9,7 +9,7 @@ enum ShortcutTable {
         /// Key combination drawn as a keycap, or a gesture drawn as plain text.
         let label: String
         var isGesture = false
-        /// When it applies ("khi đang zoom"); nil = always.
+        /// When it applies ("khi đang phóng to"); nil = always.
         var note: String?
     }
 
@@ -52,11 +52,11 @@ enum ShortcutTable {
             Group(id: "browse", title: String(localized: "Chuyển ảnh"), rows: [
                 row(.next, gestures: [swipe]), row(.previous, gestures: [swipe]), row(.first), row(.last),
             ]),
-            Group(id: "zoom", title: String(localized: "Zoom và di chuyển"), rows: [
+            Group(id: "zoom", title: String(localized: "Thu phóng và di chuyển"), rows: [
                 row(.zoomIn, gestures: [String(localized: "mở 2 ngón"), wheel]),
                 row(.zoomOut, gestures: [String(localized: "chụm 2 ngón"), wheel]), row(.actualSize), row(.fit),
                 fixed("toggleZoom", String(localized: "Vừa cửa sổ ↔ 100%"), [],
-                      gestures: [String(localized: "nhấn đúp"), String(localized: "chạm đúp 2 ngón")]),
+                      gestures: [String(localized: "bấm đúp"), String(localized: "chạm đúp 2 ngón")]),
                 Row(id: "pan", title: MenuCommand.of(.panLeft).title, entries: pan + [
                     Entry(label: String(localized: "kéo chuột"), isGesture: true),
                     Entry(label: String(localized: "cuộn 2 ngón"), isGesture: true),
@@ -86,15 +86,15 @@ enum ShortcutTable {
                 fixed("quit", String(localized: "Thoát ViVuView"), ["⌘Q"]),
             ]),
             // The gallery reads keys itself (ViewerController+Gallery `galleryKey`).
-            Group(id: "gallery", title: "Gallery", rows: [
+            Group(id: "gallery", title: String(localized: "Lưới ảnh"), rows: [
                 fixed("gNeighbour", String(localized: "Ô trước / sau"), ["←", "→"]),
                 fixed("gColumn", String(localized: "Ô trên / dưới cùng cột"), ["↑", "↓"]),
                 fixed("gPage", String(localized: "Trang trước / sau"), ["Page Up", "Page Down"]),
                 fixed("gEnds", String(localized: "Ô đầu / cuối"), ["Home", "End"]),
-                fixed("gOpen", String(localized: "Mở ảnh"), ["Enter", "Space"], gestures: [String(localized: "click")]),
+                fixed("gOpen", String(localized: "Mở ảnh"), ["Enter", "Space"], gestures: [String(localized: "bấm")]),
                 fixed("gBack", String(localized: "Quay lại ảnh đang xem"), ["Esc", "G"]),
                 fixed("gSize", String(localized: "Đổi cỡ ô"), ["⌘+", "⌘−"], gestures: [String(localized: "chụm / mở 2 ngón")]),
-                fixed("gType", String(localized: "Nhảy tới file theo tên"), ["A…Z"]),
+                fixed("gType", String(localized: "Nhảy tới tệp theo tên"), ["A…Z"]),
             ]),
         ]
     }
@@ -154,8 +154,8 @@ enum ShortcutTable {
     private static func note(for situations: Set<String>) -> String? {
         switch situations {
         case ["still", "zoomed", "animated"]: nil
-        case ["still", "animated"]: String(localized: "khi chưa zoom")
-        case ["zoomed"]: String(localized: "khi đang zoom")
+        case ["still", "animated"]: String(localized: "khi chưa phóng to")
+        case ["zoomed"]: String(localized: "khi đang phóng to")
         case ["animated"]: String(localized: "ảnh động")
         case ["still", "zoomed"]: String(localized: "ảnh tĩnh")
         default: nil

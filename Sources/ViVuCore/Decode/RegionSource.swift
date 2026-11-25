@@ -22,7 +22,7 @@ public extension RegionSource {
     /// Reads `rect` (level-0 pixels) at `level`.
     func read(rect: PixelRect, level: Int) throws -> PixelBuffer {
         let clipped = rect.intersection(PixelRect(size: fullSize))
-        guard !clipped.isEmpty else { throw DecodeError.corrupt("vùng đọc rỗng") }
+        guard !clipped.isEmpty else { throw DecodeError.corrupt(String(localized: "vùng đọc rỗng")) }
         let out = PixelSize(width: max(1, (clipped.width + (1 << level) - 1) >> level),
                             height: max(1, (clipped.height + (1 << level) - 1) >> level))
         return try read(rect: clipped, outSize: out)

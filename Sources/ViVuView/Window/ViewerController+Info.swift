@@ -78,9 +78,9 @@ extension ViewerController {
 
     private var detailInfoText: String {
         switch detail.tier {
-        case .region?: return String(localized: "đọc theo vùng từ file, \(detail.tiles.count) tile") + (detailStatus.map { ", \($0)" } ?? "")
-        case .ramPyramid?: return detail.source == nil ? (detailStatus ?? "") : String(localized: "pyramid trong RAM, \(detail.tiles.count) tile")
-        case .subsampled(let f)?: return String(localized: "giảm mẫu 1/\(f), \(detail.tiles.count) tile")
+        case .region?: return String(localized: "đọc theo vùng từ tệp, \(detail.tiles.count) ô") + (detailStatus.map { ", \($0)" } ?? "")
+        case .ramPyramid?: return detail.source == nil ? (detailStatus ?? "") : String(localized: "kim tự tháp ảnh trong RAM, \(detail.tiles.count) ô")
+        case .subsampled(let f)?: return String(localized: "giảm mẫu 1/\(f), \(detail.tiles.count) ô")
         default: return detailStatus ?? ""
         }
     }

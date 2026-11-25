@@ -22,6 +22,7 @@ final class Settings {
         case "transition": transition = try parse(value)
         case "transitionMilliseconds": transitionMilliseconds = Double(value) ?? transitionMilliseconds
         case "renderUnit": renderUnit = try parse(value)
+        case "titleBar": titleBar = try parse(value)
         case "statusBar": statusBar = try parse(value)
         case "wrapAround": wrapAround = value == "true"
         case "openSize": openSize = try parse(value)
@@ -62,6 +63,8 @@ final class Settings {
         /// Light enough that messages drawn on it need dark text.
         var isLight: Bool { rgb.x > 0.5 }
     }
+    /// No "never": the title bar holds the traffic lights and the panel buttons (docs/UI_SPEC.md §2.2).
+    enum TitleBarMode: String, CaseIterable { case onHover, always }
     enum StatusBarMode: String, CaseIterable { case onHover, always, never }
     enum Transition: String, CaseIterable { case slideFade, fade, none }
     enum FilmstripMode: String, CaseIterable { case autoHide, always }
@@ -88,6 +91,7 @@ final class Settings {
     /// …1 (opaque), and how light the blur and the fill are, 0 (dark) …1 (white). Full screen shows the fill opaque.
     var backdropOpacity: Double { didSet { store(backdropOpacity, "backdropOpacity") } }
     var backdropBrightness: Double { didSet { store(backdropBrightness, "backdropBrightness") } }
+    var titleBar: TitleBarMode { didSet { store(titleBar.rawValue, "titleBar") } }
     var statusBar: StatusBarMode { didSet { store(statusBar.rawValue, "statusBar") } }
     /// Bars (title bar, status bar and the other overlays): clear glass instead of regular (macOS 26+), and how
     /// much black darkens them, 0…0.8 (docs/UI_SPEC.md §10).
@@ -163,6 +167,7 @@ final class Settings {
         background = value("background", Background.checkerboard)
         backdropOpacity = double("backdropOpacity", Self.defaultBackdropOpacity, in: Self.backdropRange)
         backdropBrightness = double("backdropBrightness", Self.defaultBackdropBrightness, in: Self.backdropRange)
+        titleBar = value("titleBar", TitleBarMode.onHover)
         statusBar = value("statusBar", StatusBarMode.onHover)
         clickPinsStatusBar = bool("clickPinsStatusBar", false)
         barClearGlass = bool("barClearGlass", true)
