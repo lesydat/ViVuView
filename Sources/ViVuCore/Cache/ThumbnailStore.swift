@@ -64,7 +64,7 @@ public final class ThumbnailStore: Sendable {
     public static func decode(_ thumb: CompressedThumbnail) throws -> PixelBuffer {
         guard let source = CGImageSourceCreateWithData(thumb.data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
-        else { throw DecodeError.corrupt(String(localized: "không tạo được ảnh thu nhỏ")) }
+        else { throw DecodeError.corrupt(String(localized: "error.thumbnailCreate", defaultValue: "could not create the thumbnail")) }
         return try PixelBuffer.converting(image, orientation: 1)
     }
 }
@@ -72,13 +72,13 @@ public final class ThumbnailStore: Sendable {
 public extension PixelBuffer {
     /// The pixels as an image file in memory (thumbnails, the clipboard). `quality` applies to lossy types.
     func encoded(as type: UTType, quality: Double = 0.8) throws -> Data {
-        guard let image = makeImage() else { throw DecodeError.corrupt(String(localized: "không mã hoá được ảnh thu nhỏ")) }
+        guard let image = makeImage() else { throw DecodeError.corrupt(String(localized: "error.thumbnailEncode", defaultValue: "could not encode the thumbnail")) }
         let data = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
-            throw DecodeError.corrupt(String(localized: "không mã hoá được ảnh thu nhỏ"))
+            throw DecodeError.corrupt(String(localized: "error.thumbnailEncode", defaultValue: "could not encode the thumbnail"))
         }
         CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
-        guard CGImageDestinationFinalize(dest) else { throw DecodeError.corrupt(String(localized: "không mã hoá được ảnh thu nhỏ")) }
+        guard CGImageDestinationFinalize(dest) else { throw DecodeError.corrupt(String(localized: "error.thumbnailEncode", defaultValue: "could not encode the thumbnail")) }
         return data as Data
     }
 
@@ -89,7 +89,7 @@ public extension PixelBuffer {
         let out = PixelBuffer(width: max(1, Int((Double(width) * f).rounded())), height: max(1, Int((Double(height) * f).rounded())))
         var src = vImage, dst = out.vImage
         let error = vImageScale_ARGB8888(&src, &dst, nil, vImage_Flags(kvImageHighQualityResampling))
-        guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "thu nhỏ ảnh thất bại")) }
+        guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "error.downscale", defaultValue: "downscaling failed")) }
         return out
     }
 }

@@ -46,55 +46,55 @@ enum ShortcutTable {
             Row(id: id, title: title, entries: labels.map { Entry(label: $0) } + gestures.map { Entry(label: $0, isGesture: true) })
         }
         let pan = [Command.panLeft, .panRight, .panUp, .panDown].flatMap { keys[$0] ?? [] }
-        let swipe = String(localized: "vuốt 2 ngón ngang")
-        let wheel = String(localized: "⌘ + lăn chuột")
+        let swipe = String(localized: "shortcuts.gesture.swipeSideways", defaultValue: "two-finger swipe sideways")
+        let wheel = String(localized: "shortcuts.gesture.cmdWheel", defaultValue: "⌘ + mouse wheel")
         return [
-            Group(id: "browse", title: String(localized: "Chuyển ảnh"), rows: [
+            Group(id: "browse", title: String(localized: "shortcuts.group.browse", defaultValue: "Browsing"), rows: [
                 row(.next, gestures: [swipe]), row(.previous, gestures: [swipe]), row(.first), row(.last),
             ]),
-            Group(id: "zoom", title: String(localized: "Thu phóng và di chuyển"), rows: [
-                row(.zoomIn, gestures: [String(localized: "mở 2 ngón"), wheel]),
-                row(.zoomOut, gestures: [String(localized: "chụm 2 ngón"), wheel]), row(.actualSize), row(.fit),
-                fixed("toggleZoom", String(localized: "Vừa cửa sổ ↔ 100%"), [],
-                      gestures: [String(localized: "bấm đúp"), String(localized: "chạm đúp 2 ngón")]),
+            Group(id: "zoom", title: String(localized: "shortcuts.group.zoom", defaultValue: "Zoom and move"), rows: [
+                row(.zoomIn, gestures: [String(localized: "shortcuts.gesture.pinchOut", defaultValue: "pinch out"), wheel]),
+                row(.zoomOut, gestures: [String(localized: "shortcuts.gesture.pinchIn", defaultValue: "pinch in"), wheel]), row(.actualSize), row(.fit),
+                fixed("toggleZoom", String(localized: "shortcuts.toggleZoom", defaultValue: "Fit ↔ 100%"), [],
+                      gestures: [String(localized: "shortcuts.gesture.doubleClick", defaultValue: "double-click"), String(localized: "shortcuts.gesture.twoFingerDoubleTap", defaultValue: "two-finger double tap")]),
                 Row(id: "pan", title: MenuCommand.of(.panLeft).title, entries: pan + [
-                    Entry(label: String(localized: "kéo chuột"), isGesture: true),
-                    Entry(label: String(localized: "cuộn 2 ngón"), isGesture: true),
-                    Entry(label: String(localized: "lăn chuột"), isGesture: true),
+                    Entry(label: String(localized: "shortcuts.gesture.drag", defaultValue: "drag"), isGesture: true),
+                    Entry(label: String(localized: "shortcuts.gesture.twoFingerScroll", defaultValue: "two-finger scroll"), isGesture: true),
+                    Entry(label: String(localized: "shortcuts.gesture.wheel", defaultValue: "mouse wheel"), isGesture: true),
                 ]),
             ]),
-            Group(id: "turn", title: String(localized: "Xoay và hiển thị"), rows: [
+            Group(id: "turn", title: String(localized: "shortcuts.group.rotate", defaultValue: "Rotate and display"), rows: [
                 row(.rotateLeft), row(.rotateRight),
-                fixed("rotateFree", String(localized: "Xoay theo tay"), [], gestures: [String(localized: "xoay 2 ngón")]),
+                fixed("rotateFree", String(localized: "shortcuts.rotateFreely", defaultValue: "Rotate freely"), [], gestures: [String(localized: "shortcuts.gesture.twoFingerRotate", defaultValue: "two-finger rotate")]),
                 row(.toggleStretch),
             ]),
-            Group(id: "animation", title: String(localized: "Ảnh động"), rows: [
+            Group(id: "animation", title: String(localized: "shortcuts.group.animated", defaultValue: "Animated images"), rows: [
                 row(.togglePlayback), row(.previousFrame), row(.nextFrame),
             ]),
-            Group(id: "window", title: String(localized: "Cửa sổ"), rows: [
+            Group(id: "window", title: String(localized: "shortcuts.group.window", defaultValue: "Window"), rows: [
                 row(.toggleInfo),
-                row(.toggleFilmstrip, gestures: [String(localized: "vuốt 2 ngón lên / xuống")]),
-                row(.toggleGallery, gestures: [String(localized: "chụm 2 ngón quá vừa cửa sổ")]),
+                row(.toggleFilmstrip, gestures: [String(localized: "shortcuts.gesture.swipeUpDown", defaultValue: "two-finger swipe up / down")]),
+                row(.toggleGallery, gestures: [String(localized: "shortcuts.gesture.pinchPastFit", defaultValue: "pinch in past fit")]),
                 row(.toggleFullScreen), row(.escape),
             ]),
-            Group(id: "file", title: String(localized: "Tệp"), rows: [
-                fixed("open", String(localized: "Mở…"), ["⌘O"]),
+            Group(id: "file", title: String(localized: "shortcuts.group.file", defaultValue: "File"), rows: [
+                fixed("open", String(localized: "shortcuts.open", defaultValue: "Open…"), ["⌘O"]),
                 row(.copyImage), row(.copyPath), row(.revealInFinder), row(.moveToTrash),
-                fixed("close", String(localized: "Đóng"), ["⌘W"]),
-                fixed("settings", String(localized: "Cài đặt…"), ["⌘,"]),
+                fixed("close", String(localized: "shortcuts.close", defaultValue: "Close"), ["⌘W"]),
+                fixed("settings", String(localized: "shortcuts.settings", defaultValue: "Settings…"), ["⌘,"]),
                 row(.showShortcuts),
-                fixed("quit", String(localized: "Thoát ViVuView"), ["⌘Q"]),
+                fixed("quit", String(localized: "shortcuts.quit", defaultValue: "Quit ViVuView"), ["⌘Q"]),
             ]),
             // The gallery reads keys itself (ViewerController+Gallery `galleryKey`).
-            Group(id: "gallery", title: String(localized: "Lưới ảnh"), rows: [
-                fixed("gNeighbour", String(localized: "Ô trước / sau"), ["←", "→"]),
-                fixed("gColumn", String(localized: "Ô trên / dưới cùng cột"), ["↑", "↓"]),
-                fixed("gPage", String(localized: "Trang trước / sau"), ["Page Up", "Page Down"]),
-                fixed("gEnds", String(localized: "Ô đầu / cuối"), ["Home", "End"]),
-                fixed("gOpen", String(localized: "Mở ảnh"), ["Enter", "Space"], gestures: [String(localized: "bấm")]),
-                fixed("gBack", String(localized: "Quay lại ảnh đang xem"), ["Esc", "G"]),
-                fixed("gSize", String(localized: "Đổi cỡ ô"), ["⌘+", "⌘−"], gestures: [String(localized: "chụm / mở 2 ngón")]),
-                fixed("gType", String(localized: "Nhảy tới tệp theo tên"), ["A…Z"]),
+            Group(id: "gallery", title: String(localized: "shortcuts.group.gallery", defaultValue: "Gallery"), rows: [
+                fixed("gNeighbour", String(localized: "shortcuts.gallery.neighbour", defaultValue: "Previous / next cell"), ["←", "→"]),
+                fixed("gColumn", String(localized: "shortcuts.gallery.column", defaultValue: "Cell above / below in column"), ["↑", "↓"]),
+                fixed("gPage", String(localized: "shortcuts.gallery.page", defaultValue: "Previous / next page"), ["Page Up", "Page Down"]),
+                fixed("gEnds", String(localized: "shortcuts.gallery.ends", defaultValue: "First / last cell"), ["Home", "End"]),
+                fixed("gOpen", String(localized: "shortcuts.gallery.open", defaultValue: "Open image"), ["Enter", "Space"], gestures: [String(localized: "shortcuts.gesture.click", defaultValue: "click")]),
+                fixed("gBack", String(localized: "shortcuts.gallery.back", defaultValue: "Back to the current image"), ["Esc", "G"]),
+                fixed("gSize", String(localized: "shortcuts.gallery.cellSize", defaultValue: "Cell size"), ["⌘+", "⌘−"], gestures: [String(localized: "shortcuts.gesture.pinch", defaultValue: "pinch")]),
+                fixed("gType", String(localized: "shortcuts.gallery.typeToJump", defaultValue: "Jump to file by name"), ["A…Z"]),
             ]),
         ]
     }
@@ -154,10 +154,10 @@ enum ShortcutTable {
     private static func note(for situations: Set<String>) -> String? {
         switch situations {
         case ["still", "zoomed", "animated"]: nil
-        case ["still", "animated"]: String(localized: "khi chưa phóng to")
-        case ["zoomed"]: String(localized: "khi đang phóng to")
-        case ["animated"]: String(localized: "ảnh động")
-        case ["still", "zoomed"]: String(localized: "ảnh tĩnh")
+        case ["still", "animated"]: String(localized: "shortcuts.note.notZoomed", defaultValue: "when not zoomed")
+        case ["zoomed"]: String(localized: "shortcuts.note.zoomed", defaultValue: "when zoomed")
+        case ["animated"]: String(localized: "shortcuts.note.animated", defaultValue: "animated image")
+        case ["still", "zoomed"]: String(localized: "shortcuts.note.still", defaultValue: "still image")
         default: nil
         }
     }
@@ -287,9 +287,9 @@ struct ShortcutsView: View {
         let split = 4   // browse, zoom, turn, animation | window, file, gallery
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(String(localized: "Phím tắt")).font(.system(size: 17, weight: .semibold))
+                Text(String(localized: "shortcuts.title", defaultValue: "Keyboard Shortcuts")).font(.system(size: 17, weight: .semibold))
                 Spacer()
-                Text(String(localized: "Esc hoặc ⌘/ để đóng")).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(String(localized: "shortcuts.closeHint", defaultValue: "Esc or ⌘/ to close")).font(.system(size: 11)).foregroundStyle(.secondary)
             }
             HStack(alignment: .top, spacing: 28) {
                 column(Array(groups.prefix(split)))

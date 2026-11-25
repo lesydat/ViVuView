@@ -109,7 +109,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         window.delegate = self
         titleBar.onCommand = { [weak self] in self?.perform($0) }
         for view in [titleBar, statusBar] as [NSView] { view.alphaValue = 0; view.isHidden = true }
-        messageView.message = String(localized: "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở")
+        messageView.message = String(localized: "viewer.emptyHint", defaultValue: "Drop an image here, double-click or press ⌘O to open")
         metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
         observeSettings()
         observeGalleryColumnWidth()
@@ -333,7 +333,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     var zoomText: String {
-        viewport.isFit ? String(localized: "Vừa") + " \(Format.percent(effectiveViewport.scale / unitScale * 100))"
+        viewport.isFit ? String(localized: "status.fit", defaultValue: "Fit") + " \(Format.percent(effectiveViewport.scale / unitScale * 100))"
                        : Format.percent(viewport.scale / unitScale * 100)
     }
 
@@ -443,7 +443,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             if let exposure = info.exposureSummary { items.append(exposure) }
             if let camera = info.camera { items.append(camera) }
         }
-        if isLoading { items.append(String(localized: "đang nạp…")) }
+        if isLoading { items.append(String(localized: "status.loading", defaultValue: "loading…")) }
         if let note = detailStatus { items.append(note) }
         if let frames = animationStatus { items.append(frames) }
         if let lastError, meta == nil { items.append(lastError) }

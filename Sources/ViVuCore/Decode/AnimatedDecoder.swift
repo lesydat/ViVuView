@@ -47,7 +47,7 @@ public enum AnimatedDecoder {
 
         /// Frame `index` fitted to `maxPixel` (oriented, Display P3).
         public func frame(_ index: Int, maxPixel: Int) throws -> PixelBuffer {
-            guard (0..<frameCount).contains(index) else { throw DecodeError.corrupt(String(localized: "khung không tồn tại")) }
+            guard (0..<frameCount).contains(index) else { throw DecodeError.corrupt(String(localized: "error.frameMissing", defaultValue: "the frame does not exist")) }
             return try lock.withLock {
                 try ImageIODecoder.viaThumbnailAPI(source: source, index: index, maxPixel: maxPixel, fromImage: true)
             }
@@ -57,7 +57,7 @@ public enum AnimatedDecoder {
     /// Frame `index` fitted to `maxPixel` (oriented, Display P3). One-off reads; playback uses `FrameReader`.
     public static func frame(_ url: URL, index: Int, maxPixel: Int) throws -> PixelBuffer {
         let source = try ImageIODecoder.source(url)
-        guard index < CGImageSourceGetCount(source) else { throw DecodeError.corrupt(String(localized: "khung không tồn tại")) }
+        guard index < CGImageSourceGetCount(source) else { throw DecodeError.corrupt(String(localized: "error.frameMissing", defaultValue: "the frame does not exist")) }
         return try ImageIODecoder.viaThumbnailAPI(source: source, index: index, maxPixel: maxPixel, fromImage: true)
     }
 }

@@ -97,11 +97,11 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: String(localized: "Chung")
-        case .display: String(localized: "Hiển thị")
-        case .controls: String(localized: "Điều khiển")
-        case .formats: String(localized: "Định dạng")
-        case .performance: String(localized: "Hiệu năng")
+        case .general: String(localized: "settings.tab.general", defaultValue: "General")
+        case .display: String(localized: "settings.tab.display", defaultValue: "Display")
+        case .controls: String(localized: "settings.tab.controls", defaultValue: "Controls")
+        case .formats: String(localized: "settings.tab.formats", defaultValue: "Formats")
+        case .performance: String(localized: "settings.tab.performance", defaultValue: "Performance")
         }
     }
 
@@ -157,34 +157,34 @@ private struct GeneralPane: View {
     var body: some View {
         Form {
             Section {
-                Picker(String(localized: "Ngôn ngữ"), selection: $language) {
-                    Text(String(localized: "Theo hệ thống")).tag("")
+                Picker(String(localized: "settings.language", defaultValue: "Language"), selection: $language) {
+                    Text(String(localized: "settings.language.system", defaultValue: "System default")).tag("")
                     Divider()
                     ForEach(AppLanguage.all, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
                 }
                 .onChange(of: language) { _, new in AppLanguage.chosen = new.isEmpty ? nil : new }
             } footer: {
                 if language != initialLanguage {
-                    Text(String(localized: "Ngôn ngữ mới có hiệu lực khi mở lại ViVuView."))
+                    Text(String(localized: "settings.language.restartNote", defaultValue: "The new language takes effect when ViVuView is reopened."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             Section {
-                Picker(String(localized: "Sắp xếp ảnh trong thư mục"), selection: $settings.sortKey) {
-                    Text(String(localized: "Tên (như Finder)")).tag(Settings.SortKey.name)
-                    Text(String(localized: "Ngày sửa")).tag(Settings.SortKey.modified)
-                    Text(String(localized: "Ngày chụp")).tag(Settings.SortKey.captured)
-                    Text(String(localized: "Dung lượng")).tag(Settings.SortKey.size)
+                Picker(String(localized: "settings.sort", defaultValue: "Sort images in a folder by"), selection: $settings.sortKey) {
+                    Text(String(localized: "settings.sort.name", defaultValue: "Name (like Finder)")).tag(Settings.SortKey.name)
+                    Text(String(localized: "settings.sort.modified", defaultValue: "Date modified")).tag(Settings.SortKey.modified)
+                    Text(String(localized: "settings.sort.captured", defaultValue: "Date taken")).tag(Settings.SortKey.captured)
+                    Text(String(localized: "settings.sort.size", defaultValue: "File size")).tag(Settings.SortKey.size)
                 }
-                Toggle(String(localized: "Sắp xếp tăng dần"), isOn: $settings.sortAscending)
-                Picker(String(localized: "Khi tới ảnh cuối"), selection: $settings.wrapAround) {
-                    Text(String(localized: "Dừng lại")).tag(false)
-                    Text(String(localized: "Quay vòng về đầu")).tag(true)
+                Toggle(String(localized: "settings.sort.ascending", defaultValue: "Ascending order"), isOn: $settings.sortAscending)
+                Picker(String(localized: "settings.atLastImage", defaultValue: "At the last image"), selection: $settings.wrapAround) {
+                    Text(String(localized: "settings.atLastImage.stop", defaultValue: "Stop")).tag(false)
+                    Text(String(localized: "settings.atLastImage.wrap", defaultValue: "Wrap around to the first")).tag(true)
                 }
             }
             Section {
-                Toggle(String(localized: "Hỏi trước khi chuyển vào Thùng rác"), isOn: $settings.confirmTrash)
-                Toggle(String(localized: "Thoát ứng dụng khi đóng cửa sổ"), isOn: $settings.quitOnLastWindow)
+                Toggle(String(localized: "settings.confirmTrash", defaultValue: "Ask before moving to Trash"), isOn: $settings.confirmTrash)
+                Toggle(String(localized: "settings.quitOnLastWindow", defaultValue: "Quit when the window closes"), isOn: $settings.quitOnLastWindow)
             }
         }
         .toggleStyle(.switch)
@@ -197,64 +197,64 @@ private struct DisplayPane: View {
     var body: some View {
         Form {
             Section {
-                Picker(String(localized: "Kích thước 100%"), selection: $settings.renderUnit) {
+                Picker(String(localized: "settings.renderUnit", defaultValue: "100% size"), selection: $settings.renderUnit) {
                     Text("Point").tag(RenderUnit.point)
                     Text("Pixel").tag(RenderUnit.pixel)
                 }
                 .pickerStyle(.segmented)
-                Picker(String(localized: "Khi mở ảnh"), selection: $settings.openSize) {
-                    Text(String(localized: "Vừa màn hình, tối đa 100%")).tag(Settings.OpenSize.fitMax100)
-                    Text(String(localized: "Luôn vừa màn hình")).tag(Settings.OpenSize.alwaysFit)
-                    Text(String(localized: "Luôn 100%")).tag(Settings.OpenSize.always100)
+                Picker(String(localized: "settings.openSize", defaultValue: "When opening an image"), selection: $settings.openSize) {
+                    Text(String(localized: "settings.openSize.fitMax100", defaultValue: "Fit the screen, at most 100%")).tag(Settings.OpenSize.fitMax100)
+                    Text(String(localized: "settings.openSize.alwaysFit", defaultValue: "Always fit the screen")).tag(Settings.OpenSize.alwaysFit)
+                    Text(String(localized: "settings.openSize.always100", defaultValue: "Always 100%")).tag(Settings.OpenSize.always100)
                 }
-                Picker(String(localized: "Nền (cho ảnh trong suốt)"), selection: $settings.background) {
-                    Text(String(localized: "Đen")).tag(Settings.Background.black)
-                    Text(String(localized: "Xám đậm")).tag(Settings.Background.darkGray)
-                    Text(String(localized: "Xám")).tag(Settings.Background.gray)
-                    Text(String(localized: "Xám nhạt")).tag(Settings.Background.lightGray)
-                    Text(String(localized: "Kính mờ")).tag(Settings.Background.translucent)
-                    Text(String(localized: "Ô caro")).tag(Settings.Background.checkerboard)
+                Picker(String(localized: "settings.background", defaultValue: "Background (for transparent images)"), selection: $settings.background) {
+                    Text(String(localized: "settings.background.black", defaultValue: "Black")).tag(Settings.Background.black)
+                    Text(String(localized: "settings.background.darkGray", defaultValue: "Dark gray")).tag(Settings.Background.darkGray)
+                    Text(String(localized: "settings.background.gray", defaultValue: "Gray")).tag(Settings.Background.gray)
+                    Text(String(localized: "settings.background.lightGray", defaultValue: "Light gray")).tag(Settings.Background.lightGray)
+                    Text(String(localized: "settings.background.frostedGlass", defaultValue: "Frosted glass")).tag(Settings.Background.translucent)
+                    Text(String(localized: "settings.background.checkerboard", defaultValue: "Checkerboard")).tag(Settings.Background.checkerboard)
                 }
                 // Only for the translucent background; the tab's height follows (`SettingsTab.size(for:)`).
                 if settings.background == .translucent {
-                    PercentSlider(title: String(localized: "Độ đục của nền"), value: $settings.backdropOpacity,
+                    PercentSlider(title: String(localized: "settings.backdropOpacity", defaultValue: "Background opacity"), value: $settings.backdropOpacity,
                                   range: Settings.backdropRange, mark: Settings.defaultBackdropOpacity)
-                    PercentSlider(title: String(localized: "Độ sáng của nền"), value: $settings.backdropBrightness,
+                    PercentSlider(title: String(localized: "settings.backdropBrightness", defaultValue: "Background brightness"), value: $settings.backdropBrightness,
                                   range: Settings.backdropRange, mark: Settings.defaultBackdropBrightness)
                 }
-                Picker(String(localized: "Thanh tiêu đề"), selection: $settings.titleBar) {
-                    Text(String(localized: "Khi rê chuột")).tag(Settings.TitleBarMode.onHover)
-                    Text(String(localized: "Luôn hiện")).tag(Settings.TitleBarMode.always)
+                Picker(String(localized: "settings.titleBar", defaultValue: "Title bar"), selection: $settings.titleBar) {
+                    Text(String(localized: "settings.titleBar.onHover", defaultValue: "On hover")).tag(Settings.TitleBarMode.onHover)
+                    Text(String(localized: "settings.titleBar.always", defaultValue: "Always show")).tag(Settings.TitleBarMode.always)
                 }
-                Picker(String(localized: "Thanh trạng thái"), selection: $settings.statusBar) {
-                    Text(String(localized: "Khi rê chuột")).tag(Settings.StatusBarMode.onHover)
-                    Text(String(localized: "Luôn hiện")).tag(Settings.StatusBarMode.always)
-                    Text(String(localized: "Không bao giờ")).tag(Settings.StatusBarMode.never)
+                Picker(String(localized: "settings.statusBar", defaultValue: "Status bar"), selection: $settings.statusBar) {
+                    Text(String(localized: "settings.statusBar.onHover", defaultValue: "On hover")).tag(Settings.StatusBarMode.onHover)
+                    Text(String(localized: "settings.statusBar.always", defaultValue: "Always show")).tag(Settings.StatusBarMode.always)
+                    Text(String(localized: "settings.statusBar.never", defaultValue: "Never")).tag(Settings.StatusBarMode.never)
                 }
-                Toggle(String(localized: "Bấm vào ảnh để ghim thanh trạng thái"), isOn: $settings.clickPinsStatusBar)
+                Toggle(String(localized: "settings.clickPinsStatusBar", defaultValue: "Click the image to pin the status bar"), isOn: $settings.clickPinsStatusBar)
                     .toggleStyle(.switch)
                     .disabled(settings.statusBar != .onHover)
             }
             Section {
                 if OverlayBackground.supportsGlassStyles {
                     // Apple's two Liquid Glass variants (NSGlassEffectView.Style .regular / .clear).
-                    Picker(String(localized: "Kính lỏng"), selection: $settings.barClearGlass) {
-                        Text(String(localized: "Mờ")).tag(false)
-                        Text(String(localized: "Trong")).tag(true)
+                    Picker(String(localized: "settings.glass", defaultValue: "Liquid Glass"), selection: $settings.barClearGlass) {
+                        Text(String(localized: "settings.glass.regular", defaultValue: "Regular")).tag(false)
+                        Text(String(localized: "settings.glass.clear", defaultValue: "Clear")).tag(true)
                     }
                 }
-                PercentSlider(title: String(localized: "Độ tối"), value: $settings.barTint,
+                PercentSlider(title: String(localized: "settings.barTint", defaultValue: "Darkness"), value: $settings.barTint,
                               range: Settings.barTintRange, mark: Settings.defaultBarTint)
             } header: {
-                Text(String(localized: "Thanh tiêu đề, thanh trạng thái và các thanh nổi"))
+                Text(String(localized: "settings.bars", defaultValue: "Title bar, status bar and other overlays"))
             }
             Section {
-                Picker(String(localized: "Hiệu ứng chuyển ảnh"), selection: $settings.transition) {
-                    Text(String(localized: "Trượt + mờ")).tag(Settings.Transition.slideFade)
-                    Text(String(localized: "Chỉ mờ")).tag(Settings.Transition.fade)
-                    Text(String(localized: "Không có")).tag(Settings.Transition.none)
+                Picker(String(localized: "settings.transition", defaultValue: "Image transition"), selection: $settings.transition) {
+                    Text(String(localized: "settings.transition.slideFade", defaultValue: "Slide + fade")).tag(Settings.Transition.slideFade)
+                    Text(String(localized: "settings.transition.fade", defaultValue: "Fade only")).tag(Settings.Transition.fade)
+                    Text(String(localized: "settings.transition.none", defaultValue: "None")).tag(Settings.Transition.none)
                 }
-                LabeledContent(String(localized: "Thời lượng hiệu ứng")) {
+                LabeledContent(String(localized: "settings.transitionDuration", defaultValue: "Transition duration")) {
                     HStack {
                         MarkedSlider(value: $settings.transitionMilliseconds, in: Settings.transitionMillisecondsRange, mark: Settings.defaultTransitionMilliseconds)
                         Text("\(Int(settings.transitionMilliseconds)) ms").monospacedDigit().foregroundStyle(.secondary)
@@ -264,16 +264,16 @@ private struct DisplayPane: View {
                 }
             }
             Section {
-                Picker(String(localized: "Dải ảnh"), selection: $settings.filmstrip) {
-                    Text(String(localized: "Tự ẩn")).tag(Settings.FilmstripMode.autoHide)
-                    Text(String(localized: "Luôn hiện")).tag(Settings.FilmstripMode.always)
+                Picker(String(localized: "settings.filmstrip", defaultValue: "Filmstrip"), selection: $settings.filmstrip) {
+                    Text(String(localized: "settings.filmstrip.autoHide", defaultValue: "Auto-hide")).tag(Settings.FilmstripMode.autoHide)
+                    Text(String(localized: "settings.filmstrip.always", defaultValue: "Always show")).tag(Settings.FilmstripMode.always)
                 }
-                Picker(String(localized: "Cỡ ảnh thu nhỏ trong dải ảnh"), selection: $settings.filmstripThumb) {
-                    Text(String(localized: "Nhỏ")).tag(Settings.ThumbSize.small)
-                    Text(String(localized: "thumbSize.medium", defaultValue: "Vừa", comment: "Medium thumbnail size")).tag(Settings.ThumbSize.medium)
-                    Text(String(localized: "Lớn")).tag(Settings.ThumbSize.large)
+                Picker(String(localized: "settings.filmstripThumb", defaultValue: "Filmstrip thumbnail size"), selection: $settings.filmstripThumb) {
+                    Text(String(localized: "settings.thumbSize.small", defaultValue: "Small")).tag(Settings.ThumbSize.small)
+                    Text(String(localized: "settings.thumbSize.medium", defaultValue: "Medium")).tag(Settings.ThumbSize.medium)
+                    Text(String(localized: "settings.thumbSize.large", defaultValue: "Large")).tag(Settings.ThumbSize.large)
                 }
-                LabeledContent(String(localized: "Độ rộng cột lưới ảnh")) {
+                LabeledContent(String(localized: "settings.galleryColumnWidth", defaultValue: "Gallery column width")) {
                     HStack {
                         MarkedSlider(value: $settings.galleryColumnWidth, in: Settings.galleryColumnWidthRange, mark: Settings.defaultGalleryColumnWidth)
                         Text("\(Int(settings.galleryColumnWidth)) pt").monospacedDigit().foregroundStyle(.secondary)
@@ -292,15 +292,15 @@ private struct ControlsPane: View {
     var body: some View {
         Form {
             Section {
-                Toggle(String(localized: "Đảo chiều vuốt chuyển ảnh"), isOn: $settings.invertSwipe)
-                Picker(String(localized: "Bước thu phóng bằng phím"), selection: $settings.zoomStep) {
+                Toggle(String(localized: "settings.invertSwipe", defaultValue: "Invert swipe direction"), isOn: $settings.invertSwipe)
+                Picker(String(localized: "settings.zoomStep", defaultValue: "Keyboard zoom step"), selection: $settings.zoomStep) {
                     ForEach(Settings.zoomStepChoices, id: \.self) { Text(String(format: "×%g", $0)).tag($0) }
                 }
-                Toggle(String(localized: "Giữ mức thu phóng khi chuyển ảnh"), isOn: $settings.keepZoom)
+                Toggle(String(localized: "settings.keepZoom", defaultValue: "Keep zoom when changing images"), isOn: $settings.keepZoom)
             } footer: {
                 HStack {
                     Spacer()
-                    Button(String(localized: "Xem phím tắt…")) { ShortcutsPanel.shared.toggle(over: nil) }
+                    Button(String(localized: "settings.showShortcuts", defaultValue: "Show Shortcuts…")) { ShortcutsPanel.shared.toggle(over: nil) }
                 }
             }
         }
@@ -314,25 +314,25 @@ private struct PerformancePane: View {
     var body: some View {
         Form {
             Section {
-                Picker(String(localized: "Số ảnh nạp trước mỗi phía"), selection: $settings.preloadEachSide) {
+                Picker(String(localized: "settings.preload", defaultValue: "Images preloaded on each side"), selection: $settings.preloadEachSide) {
                     ForEach(Settings.preloadEachSideChoices, id: \.self) { Text("\($0)").tag($0) }
                 }
-                Picker(String(localized: "Bộ nhớ cho ảnh thu nhỏ"), selection: $settings.thumbnailMemoryMB) {
-                    Text(String(localized: "Tự động") + " (\(Settings.automaticThumbnailMemoryMB) MB)").tag(0)
+                Picker(String(localized: "settings.thumbnailMemory", defaultValue: "Thumbnail memory"), selection: $settings.thumbnailMemoryMB) {
+                    Text(String(localized: "settings.thumbnailMemory.auto", defaultValue: "Auto") + " (\(Settings.automaticThumbnailMemoryMB) MB)").tag(0)
                     Divider()
                     ForEach(Settings.thumbnailMemoryChoices.filter { $0 > 0 }, id: \.self) { Text("\($0) MB").tag($0) }
                 }
-                Picker(String(localized: "Bộ nhớ cho ảnh lớn (chia ô)"), selection: $settings.tileMemoryMB) {
+                Picker(String(localized: "settings.tileMemory", defaultValue: "Large image memory (tiles)"), selection: $settings.tileMemoryMB) {
                     ForEach(Settings.tileMemoryChoices, id: \.self) { Text("\($0) MB").tag($0) }
                 }
             } footer: {
-                Text(String(localized: "ViVuView không lưu ảnh thu nhỏ hay bộ nhớ đệm ra đĩa."))
+                Text(String(localized: "settings.noDiskCache", defaultValue: "ViVuView never writes thumbnails or caches to disk."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 Picker("RAW", selection: $settings.rawMode) {
-                    Text(String(localized: "Dùng ảnh xem trước nhúng")).tag(Settings.RawMode.embeddedPreview)
-                    Text(String(localized: "Luôn xử lý RAW đầy đủ")).tag(Settings.RawMode.fullRaw)
+                    Text(String(localized: "settings.raw.embeddedPreview", defaultValue: "Use embedded preview")).tag(Settings.RawMode.embeddedPreview)
+                    Text(String(localized: "settings.raw.full", defaultValue: "Always develop the full RAW")).tag(Settings.RawMode.fullRaw)
                 }
             }
         }
@@ -346,9 +346,9 @@ private struct FormatsPane: View {
     var body: some View {
         Form {
             Section {
-                Text(String(localized: "Mở bằng ViVuView khi bấm đúp trong Finder:"))
+                Text(String(localized: "formats.header", defaultValue: "Open with ViVuView when double-clicked in Finder:"))
                 if !associations.canAssociate {
-                    Label(String(localized: "Hãy chuyển ViVuView vào thư mục Applications trước khi gắn định dạng."),
+                    Label(String(localized: "formats.moveToApplications", defaultValue: "Move ViVuView to the Applications folder before associating formats."),
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                 }
@@ -374,7 +374,7 @@ private struct FormatsPane: View {
                     HStack {
                         Text(title(group))
                         Spacer()
-                        Button(String(localized: "Chọn cả nhóm")) {
+                        Button(String(localized: "formats.selectGroup", defaultValue: "Select group")) {
                             Task { await associations.set(FormatCatalog.all.filter { $0.group == group }, on: true) }
                         }
                         .buttonStyle(.link)
@@ -384,11 +384,11 @@ private struct FormatsPane: View {
             }
             Section {
                 HStack {
-                    Button(String(localized: "Chọn tất cả")) { Task { await associations.set(FormatCatalog.all, on: true) } }
-                    Button(String(localized: "Bỏ chọn tất cả")) { Task { await associations.set(FormatCatalog.all, on: false) } }
+                    Button(String(localized: "formats.selectAll", defaultValue: "Select All")) { Task { await associations.set(FormatCatalog.all, on: true) } }
+                    Button(String(localized: "formats.deselectAll", defaultValue: "Deselect All")) { Task { await associations.set(FormatCatalog.all, on: false) } }
                 }
             } footer: {
-                Text(String(localized: "Bạn cũng có thể đổi trong Finder: chọn tệp → Lấy thông tin → Mở bằng → Thay đổi tất cả."))
+                Text(String(localized: "formats.finderHint", defaultValue: "You can also change this in Finder: select a file → Get Info → Open with → Change All."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -405,9 +405,9 @@ private struct FormatsPane: View {
 
     private func title(_ group: ImageFormat.Group) -> String {
         switch group {
-        case .common: String(localized: "Ảnh thông dụng")
-        case .raw: String(localized: "RAW máy ảnh")
-        case .special: String(localized: "Chuyên dụng")
+        case .common: String(localized: "formats.group.common", defaultValue: "Common images")
+        case .raw: String(localized: "formats.group.cameraRAW", defaultValue: "Camera RAW")
+        case .special: String(localized: "formats.group.specialized", defaultValue: "Specialized")
         }
     }
 }

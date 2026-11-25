@@ -339,7 +339,7 @@ Chọn những loại file mà bấm đúp trong Finder sẽ mở bằng ViVuVie
 - Có sẵn: English, Tiếng Việt, 简体中文, 繁體中文, 日本語, 한국어, Français, Deutsch, Español, Português (Brasil), Русский, Italiano.
 - Mặc định macOS chọn theo danh sách ngôn ngữ ưa thích của người dùng; ngôn ngữ app không có thì dùng **tiếng Anh** (`CFBundleDevelopmentRegion = en`).
 - Đổi riêng cho app: Settings → Chung → Ngôn ngữ (ghi `AppleLanguages` vào miền cài đặt của app, giống System Settings → Ngôn ngữ & Vùng → Ứng dụng), có hiệu lực khi mở lại app.
-- Chuỗi nguồn trong mã là tiếng Việt; bản dịch nằm trong `Resources/Localizable.xcstrings`. Tên định dạng, đơn vị, phím tắt và tên menu Finder giữ theo cách Apple dịch trong từng ngôn ngữ.
+- Mỗi chuỗi trong mã có khoá theo vùng và tên (`settings.statusBar`, `menu.copyImage`, `error.truncated`) với văn bản tiếng Anh làm `defaultValue`; tiếng Anh là ngôn ngữ nguồn, tiếng Việt là một bản dịch như các ngôn ngữ khác, tất cả nằm trong `Resources/Localizable.xcstrings`. Khoá theo ngữ cảnh nên cùng một chữ ở hai chỗ (ví dụ "Luôn hiện" của thanh tiêu đề và của dải ảnh) được dịch riêng; sửa câu chữ không đổi khoá. Máy dùng ngôn ngữ app không có thì hiện tiếng Anh; một khoá thiếu bản dịch ở ngôn ngữ nào cũng hiện `defaultValue` tiếng Anh, không bao giờ hiện tên khoá. Tên định dạng, đơn vị, phím tắt và tên menu Finder giữ theo cách Apple dịch trong từng ngôn ngữ.
 - Giao diện tiếng Việt không dùng từ tiếng Anh khi đã có từ Việt, theo cách gọi của macOS tiếng Việt (các mục menu hệ thống như "Toàn màn hình", "Sao chép" đã là tiếng Việt). Tài liệu này vẫn dùng tên tiếng Anh làm tên khái niệm. Bảng thuật ngữ:
 
   | Khái niệm | Trên giao diện |

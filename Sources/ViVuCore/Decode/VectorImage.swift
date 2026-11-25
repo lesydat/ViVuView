@@ -42,7 +42,7 @@ public enum VectorImage {
         // diagram took 85 s in NSImage), and sizes are read for every file of a folder.
         let size = try declaredSize(url) ?? renderer().size(url)
         guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite else {
-            throw DecodeError.corrupt(String(localized: "SVG không có kích thước"))
+            throw DecodeError.corrupt(String(localized: "error.svgNoSize", defaultValue: "the SVG has no size"))
         }
         let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         return ImageMeta(storedSize: PixelSize(width: max(1, Int(size.width.rounded())), height: max(1, Int(size.height.rounded()))),

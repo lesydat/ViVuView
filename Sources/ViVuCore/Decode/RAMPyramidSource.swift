@@ -27,7 +27,7 @@ public final class RAMPyramidSource: RegionSource {
             let next = PixelBuffer(width: max(1, last.width / 2), height: max(1, last.height / 2))
             var src = last.vImage, dst = next.vImage
             let error = vImageScale_ARGB8888(&src, &dst, nil, vImage_Flags(kvImageHighQualityResampling))
-            guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "dựng kim tự tháp ảnh thất bại")) }
+            guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "error.pyramid", defaultValue: "building the image pyramid failed")) }
             levels.append(next)
         }
         self.levels = levels
@@ -39,7 +39,7 @@ public final class RAMPyramidSource: RegionSource {
     public func read(rect: PixelRect, outSize: PixelSize) throws -> PixelBuffer {
         let full = meta.storedSize
         let region = rect.intersection(PixelRect(size: full))
-        guard !region.isEmpty else { throw DecodeError.corrupt(String(localized: "vùng đọc rỗng")) }
+        guard !region.isEmpty else { throw DecodeError.corrupt(String(localized: "error.emptyRegion", defaultValue: "empty read region")) }
         // Pick the finest buffer level that is still at least as detailed as the output.
         let shrink = Double(region.width) / Double(max(1, outSize.width))
         let baseShift = Int(log2(Double(max(1, baseFactor))))
@@ -61,7 +61,7 @@ public final class RAMPyramidSource: RegionSource {
             }
         } else {
             let error = vImageScale_ARGB8888(&src, &dst, nil, vImage_Flags(kvImageHighQualityResampling))
-            guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "đọc vùng thất bại")) }
+            guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "error.regionRead", defaultValue: "reading the region failed")) }
         }
         return out
     }

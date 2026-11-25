@@ -67,7 +67,7 @@ extension ViewerController {
         model.position = positionText ?? ""
         if let texture {
             let w = texture.texture.width, h = texture.texture.height
-            model.shownResolution = texture.coverage >= 0.999 ? String(localized: "đầy đủ") + " (\(w)×\(h))" : "\(w)×\(h)"
+            model.shownResolution = texture.coverage >= 0.999 ? String(localized: "info.full", defaultValue: "full") + " (\(w)×\(h))" : "\(w)×\(h)"
         } else {
             model.shownResolution = ""
         }
@@ -78,9 +78,9 @@ extension ViewerController {
 
     private var detailInfoText: String {
         switch detail.tier {
-        case .region?: return String(localized: "đọc theo vùng từ tệp, \(detail.tiles.count) ô") + (detailStatus.map { ", \($0)" } ?? "")
-        case .ramPyramid?: return detail.source == nil ? (detailStatus ?? "") : String(localized: "kim tự tháp ảnh trong RAM, \(detail.tiles.count) ô")
-        case .subsampled(let f)?: return String(localized: "giảm mẫu 1/\(f), \(detail.tiles.count) ô")
+        case .region?: return String(localized: "info.detail.region", defaultValue: "read by region from the file, \(detail.tiles.count) tiles") + (detailStatus.map { ", \($0)" } ?? "")
+        case .ramPyramid?: return detail.source == nil ? (detailStatus ?? "") : String(localized: "info.detail.ramPyramid", defaultValue: "RAM pyramid, \(detail.tiles.count) tiles")
+        case .subsampled(let f)?: return String(localized: "info.detail.subsampled", defaultValue: "subsampled 1/\(f), \(detail.tiles.count) tiles")
         default: return detailStatus ?? ""
         }
     }

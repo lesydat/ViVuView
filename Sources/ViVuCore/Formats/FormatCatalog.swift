@@ -55,7 +55,7 @@ public enum FormatCatalog {
         .init(id: "olympus", name: "Olympus / OM", group: .raw, utis: ["com.olympus.or-raw-image", "com.olympus.raw-image"], extensions: ["orf", "ori"]),
         .init(id: "panasonic", name: "Panasonic", group: .raw, utis: ["com.panasonic.rw2-raw-image", "com.panasonic.raw-image"], extensions: ["rw2", "raw"]),
         .init(id: "pentax", name: "Pentax", group: .raw, utis: ["com.pentax.raw-image"], extensions: ["pef"]),
-        .init(id: "otherraw", name: String(localized: "RAW khác"), group: .raw, utis: ["public.camera-raw-image"],
+        .init(id: "otherraw", name: String(localized: "formats.group.otherRAW", defaultValue: "Other RAW"), group: .raw, utis: ["public.camera-raw-image"],
               extensions: ["srw", "x3f", "3fr", "mrw", "rwl", "iiq", "erf", "kdc", "dcr", "mos", "mef"], plistName: "Other RAW"),
         .init(id: "tiff", name: "TIFF / BigTIFF", group: .special, utis: ["public.tiff"], extensions: ["tif", "tiff"]),
         .init(id: "psd", name: "PSD / PSB", group: .special, utis: ["com.adobe.photoshop-image", "com.adobe.photoshop-large-image"], extensions: ["psd", "psb"]),

@@ -440,7 +440,7 @@ extension ViewerController {
         let folder = (nav.folder?.path as NSString?)?.abbreviatingWithTildeInPath ?? ""
         let focus = gallery.hovered ?? gallery.selected
         let name = nav.entries.indices.contains(focus) ? nav.entries[focus].name : ""
-        gallery.header?.text = "\(folder) · " + String(localized: "\(nav.entries.count) ảnh") + " · \(name)"
+        gallery.header?.text = "\(folder) · " + String(localized: "gallery.imageCount", defaultValue: "\(nav.entries.count) images") + " · \(name)"
     }
 }
 
@@ -473,7 +473,7 @@ final class GalleryHeader: NSView {
         for b in [smaller, bigger] {
             b.isBordered = false
             b.contentTintColor = NSColor(white: 1, alpha: 0.85)
-            b.toolTip = String(localized: "Cỡ ô (⌘− / ⌘+, chụm / mở 2 ngón)")
+            b.toolTip = String(localized: "gallery.cellSizeHelp", defaultValue: "Cell size (⌘− / ⌘+, pinch)")
             b.widthAnchor.constraint(equalToConstant: 24).isActive = true
         }
         let buttons = NSStackView(views: [smaller, bigger])

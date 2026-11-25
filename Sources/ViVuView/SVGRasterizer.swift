@@ -10,7 +10,7 @@ enum SVGRasterizer {
         }, draw: { url, size in
             let image = try load(url)
             let pixels = PixelBuffer(width: size.width, height: size.height)
-            guard let context = pixels.makeContext() else { throw DecodeError.corrupt(String(localized: "không tạo được vùng vẽ")) }
+            guard let context = pixels.makeContext() else { throw DecodeError.corrupt(String(localized: "error.drawingContext", defaultValue: "could not create a drawing context")) }
             context.interpolationQuality = .high
             let graphics = NSGraphicsContext(cgContext: context, flipped: false)
             NSGraphicsContext.saveGraphicsState()

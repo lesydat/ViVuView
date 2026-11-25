@@ -86,7 +86,7 @@ public enum ColorConvert {
         var dst = src
         // In-place conversion is supported when source and destination share the pixel layout.
         error = vImageConvert_AnyToAny(converter, &src, &dst, nil, vImage_Flags(kvImageNoFlags))
-        if error != kvImageNoError { throw DecodeError.corrupt(String(localized: "chuyển màu thất bại (\(error))")) }
+        if error != kvImageNoError { throw DecodeError.corrupt(String(localized: "error.colorConversion", defaultValue: "color conversion failed (\(error))")) }
     }
 }
 

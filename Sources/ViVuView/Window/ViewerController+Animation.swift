@@ -149,7 +149,7 @@ extension ViewerController {
 
     var animationStatus: String? {
         guard isAnimating else { return nil }
-        return String(localized: "khung \(animation.index + 1)/\(animation.delays.count)")
+        return String(localized: "status.frame", defaultValue: "frame \(animation.index + 1)/\(animation.delays.count)")
             + (animation.playing ? "" : " ⏸")
     }
 }

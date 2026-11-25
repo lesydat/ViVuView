@@ -12,10 +12,10 @@ public enum DecodeError: Error, Equatable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .cannotOpen: String(localized: "không mở được tệp")
-        case .unsupported: String(localized: "định dạng không hỗ trợ")
-        case .corrupt(let why): String(localized: "tệp hỏng (\(why))")
-        case .cancelled: String(localized: "đã huỷ")
+        case .cannotOpen: String(localized: "error.cannotOpen", defaultValue: "cannot open the file")
+        case .unsupported: String(localized: "error.unsupported", defaultValue: "unsupported format")
+        case .corrupt(let why): String(localized: "error.damaged", defaultValue: "damaged file (\(why))")
+        case .cancelled: String(localized: "error.cancelled", defaultValue: "cancelled")
         }
     }
 }
@@ -110,14 +110,14 @@ public enum ImageIODecoder {
             kCGImageSourceThumbnailMaxPixelSize: max(1, maxPixel),
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary) else {
-            throw DecodeError.corrupt(String(localized: "ImageIO không giải mã được"))
+            throw DecodeError.corrupt(String(localized: "error.imageIODecode", defaultValue: "ImageIO could not decode it"))
         }
         return try PixelBuffer.converting(image, orientation: 1)
     }
 
     static func viaFullImage(source: CGImageSource, index: Int, orientation: UInt8) throws -> PixelBuffer {
         guard let image = CGImageSourceCreateImageAtIndex(source, index, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else {
-            throw DecodeError.corrupt(String(localized: "ImageIO không giải mã được"))
+            throw DecodeError.corrupt(String(localized: "error.imageIODecode", defaultValue: "ImageIO could not decode it"))
         }
         return try PixelBuffer.converting(image, orientation: orientation)
     }
@@ -144,7 +144,7 @@ public extension PixelBuffer {
                                           bitmapInfo: CGBitmapInfo(rawValue: PixelBuffer.bitmapInfo))!
         let error = vImageBuffer_InitWithCGImage(&target, &format, nil, image, vImage_Flags(kvImageNoAllocate))
         if error != kvImageNoError {
-            guard let context = stored.makeContext() else { throw DecodeError.corrupt(String(localized: "không tạo được vùng vẽ")) }
+            guard let context = stored.makeContext() else { throw DecodeError.corrupt(String(localized: "error.drawingContext", defaultValue: "could not create a drawing context")) }
             context.setBlendMode(.copy)
             context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         }
@@ -167,7 +167,7 @@ public extension PixelBuffer {
             var src = current.vImage, dst = out.vImage
             var black: [UInt8] = [0, 0, 0, 0]
             let error = vImageRotate90_ARGB8888(&src, &dst, UInt8(rotation), &black, vImage_Flags(kvImageNoFlags))
-            guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "xoay ảnh thất bại")) }
+            guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "error.rotate", defaultValue: "rotating the image failed")) }
             current = out
         }
         switch orientation {
@@ -187,6 +187,6 @@ public extension PixelBuffer {
         let error = horizontal
             ? vImageHorizontalReflect_ARGB8888(&buffer, &buffer, vImage_Flags(kvImageNoFlags))
             : vImageVerticalReflect_ARGB8888(&buffer, &buffer, vImage_Flags(kvImageNoFlags))
-        guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "lật ảnh thất bại")) }
+        guard error == kvImageNoError else { throw DecodeError.corrupt(String(localized: "error.flip", defaultValue: "flipping the image failed")) }
     }
 }

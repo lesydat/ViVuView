@@ -26,47 +26,47 @@ struct InfoPanelView: View {
                     HistogramView(histogram: histogram).frame(height: 80)
                 }
                 if let info = model.info {
-                    section(String(localized: "Chung")) {
-                        row(String(localized: "Tên"), info.url.lastPathComponent)
+                    section(String(localized: "info.section.general", defaultValue: "General")) {
+                        row(String(localized: "info.name", defaultValue: "Name"), info.url.lastPathComponent)
                         folderRow(info.url)
-                        row(String(localized: "Loại"), info.typeName)
-                        row(String(localized: "Kích thước"), "\(info.pixelSize.width) × \(info.pixelSize.height) (\(String(format: "%.1f", info.megapixels)) MP)")
-                        row(String(localized: "Dung lượng"), Format.bytes(info.fileSize))
+                        row(String(localized: "info.kind", defaultValue: "Kind"), info.typeName)
+                        row(String(localized: "info.dimensions", defaultValue: "Dimensions"), "\(info.pixelSize.width) × \(info.pixelSize.height) (\(String(format: "%.1f", info.megapixels)) MP)")
+                        row(String(localized: "info.fileSize", defaultValue: "File size"), Format.bytes(info.fileSize))
                         if let dpi = info.dpi { row("DPI", "\(Int(dpi))") }
-                        if let depth = info.bitDepth { row(String(localized: "Độ sâu bit"), "\(depth)") }
-                        if let profile = info.profileName { row(String(localized: "Hồ sơ màu"), profile) }
-                        if let taken = info.dateTaken { row(String(localized: "Ngày chụp"), taken.formatted(date: .abbreviated, time: .standard)) }
-                        if let modified = info.dateModified { row(String(localized: "Ngày sửa"), modified.formatted(date: .abbreviated, time: .standard)) }
+                        if let depth = info.bitDepth { row(String(localized: "info.bitDepth", defaultValue: "Bit depth"), "\(depth)") }
+                        if let profile = info.profileName { row(String(localized: "info.colorProfile", defaultValue: "Color profile"), profile) }
+                        if let taken = info.dateTaken { row(String(localized: "info.dateTaken", defaultValue: "Date taken"), taken.formatted(date: .abbreviated, time: .standard)) }
+                        if let modified = info.dateModified { row(String(localized: "info.dateModified", defaultValue: "Date modified"), modified.formatted(date: .abbreviated, time: .standard)) }
                     }
                     if info.camera != nil || info.exposureSummary != nil {
-                        section(String(localized: "Máy ảnh")) {
-                            if let camera = info.camera { row(String(localized: "Máy"), camera) }
-                            if let lens = info.lens { row(String(localized: "Ống kính"), lens) }
-                            if let f = info.focalLength { row(String(localized: "Tiêu cự"), "\(Self.trim(f)) mm") }
-                            if let n = info.fNumber { row(String(localized: "Khẩu độ"), "ƒ/\(Self.trim(n))") }
-                            if let t = info.exposureTime { row(String(localized: "Tốc độ"), ImageInfo.shutter(t)) }
+                        section(String(localized: "info.section.camera", defaultValue: "Camera")) {
+                            if let camera = info.camera { row(String(localized: "info.camera", defaultValue: "Camera"), camera) }
+                            if let lens = info.lens { row(String(localized: "info.lens", defaultValue: "Lens"), lens) }
+                            if let f = info.focalLength { row(String(localized: "info.focalLength", defaultValue: "Focal length"), "\(Self.trim(f)) mm") }
+                            if let n = info.fNumber { row(String(localized: "info.aperture", defaultValue: "Aperture"), "ƒ/\(Self.trim(n))") }
+                            if let t = info.exposureTime { row(String(localized: "info.shutterSpeed", defaultValue: "Shutter speed"), ImageInfo.shutter(t)) }
                             if let iso = info.iso { row("ISO", "\(iso)") }
-                            if let bias = info.exposureBias { row(String(localized: "Bù sáng"), String(format: "%+.1f EV", bias)) }
-                            if let flash = info.flashFired { row("Flash", flash ? String(localized: "Có") : String(localized: "Không")) }
-                            if let wb = info.whiteBalanceAuto { row(String(localized: "Cân bằng trắng"), wb ? String(localized: "Tự động") : String(localized: "Thủ công")) }
+                            if let bias = info.exposureBias { row(String(localized: "info.exposureBias", defaultValue: "Exposure bias"), String(format: "%+.1f EV", bias)) }
+                            if let flash = info.flashFired { row("Flash", flash ? String(localized: "info.flash.yes", defaultValue: "Yes") : String(localized: "info.flash.no", defaultValue: "No")) }
+                            if let wb = info.whiteBalanceAuto { row(String(localized: "info.whiteBalance", defaultValue: "White balance"), wb ? String(localized: "info.whiteBalance.auto", defaultValue: "Auto") : String(localized: "info.whiteBalance.manual", defaultValue: "Manual")) }
                         }
                     }
                     if let lat = info.latitude, let lon = info.longitude {
-                        section(String(localized: "Vị trí")) {
+                        section(String(localized: "info.section.location", defaultValue: "Location")) {
                             LocationView(latitude: lat, longitude: lon).frame(height: 160).clipShape(RoundedRectangle(cornerRadius: 6))
-                            row(String(localized: "Toạ độ"), String(format: "%.5f, %.5f", lat, lon))
+                            row(String(localized: "info.coordinates", defaultValue: "Coordinates"), String(format: "%.5f, %.5f", lat, lon))
                         }
                     }
                 } else {
-                    Text(model.fileName.isEmpty ? String(localized: "Không có ảnh") : model.fileName)
+                    Text(model.fileName.isEmpty ? String(localized: "info.noImage", defaultValue: "No image") : model.fileName)
                         .foregroundStyle(.secondary)
                 }
-                section(String(localized: "Hiển thị")) {
-                    if !model.position.isEmpty { row(String(localized: "Thứ tự"), model.position) }
-                    row(String(localized: "Thu phóng"), model.zoom)
-                    if !model.shownResolution.isEmpty { row(String(localized: "Đang hiển thị"), model.shownResolution) }
-                    if !model.detail.isEmpty { row(String(localized: "Chi tiết"), model.detail) }
-                    if let frames = model.info?.frameCount, frames > 1 { row(String(localized: "Số khung"), "\(frames)") }
+                section(String(localized: "info.section.display", defaultValue: "Display")) {
+                    if !model.position.isEmpty { row(String(localized: "info.position", defaultValue: "Position"), model.position) }
+                    row(String(localized: "info.zoom", defaultValue: "Zoom"), model.zoom)
+                    if !model.shownResolution.isEmpty { row(String(localized: "info.showing", defaultValue: "Showing"), model.shownResolution) }
+                    if !model.detail.isEmpty { row(String(localized: "info.detail", defaultValue: "Detail"), model.detail) }
+                    if let frames = model.info?.frameCount, frames > 1 { row(String(localized: "info.frames", defaultValue: "Frames"), "\(frames)") }
                 }
             }
             .padding(14)
@@ -94,7 +94,7 @@ struct InfoPanelView: View {
 
     private func folderRow(_ url: URL) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(String(localized: "Thư mục")).foregroundStyle(.secondary).frame(width: 82, alignment: .leading)
+            Text(String(localized: "info.folder", defaultValue: "Folder")).foregroundStyle(.secondary).frame(width: 82, alignment: .leading)
             Button((url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath) {
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             }

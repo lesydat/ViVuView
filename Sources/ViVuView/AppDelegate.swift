@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             renderer = try Renderer()
         } catch {
             let alert = NSAlert()
-            alert.messageText = String(localized: "Máy này không có GPU Metal")
+            alert.messageText = String(localized: "alert.noMetal", defaultValue: "This Mac has no Metal GPU")
             alert.informativeText = "\(error)"
             alert.runModal()
             NSApp.terminate(nil)

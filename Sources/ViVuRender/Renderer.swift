@@ -13,10 +13,10 @@ public enum RendererError: Error, Equatable {
 extension RendererError: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .noMetalDevice: String(localized: "không tìm thấy GPU Metal")
-        case .commandQueueUnavailable: String(localized: "không tạo được hàng lệnh Metal")
-        case .pipeline(let why): String(localized: "không dựng được quy trình vẽ Metal: \(why)")
-        case .texture: String(localized: "không tạo được vùng nhớ ảnh trên GPU")
+        case .noMetalDevice: String(localized: "error.noMetalGPU", defaultValue: "no Metal GPU found")
+        case .commandQueueUnavailable: String(localized: "error.metalQueue", defaultValue: "could not create a Metal command queue")
+        case .pipeline(let why): String(localized: "error.metalPipeline", defaultValue: "could not build the Metal render pipeline: \(why)")
+        case .texture: String(localized: "error.gpuTexture", defaultValue: "could not create a GPU texture")
         }
     }
 }
