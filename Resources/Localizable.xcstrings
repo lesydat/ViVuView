@@ -5398,6 +5398,82 @@
         }
       }
     },
+    "Kính mờ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milchglas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frosted glass"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidrio esmerilado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verre dépoli"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vetro smerigliato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すりガラス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반투명 유리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidro fosco"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Матовое стекло"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kính mờ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磨砂玻璃"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磨砂玻璃"
+          }
+        }
+      }
+    },
     "Loại": {
       "localizations": {
         "de": {
@@ -6994,154 +7070,78 @@
         }
       }
     },
-    "Nền": {
+    "Nền (cho ảnh trong suốt)": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hintergrund"
+            "value": "Hintergrund (für transparente Bilder)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Background"
+            "value": "Background (for transparent images)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fondo"
+            "value": "Fondo (para imágenes transparentes)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrière-plan"
+            "value": "Arrière-plan (images transparentes)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sfondo"
+            "value": "Sfondo (per immagini trasparenti)"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "背景"
+            "value": "背景（透明画像用）"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "배경"
+            "value": "배경(투명 이미지용)"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fundo"
+            "value": "Fundo (para imagens transparentes)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фон"
+            "value": "Фон (для прозрачных изображений)"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nền"
+            "value": "Nền (cho ảnh trong suốt)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "背景"
+            "value": "背景（用于透明图片）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "背景"
-          }
-        }
-      }
-    },
-    "Nửa trong suốt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durchscheinend"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Translucent"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Translúcido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Translucide"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Traslucido"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "半透明"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "반투명"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Translúcido"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Полупрозрачный"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nửa trong suốt"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "半透明"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "半透明"
+            "value": "背景（用於透明圖片）"
           }
         }
       }
@@ -13683,78 +13683,78 @@
         }
       }
     },
-    "Ô caro (ảnh trong suốt)": {
+    "Ô caro": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schachbrett (transparente Bilder)"
+            "value": "Schachbrett"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Checkerboard (transparent images)"
+            "value": "Checkerboard"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuadrícula (imágenes transparentes)"
+            "value": "Cuadrícula"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Damier (images transparentes)"
+            "value": "Damier"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scacchiera (immagini trasparenti)"
+            "value": "Scacchiera"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "市松模様（透明画像）"
+            "value": "市松模様"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "체커보드(투명 이미지)"
+            "value": "체커보드"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xadrez (imagens transparentes)"
+            "value": "Xadrez"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шахматка (прозрачные изображения)"
+            "value": "Шахматка"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ô caro (ảnh trong suốt)"
+            "value": "Ô caro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋盘格（透明图片）"
+            "value": "棋盘格"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋盤格（透明圖片）"
+            "value": "棋盤格"
           }
         }
       }
@@ -14747,6 +14747,82 @@
         }
       }
     },
+    "Độ sáng của nền": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helligkeit des Hintergrunds"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background brightness"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo del fondo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminosité du fond"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminosità dello sfondo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景の明るさ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배경 밝기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brilho do fundo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Яркость фона"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ sáng của nền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景亮度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景亮度"
+          }
+        }
+      }
+    },
     "Độ sâu bit": {
       "localizations": {
         "de": {
@@ -14895,6 +14971,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "暗度"
+          }
+        }
+      }
+    },
+    "Độ đục của nền": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deckkraft des Hintergrunds"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background opacity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacidad del fondo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacité du fond"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacità dello sfondo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景の不透明度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배경 불투명도"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacidade do fundo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Непрозрачность фона"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ đục của nền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景不透明度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景不透明度"
           }
         }
       }

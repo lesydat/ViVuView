@@ -7,10 +7,11 @@ import ViVuCore
 @MainActor
 final class SettingsWindowController: NSWindowController {
     let associations: FileAssociations
-    private let tabs = SettingsTabController()
+    private let tabs: SettingsTabController
 
     init(settings: Settings) {
         associations = FileAssociations()
+        tabs = SettingsTabController(settings: settings)
         for tab in SettingsTab.allCases {
             let host = NSHostingController(rootView: SettingsPane(tab: tab, settings: settings, associations: associations))
             host.sizingOptions = [.preferredContentSize]
@@ -30,6 +31,18 @@ final class SettingsWindowController: NSWindowController {
         super.init(window: window)
         tabs.fitWindow(animated: false)
         window.center()
+        observeTabHeight(settings)
+    }
+
+    /// The display tab's height depends on the background (`SettingsTab.size(for:)`).
+    private func observeTabHeight(_ settings: Settings) {
+        withObservationTracking({ _ = settings.background }, onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.tabs.fitWindow(animated: self.window?.isVisible == true)
+                self.observeTabHeight(settings)
+            }
+        })
     }
 
     @available(*, unavailable)
@@ -46,6 +59,16 @@ final class SettingsWindowController: NSWindowController {
 /// Resizes the window to the selected tab's size, keeping its top edge where it is.
 @MainActor
 final class SettingsTabController: NSTabViewController {
+    private let settings: Settings
+
+    init(settings: Settings) {
+        self.settings = settings
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
         fitWindow(animated: view.window?.isVisible == true)
@@ -53,9 +76,9 @@ final class SettingsTabController: NSTabViewController {
 
     func fitWindow(animated: Bool) {
         guard let window = view.window, let item = tabViewItems[safe: selectedTabViewItemIndex],
-              let child = item.viewController else { return }
+              let tab = (item.identifier as? String).flatMap(SettingsTab.init(rawValue:)) else { return }
         window.title = item.label
-        let size = child.preferredContentSize == .zero ? child.view.fittingSize : child.preferredContentSize
+        let size = tab.size(for: settings)
         let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
         var frame = window.frame
         frame.origin.y += frame.height - content.height
@@ -92,11 +115,13 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Content size of each tab, points. The forms are grouped (scrolling) lists, which have no natural height.
-    var size: CGSize {
+    /// Content size of each tab, points. The forms are grouped (scrolling) lists, which have no natural height
+    /// (nor do they report one for rows that appear later): the display tab grows by the translucent
+    /// background's two slider rows while it is chosen.
+    @MainActor func size(for settings: Settings) -> CGSize {
         switch self {
         case .general: CGSize(width: 520, height: 292)
-        case .display: CGSize(width: 520, height: 584)
+        case .display: CGSize(width: 520, height: settings.background == .translucent ? 664 : 584)
         case .controls: CGSize(width: 520, height: 180)
         case .formats: CGSize(width: 520, height: 560)
         case .performance: CGSize(width: 520, height: 252)
@@ -120,7 +145,7 @@ struct SettingsPane: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: tab.size.width, height: tab.size.height)
+        .frame(width: tab.size(for: settings).width, height: tab.size(for: settings).height)
     }
 }
 
@@ -182,13 +207,20 @@ private struct DisplayPane: View {
                     Text(String(localized: "Luôn vừa màn hình")).tag(Settings.OpenSize.alwaysFit)
                     Text(String(localized: "Luôn 100%")).tag(Settings.OpenSize.always100)
                 }
-                Picker(String(localized: "Nền"), selection: $settings.background) {
+                Picker(String(localized: "Nền (cho ảnh trong suốt)"), selection: $settings.background) {
                     Text(String(localized: "Đen")).tag(Settings.Background.black)
                     Text(String(localized: "Xám đậm")).tag(Settings.Background.darkGray)
                     Text(String(localized: "Xám")).tag(Settings.Background.gray)
                     Text(String(localized: "Xám nhạt")).tag(Settings.Background.lightGray)
-                    Text(String(localized: "Nửa trong suốt")).tag(Settings.Background.translucent)
-                    Text(String(localized: "Ô caro (ảnh trong suốt)")).tag(Settings.Background.checkerboard)
+                    Text(String(localized: "Kính mờ")).tag(Settings.Background.translucent)
+                    Text(String(localized: "Ô caro")).tag(Settings.Background.checkerboard)
+                }
+                // Only for the translucent background; the tab's height follows (`SettingsTab.size(for:)`).
+                if settings.background == .translucent {
+                    PercentSlider(title: String(localized: "Độ đục của nền"), value: $settings.backdropOpacity,
+                                  range: Settings.backdropRange, mark: Settings.defaultBackdropOpacity)
+                    PercentSlider(title: String(localized: "Độ sáng của nền"), value: $settings.backdropBrightness,
+                                  range: Settings.backdropRange, mark: Settings.defaultBackdropBrightness)
                 }
                 Picker(String(localized: "Status bar"), selection: $settings.statusBar) {
                     Text(String(localized: "Khi rê chuột")).tag(Settings.StatusBarMode.onHover)
@@ -207,14 +239,8 @@ private struct DisplayPane: View {
                         Text(String(localized: "Trong")).tag(true)
                     }
                 }
-                LabeledContent(String(localized: "Độ tối")) {
-                    HStack {
-                        MarkedSlider(value: $settings.barTint, in: Settings.barTintRange, mark: Settings.defaultBarTint)
-                        Text(verbatim: "\(Int((settings.barTint * 100).rounded())) %").monospacedDigit().foregroundStyle(.secondary)
-                            .frame(width: 52, alignment: .trailing)
-                    }
-                    .frame(width: 220)
-                }
+                PercentSlider(title: String(localized: "Độ tối"), value: $settings.barTint,
+                              range: Settings.barTintRange, mark: Settings.defaultBarTint)
             } header: {
                 Text(String(localized: "Thanh tiêu đề, status bar và các thanh nổi"))
             }
@@ -378,6 +404,25 @@ private struct FormatsPane: View {
         case .common: String(localized: "Ảnh thông dụng")
         case .raw: String(localized: "RAW máy ảnh")
         case .special: String(localized: "Chuyên dụng")
+        }
+    }
+}
+
+/// A labeled `MarkedSlider` of a 0…1 value shown as a percentage.
+struct PercentSlider: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let mark: Double
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                MarkedSlider(value: $value, in: range, mark: mark)
+                Text(verbatim: "\(Int((value * 100).rounded())) %").monospacedDigit().foregroundStyle(.secondary)
+                    .frame(width: 52, alignment: .trailing)
+            }
+            .frame(width: 220)
         }
     }
 }

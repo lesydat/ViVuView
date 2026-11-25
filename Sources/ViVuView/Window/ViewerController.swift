@@ -76,7 +76,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     var ignoresRealPointer = false
     var pendingClick: Task<Void, Never>?
     /// Present while the translucent background is chosen (`applyBackground`).
-    var backdrop: NSVisualEffectView?
+    var backdrop: Backdrop?
 
     init(renderer: Renderer) {
         self.renderer = renderer
@@ -113,6 +113,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
         observeSettings()
         observeGalleryColumnWidth()
+        observeBackdrop()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
         memoryWatcher = MemoryPressureWatcher { [weak self] level in self?.memoryPressureChanged(level) }
@@ -494,6 +495,20 @@ final class ViewerController: NSObject, NSWindowDelegate {
         })
     }
 
+    /// The translucent background's sliders repaint only the background while they are dragged.
+    private func observeBackdrop() {
+        withObservationTracking({
+            _ = settings.backdropOpacity
+            _ = settings.backdropBrightness
+        }, onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.settings.background == .translucent { self.applyBackground() }
+                self.observeBackdrop()
+            }
+        })
+    }
+
     func applySettings() {
         let sort = "\(settings.sortKey.rawValue)/\(settings.sortAscending)"
         if sort != appliedSort {
@@ -517,8 +532,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// The chosen background on every layer behind the picture, not only the Metal clear color: the window, the
     /// content view and the Metal layer show through while the window resizes or before a frame is drawn, and
     /// black there made a gray background flash black on image changes.
-    /// The translucent background shows the windows behind through a blur; in full screen nothing is behind the
-    /// window, so it is black there (docs/UI_SPEC.md §10). `fullScreen` overrides the state during a transition.
+    /// The translucent background shows the windows behind through a blur under a gray fill; in full screen nothing
+    /// is behind the window, so the fill is shown opaque there (docs/UI_SPEC.md §10). `fullScreen` overrides the
+    /// state during a transition.
     /// The window stays opaque even then: a `.behindWindow` effect view samples the windows behind an opaque window
     /// just the same, and a non-opaque titled window made WindowServer recompute its shadow from the content on
     /// every frame (about 50–100% GPU on an M1 driving 5K, measured; Quick Look's window is opaque too).
@@ -526,6 +542,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         OverlayBackground.apply(.init(clearGlass: settings.barClearGlass, tint: settings.barTint))
         let translucent = settings.background == .translucent && !(fullScreen ?? isFullScreen)
         setBackdrop(visible: translucent)
+        if translucent { backdrop?.apply(brightness: settings.backdropBrightness, opacity: settings.backdropOpacity) }
         metalView.transparent = translucent
         window.isOpaque = true
         if translucent {
@@ -534,7 +551,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             window.backgroundColor = .black
             content.layer?.backgroundColor = NSColor.clear.cgColor
         } else {
-            let rgb = settings.background.rgb
+            let rgb = settings.solidBackgroundRGB
             metalView.clearColor = SIMD4(rgb.x, rgb.y, rgb.z, 1)
             // Drawable is plain 8-bit Display P3 (not sRGB-encoded), so the same numbers give the same color.
             let color = NSColor(displayP3Red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1)
@@ -543,19 +560,15 @@ final class ViewerController: NSObject, NSWindowDelegate {
             metalView.layer?.backgroundColor = color.cgColor
         }
         window.invalidateShadow()
-        messageView.onLightBackground = settings.background.isLight && !translucent
+        messageView.onLightBackground = settings.backgroundIsLight
         metalView.setNeedsRender()
     }
 
     /// Blur of what is behind the window, under the picture (the translucent background).
     private func setBackdrop(visible: Bool) {
         if visible, backdrop == nil {
-            let view = NSVisualEffectView(frame: content.bounds)
+            let view = Backdrop(frame: content.bounds)
             view.autoresizingMask = [.width, .height]
-            view.blendingMode = .behindWindow
-            view.material = .hudWindow
-            view.state = .active
-            view.appearance = NSAppearance(named: .darkAqua)
             content.addSubview(view, positioned: .below, relativeTo: metalView)
             backdrop = view
         }
@@ -766,7 +779,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
         // The translucent background's blur does not render into bitmaps: a gray stand-in shows where it is.
-        let rgb = backdrop?.isHidden == false ? SIMD3(0.25, 0.25, 0.27) : settings.background.rgb
+        let rgb = backdrop?.isHidden == false
+            ? Backdrop.standIn(brightness: settings.backdropBrightness, opacity: settings.backdropOpacity)
+            : settings.solidBackgroundRGB
         NSColor(displayP3Red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1).setFill()
         bounds.fill()
         if let scene = metalView.snapshotImage() {

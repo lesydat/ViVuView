@@ -29,6 +29,8 @@ final class Settings {
         case "keepZoom": keepZoom = value == "true"
         case "preloadEachSide": preloadEachSide = Int(value) ?? preloadEachSide
         case "background": background = try parse(value)
+        case "backdropOpacity": backdropOpacity = Double(value) ?? backdropOpacity
+        case "backdropBrightness": backdropBrightness = Double(value) ?? backdropBrightness
         case "clickPinsStatusBar": clickPinsStatusBar = value == "true"
         case "barClearGlass": barClearGlass = value == "true"
         case "barTint": barTint = Double(value) ?? barTint
@@ -47,7 +49,7 @@ final class Settings {
         case black, darkGray, gray, lightGray, translucent, checkerboard
 
         /// Display P3 color behind the picture; the checkerboard sits on black outside transparent images. The
-        /// translucent background is black in full screen, where no other window is behind it.
+        /// translucent background has its own color (`Settings.solidBackgroundRGB`).
         var rgb: SIMD3<Double> {
             switch self {
             case .black, .checkerboard, .translucent: SIMD3(0, 0, 0)
@@ -82,6 +84,10 @@ final class Settings {
     var renderUnit: RenderUnit { didSet { store(renderUnit.rawValue, "renderUnit") } }
     var openSize: OpenSize { didSet { store(openSize.rawValue, "openSize") } }
     var background: Background { didSet { store(background.rawValue, "background") } }
+    /// The translucent background (docs/UI_SPEC.md §10): how much a gray fill covers the blur, 0 (only the blur)
+    /// …1 (opaque), and how light the blur and the fill are, 0 (dark) …1 (white). Full screen shows the fill opaque.
+    var backdropOpacity: Double { didSet { store(backdropOpacity, "backdropOpacity") } }
+    var backdropBrightness: Double { didSet { store(backdropBrightness, "backdropBrightness") } }
     var statusBar: StatusBarMode { didSet { store(statusBar.rawValue, "statusBar") } }
     /// Bars (title bar, status bar and the other overlays): clear glass instead of regular (macOS 26+), and how
     /// much black darkens them, 0…0.8 (docs/UI_SPEC.md §10).
@@ -108,12 +114,15 @@ final class Settings {
 
     // Defaults of the sliders, marked on their tracks in Settings.
     static let defaultBarTint = 0.35
+    static let defaultBackdropOpacity = 0.0
+    static let defaultBackdropBrightness = 0.25
     static let defaultTransitionMilliseconds = 160.0
     static let defaultGalleryColumnWidth = 220.0
 
     // Ranges and choices of the controls in Settings. Values read from disk are brought inside them: the file
     // can be edited by hand (`defaults write`) or come from an older version.
     static let barTintRange = 0.0...0.8
+    static let backdropRange = 0.0...1.0
     static let transitionMillisecondsRange = 0.0...300.0
     static let galleryColumnWidthRange = 120.0...480.0
     static let zoomStepChoices = [1.1, 1.25, 1.5, 2.0]
@@ -152,6 +161,8 @@ final class Settings {
         renderUnit = value("renderUnit", RenderUnit.point)
         openSize = value("openSize", OpenSize.fitMax100)
         background = value("background", Background.checkerboard)
+        backdropOpacity = double("backdropOpacity", Self.defaultBackdropOpacity, in: Self.backdropRange)
+        backdropBrightness = double("backdropBrightness", Self.defaultBackdropBrightness, in: Self.backdropRange)
         statusBar = value("statusBar", StatusBarMode.onHover)
         clickPinsStatusBar = bool("clickPinsStatusBar", false)
         barClearGlass = bool("barClearGlass", true)
@@ -170,6 +181,17 @@ final class Settings {
         tileMemoryMB = int("tileMemoryMB", 512, choices: Self.tileMemoryChoices)
         rawMode = value("rawMode", RawMode.embeddedPreview)
         infoPanelOpen = bool("infoPanelOpen", false)
+    }
+
+    /// Color behind the picture when no blur is shown: the chosen gray, or for the translucent background (in full
+    /// screen) its fill at its brightness.
+    var solidBackgroundRGB: SIMD3<Double> {
+        background == .translucent ? SIMD3(repeating: backdropBrightness) : background.rgb
+    }
+
+    /// Light enough that messages drawn on the background need dark text.
+    var backgroundIsLight: Bool {
+        background == .translucent ? backdropBrightness >= 0.5 : background.isLight
     }
 
     /// 0 = automatic: 1/16 of the Mac's memory, 256 MB–2 GB (16 GB → 1 GB ≈ 20.000 thumbnails); memory

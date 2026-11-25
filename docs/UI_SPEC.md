@@ -235,7 +235,7 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 ├───────────────────────────────────────────────────────┤
 │ Kích thước 100%          (•) Point   ( ) Pixel        │
 │ Khi mở ảnh               [Vừa màn hình, tối đa 100% ▾]│
-│ Nền                      [Ô caro ▾]                   │
+│ Nền (cho ảnh trong suốt) [Ô caro ▾]                   │
 │ Status bar               [Khi rê chuột ▾]             │
 │ Hiệu ứng chuyển ảnh      [Trượt + mờ ▾]               │
 │ Thời lượng hiệu ứng      ──●────── 160 ms             │
@@ -255,7 +255,9 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 | | Thoát app khi đóng cửa sổ | **Bật** / Tắt |
 | **Hiển thị** | Kích thước 100% | **Point** / Pixel |
 | | Khi mở ảnh | **Vừa màn hình, tối đa 100%** / Luôn vừa màn hình / Luôn 100% |
-| | Nền | Đen / Xám đậm / Xám / Xám nhạt / Nửa trong suốt / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Nửa trong suốt: các cửa sổ phía sau hiện qua một lớp làm mờ tối (`NSVisualEffectView` `.behindWindow`, `.hudWindow`), cửa sổ vẫn đục (cửa sổ có thanh tiêu đề mà không đục khiến WindowServer tính lại bóng liên tục, gần 100% GPU, BENCH.md); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là đen |
+| | Nền (cho ảnh trong suốt) | Đen / Xám đậm / Xám / Xám nhạt / Kính mờ / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Kính mờ (trong mã: `translucent`; lớp làm mờ kiểu cũ, có trên mọi macOS 14+, không phải Liquid Glass nên không gọi là "Kính lỏng" như kính của các thanh): các cửa sổ phía sau hiện qua một lớp làm mờ (`NSVisualEffectView` `.behindWindow`, `.hudWindow`), cửa sổ vẫn đục (cửa sổ có thanh tiêu đề mà không đục khiến WindowServer tính lại bóng liên tục, gần 100% GPU, BENCH.md); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là màu đặc theo Độ sáng của nền (mặc định xám tối 25%) |
+| | Độ đục của nền (chỉ hiện khi Nền = Kính mờ; tab cao thêm hai hàng) | 0–100%, **0%** — lớp xám phủ lên lớp làm mờ, alpha bằng giá trị này: 0% chỉ còn lớp làm mờ, 100% là màu đặc. Kéo là đổi ngay |
+| | Độ sáng của nền (chỉ hiện khi Nền = Kính mờ) | 0–100%, **25%** — 0% lớp làm mờ tối (`.hudWindow`, giao diện tối), 100% lớp làm mờ sáng (`.fullScreenUI`, giao diện sáng); ở giữa hai lớp hoà vào nhau theo tỉ lệ (lớp sáng có alpha bằng giá trị này) nên kéo đổi liền mạch, không nhảy. Lớp xám của Độ đục có cùng độ sáng (0% đen, 100% trắng). Từ 50% trở lên dòng chữ giữa cửa sổ là chữ tối. Chỉ giữ trên màn hình lớp làm mờ đang cần (0% hay 100% chỉ một lớp; đục 100% không lớp nào) vì mỗi lớp làm mờ sau cửa sổ tốn GPU của WindowServer |
 | | Status bar | **Khi rê chuột** / Luôn hiện / Không bao giờ |
 | | Click lên ảnh để ghim status bar | Bật / **Tắt** (chỉ dùng được khi Status bar = Khi rê chuột) |
 | | Kính lỏng (thanh tiêu đề, status bar và các thanh nổi; chỉ macOS 26+, macOS 14–15 dùng kính mờ kiểu cũ) | Mờ / **Trong** — hai biến thể Liquid Glass của Apple (`NSGlassEffectView.Style` `.regular` / `.clear`); "kính mờ" là vật liệu cũ, không phải tên của biến thể regular |
