@@ -36,7 +36,9 @@ enum MainMenu {
         let viewMenu = ViewerMenu(title: String(localized: "Xem"))
         viewMenu.addCommands([.zoomIn, .zoomOut, .actualSize, .fit])
         viewMenu.addItem(.separator())
-        viewMenu.addCommands([.rotateLeft, .rotateRight])
+        viewMenu.addCommands([.rotateLeft, .rotateRight, .toggleStretch])
+        viewMenu.addItem(.separator())
+        viewMenu.addCommands([.togglePlayback, .previousFrame, .nextFrame])
         viewMenu.addItem(.separator())
         viewMenu.addCommands([.toggleInfo, .toggleFilmstrip, .toggleGallery])
         viewMenu.addItem(.separator())
@@ -51,7 +53,7 @@ enum MainMenu {
 
         let windowMenu = ViewerMenu(title: String(localized: "Cửa sổ"))
         windowMenu.addCommands([.followImageSize])
-        windowMenu.addItem(withTitle: String(localized: "Thu nhỏ"),
+        windowMenu.addItem(withTitle: String(localized: "Thu nhỏ cửa sổ"),
                            action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         main.addItem(submenu: windowMenu, title: windowMenu.title)
         NSApplication.shared.windowsMenu = windowMenu

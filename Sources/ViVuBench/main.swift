@@ -13,7 +13,7 @@ commands:
   thumbs <dir>                    make the gallery/filmstrip thumbnail of every image in a folder; list failures
   huge <file> [--fit N] [--imageio]  own reader for a huge TIFF/PSB: fit + zoom source, region and tile reads
   test-fixtures [dir]             write the small committed fixtures (default Tests/Fixtures)
-  doc-types                       print CFBundleDocumentTypes (used by Scripts/bundle.sh)
+  doc-types [--imported]          print CFBundleDocumentTypes, or UTImportedTypeDeclarations (Scripts/bundle.sh)
   make-fixtures <dir> [--huge]    write test pictures (folder of JPEGs, 200 MP JPEG; --huge adds multi-GB PSB/TIFF)
 """
 
@@ -112,7 +112,7 @@ func decodeCommand(_ paths: [String]) throws {
 
 func hugeCommand(_ args: [String]) throws {
     guard let path = args.first else { fail(usage) }
-    let fit = args.firstIndex(of: "--fit").flatMap { Int(args[$0 + 1]) } ?? screenLongSide
+    let fit = args.firstIndex(of: "--fit").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? screenLongSide
     let withImageIO = args.contains("--imageio")
     let url = URL(fileURLWithPath: path)
     print(url.lastPathComponent)
@@ -198,7 +198,7 @@ func makeFixtures(_ args: [String]) throws {
 do {
     switch args.first {
     case "version":
-        print("vivu-bench 0.2.0 (\(Tuning.bundleID))")
+        print("vivu-bench 0.3.0 (\(Tuning.bundleID))")
     case "decode":
         try decodeCommand(Array(args.dropFirst()))
     case "thumbs":
@@ -208,7 +208,7 @@ do {
     case "test-fixtures":
         try TestFixtures.write(to: URL(fileURLWithPath: args.count > 1 ? args[1] : "Tests/Fixtures"))
     case "doc-types":
-        print(FormatCatalog.documentTypesPlistXML())
+        print(args.contains("--imported") ? FormatCatalog.importedTypesPlistXML() : FormatCatalog.documentTypesPlistXML())
     case "make-fixtures":
         try makeFixtures(Array(args.dropFirst()))
     case nil, "help", "-h", "--help":

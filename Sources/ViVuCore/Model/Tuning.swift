@@ -12,6 +12,9 @@ public enum Tuning {
     public static let singleTextureMegapixels = 64.0
     /// A full-size RAM pyramid may use at most physical memory / this (tier M); beyond, subsample (tier L-B).
     public static let pyramidMemoryDivisor = 8.0
+    /// Largest block (a tile, or a band of strips) the TIFF reader decodes per request; a file with bigger ones
+    /// (typically the whole image in one strip) is not random access and goes to ImageIO.
+    public static let regionBlockMaxMegapixels = 24.0
     /// Zooming past the stage-1 pixels by this factor asks for full resolution.
     public static let detailTrigger = 1.05
     /// Dwell time before a large image starts building its full-resolution pyramid.
@@ -31,4 +34,33 @@ public enum Tuning {
     public static let thumbnailLargeMegapixels = 60.0
     /// Estimated bytes of one thumbnail texture (640 px long side, BGRA, mipmaps).
     public static let thumbnailTextureEstimate = 640 * 480 * 4 * 4 / 3
+    /// Browsing must pause this long before the thumbnails around the current image are made: made while the
+    /// user steps quickly they compete with the neighbours' screen decodes (docs/BENCH.md, M5).
+    public static let navigationThumbnailDelay = 0.25
+
+    // MARK: Gestures and animation (docs/UI_SPEC.md §4, §5)
+
+    /// A swipe moves the picture this fraction of the screen width from start to end.
+    public static let swipeTravelFraction = 0.35
+    /// Released past this progress, a swipe changes the image.
+    public static let swipeCommitFraction = 0.30
+    /// …or released faster than this, points per millisecond.
+    public static let swipeCommitVelocity = 1.2
+    /// Points of finger travel before a swipe is decided horizontal or vertical.
+    public static let swipeAxisLockDistance = 8.0
+    /// End-of-folder bounce: duration, and how far it goes as a fraction of the view width.
+    public static let bounceDuration = 0.22
+    public static let bounceFraction = 0.04
+    /// Zoom between a gallery cell and the viewer.
+    public static let galleryAnimation = 0.22
+    /// Animated images keep this many decoded frames ahead of the one shown.
+    public static let animationFramesAhead = 8
+    /// The transition overlay stays this long after the main window shows again (two 60 Hz frames: both show
+    /// the same picture, so nothing flashes).
+    public static let transitionOverlayLinger = 0.034
+    /// Hover chrome (title bar, status bar) and the auto-hide filmstrip go away after this long without the pointer.
+    public static let chromeHideDelay = 2.0
+    public static let filmstripHideDelay = 2.0
+    /// The zoom badge stays this long.
+    public static let zoomBadgeDuration = 1.0
 }

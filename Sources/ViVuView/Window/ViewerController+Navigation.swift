@@ -55,6 +55,8 @@ extension ViewerController {
         // against the folder scan, whose URLs are built from the same folder URL).
         let url = url.absoluteURL
         let folder = url.deletingLastPathComponent()
+        // A file opened while the gallery is up (drop, Finder, ⌘O) is shown in the viewer.
+        dismissGalleryNow()
         NSDocumentController.shared.noteNewRecentDocumentURL(url)
         centerOnNextResize = true
         if folder != nav.folder {
@@ -82,15 +84,26 @@ extension ViewerController {
         nav.scanning = true
         let sort = FolderSort(rawValue: settings.sortKey.rawValue) ?? .name
         let ascending = settings.sortAscending
+        let asked = nav.currentURL ?? url
         nav.scanTicket = scheduler.submit(.background, priority: .veryHigh, work: { _ in
-            try FolderIndex.scan(folder, sort: sort, ascending: ascending)
+            let entries = try FolderIndex.scan(folder, sort: sort, ascending: ascending)
+            // A file opened by hand may not be one the scan lists (unknown extension): it stays while it exists.
+            let listed = entries.contains { $0.url.path == asked.path }
+            return (entries, listed || FileManager.default.fileExists(atPath: asked.path))
         }, completion: { [weak self] result in
             guard let self, nav.folder == folder else { return }
             nav.scanning = false
-            guard case .success(let entries) = result, !entries.isEmpty else { return }
+            guard case .success(let scanned) = result else { return }
+            var entries = scanned.0
             let keep = nav.currentURL ?? url
+            var found = entries.firstIndex { $0.url.path == keep.path }
+            if found == nil, keep.path == asked.path, scanned.1 {
+                entries.append(FolderEntry(url: keep, fileSize: 0, modified: .distantPast, created: .distantPast))
+                found = entries.count - 1
+            }
+            guard !entries.isEmpty else { folderBecameEmpty(); return }
             nav.entries = entries
-            nav.index = entries.firstIndex { $0.url.path == keep.path } ?? min(nav.index ?? 0, entries.count - 1)
+            nav.index = found ?? min(nav.index ?? 0, entries.count - 1)
             // Keep the slots of files already decoded under the URL the scan now uses.
             for entry in entries where nav.slots[entry.url] == nil {
                 if let old = nav.slots.first(where: { $0.key.path == entry.url.path }) {
@@ -99,16 +112,48 @@ extension ViewerController {
                     if nav.shownURL?.path == entry.url.path { nav.shownURL = entry.url }
                 }
             }
+            // Filmstrip and gallery first: they index `nav.entries` and must not draw with the old list.
+            folderChanged()
+            // The file being viewed was deleted or renamed: its neighbour takes its place (docs/TECH_SPEC.md §10).
+            if found == nil { currentChanged() }
             if nav.pendingSteps != 0 {
                 let steps = nav.pendingSteps
                 nav.pendingSteps = 0
                 step(by: steps)
-            } else {
+            } else if found != nil {
                 refreshPreload()
                 updateStatus()
             }
-            folderChanged()
         })
+    }
+
+    /// The last image of the folder is gone (trash, or deleted from outside): back to the empty window.
+    func folderBecameEmpty() {
+        dismissGalleryNow()
+        finishTransitionNow()
+        nav.slots.values.forEach { $0.ticket?.cancel() }
+        nav.slots = [:]
+        nav.entries = []
+        nav.index = nil
+        nav.shownURL = nil
+        nav.pendingSteps = 0
+        nav.thumbTask?.cancel()
+        animation.reset()
+        detail.reset()
+        infoTicket?.cancel()
+        info = nil
+        currentURL = nil
+        texture = nil
+        meta = nil
+        lastError = nil
+        window.representedURL = nil
+        titleBar.title = ""
+        updateWindowTitle()
+        messageView.message = String(localized: "Thư mục không còn ảnh nào")
+        metalView.setNeedsRender()
+        finishLoad()
+        updateStatusVisibility()
+        folderChanged()
     }
 
     /// The folder changed on disk: rescan, staying on the same file (or its neighbour if it is gone).
@@ -120,6 +165,7 @@ extension ViewerController {
     /// The file list changed: filmstrip and gallery follow.
     func folderChanged() {
         filmstripFolderChanged()
+        galleryFolderChanged()
     }
 
     // MARK: Moving
@@ -209,12 +255,11 @@ extension ViewerController {
         let plan = PreloadPlanner.plan(index: index, count: nav.entries.count, direction: nav.direction,
                                        perSide: perSide, wrap: settings.wrapAround)
         let wanted = plan.screen.map { nav.entries[$0].url }
-        // Thumbnails around the current image (stage 0) wait until browsing pauses: made while the user is
-        // stepping quickly they would compete with the neighbours' screen decodes (docs/BENCH.md, M5).
+        // Thumbnails around the current image (stage 0) wait until browsing pauses (Tuning).
         let thumbURLs = plan.thumbnails.map { nav.entries[$0].url }
         nav.thumbTask?.cancel()
         nav.thumbTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(250))
+            try? await Task.sleep(for: .seconds(Tuning.navigationThumbnailDelay))
             guard let self, !Task.isCancelled else { return }
             thumbs.want(thumbURLs, client: "navigation")
         }
@@ -300,7 +345,7 @@ extension ViewerController {
     // MARK: Trash
 
     func moveCurrentToTrash() {
-        guard let url = nav.currentURL, let index = nav.index else { return }
+        guard let url = nav.currentURL else { return }
         if settings.confirmTrash {
             let alert = NSAlert()
             alert.messageText = String(localized: "Chuyển \"\(url.lastPathComponent)\" vào Thùng rác?")
@@ -311,27 +356,36 @@ extension ViewerController {
             guard alert.runModal() == .alertFirstButtonReturn else { return }
             if alert.suppressionButton?.state == .on { settings.confirmTrash = false }
         }
-        do {
+        // Off the main thread: on a network volume the move can take seconds.
+        scheduler.submit(.interactive, priority: .veryHigh, work: { _ in
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
-        } catch {
-            NSAlert(error: error).runModal()
-            return
-        }
+        }, completion: { [weak self] result in
+            guard let self else { return }
+            if case .failure(let error) = result {
+                NSAlert(error: error).runModal()
+                return
+            }
+            removeTrashed(url)
+        })
+    }
+
+    private func removeTrashed(_ url: URL) {
         nav.slots[url]?.ticket?.cancel()
         nav.slots[url] = nil
+        // The folder watcher may have rescanned already; then the entry is gone and there is nothing to do.
+        guard let index = nav.entries.firstIndex(where: { $0.url == url }) else { return }
+        let wasCurrent = index == nav.index
         nav.entries.remove(at: index)
-        if nav.entries.isEmpty {
-            nav.index = nil
-            currentURL = nil
-            texture = nil
-            meta = nil
-            messageView.message = String(localized: "Thư mục không còn ảnh nào")
-            metalView.setNeedsRender()
+        if nav.entries.isEmpty { folderBecameEmpty(); return }
+        if wasCurrent {
+            nav.index = min(index, nav.entries.count - 1)
+            folderChanged()
+            currentChanged()
+        } else {
+            if let i = nav.index, i > index { nav.index = i - 1 }
+            folderChanged()
+            refreshPreload()
             updateStatus()
-            return
         }
-        nav.index = min(index, nav.entries.count - 1)
-        currentChanged()
-        folderChanged()
     }
 }

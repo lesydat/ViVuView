@@ -31,7 +31,7 @@ public enum SourceFactory {
         let ext = url.pathExtension.lowercased()
         let source: RegionSource?
         if tiffExtensions.contains(ext) {
-            source = try? TIFFRegionSource(url: url)
+            source = try? TIFFRegionSource(url: url, minimumMegapixels: minimumMegapixels)
         } else if photoshopExtensions.contains(ext) {
             source = try? PSBRegionSource(url: url)
         } else {

@@ -104,7 +104,7 @@ final class ZoomBadge: NSView {
         setVisible(self, true, animated: false)
         hideTask?.cancel()
         hideTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(Tuning.zoomBadgeDuration))
             guard let self, !Task.isCancelled else { return }
             setVisible(self, false)
         }

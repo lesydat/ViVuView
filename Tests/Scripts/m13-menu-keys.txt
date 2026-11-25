@@ -1,0 +1,35 @@
+# M13: main menu greys out and ticks items from the viewer state; shortcuts on a non-Latin layout.
+open Tests/Fixtures/orientation-1.jpg
+expect-loaded
+wait 300
+action menu-state:followImageSize:on
+action menu-state:toggleFilmstrip:off
+action menu-state:toggleStretch:disabled
+action menu-state:togglePlayback:disabled
+action menu-state:zoomIn:off
+# Key T on a Russian layout types "е": still the filmstrip.
+action key-event:17:е
+wait 300
+expect filmstrip=shown
+action menu-state:toggleFilmstrip:on
+action key-event:17:е
+wait 300
+expect filmstrip=hidden
+# Key G on a Korean layout types "ㅎ": gallery, and again to leave it.
+action key-event:5:ㅎ
+wait 400
+expect gallery=open
+action menu-state:toggleGallery:on
+action menu-state:rotateLeft:disabled
+action key-event:5:ㅎ
+wait 400
+expect gallery=closed
+# Animated image: playback item enabled and ticked while playing, unticked when paused.
+open Tests/Fixtures/zz-animated.gif
+expect-loaded
+wait 700
+action menu-state:togglePlayback:on
+action menu-state:nextFrame:off
+key space
+action menu-state:togglePlayback:off
+quit

@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import os
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -13,25 +14,23 @@ public struct CompressedThumbnail: Sendable {
 }
 
 /// Thread-safe RAM store of compressed thumbnails, LRU by bytes (default 384 MB ≈ 9,000 images).
-public final class ThumbnailStore: @unchecked Sendable {
-    // Sendable: all state is guarded by `lock`.
-    private let lock = NSLock()
-    private var cache: ByteLRU<URL, CompressedThumbnail>
+public final class ThumbnailStore: Sendable {
+    private let lock: OSAllocatedUnfairLock<ByteLRU<URL, CompressedThumbnail>>
 
     public static let longSide = 640
 
     public init(budgetBytes: Int) {
-        cache = ByteLRU(budget: budgetBytes)
+        lock = OSAllocatedUnfairLock(initialState: ByteLRU(budget: budgetBytes))
     }
 
-    public func get(_ url: URL) -> CompressedThumbnail? { lock.withLock { cache.value(for: url) } }
-    public func contains(_ url: URL) -> Bool { lock.withLock { cache.contains(url) } }
+    public func get(_ url: URL) -> CompressedThumbnail? { lock.withLock { $0.value(for: url) } }
+    public func contains(_ url: URL) -> Bool { lock.withLock { $0.contains(url) } }
     public func put(_ thumb: CompressedThumbnail, for url: URL) {
-        lock.withLock { _ = cache.insert(thumb, for: url, cost: thumb.data.count + 128) }
+        lock.withLock { _ = $0.insert(thumb, for: url, cost: thumb.data.count + 128) }
     }
-    public func setBudget(_ bytes: Int) { lock.withLock { _ = cache.setBudget(bytes) } }
-    public var totalBytes: Int { lock.withLock { cache.totalCost } }
-    public var count: Int { lock.withLock { cache.count } }
+    public func setBudget(_ bytes: Int) { lock.withLock { _ = $0.setBudget(bytes) } }
+    public var totalBytes: Int { lock.withLock { $0.totalCost } }
+    public var count: Int { lock.withLock { $0.count } }
 
     /// Decodes a 640 px thumbnail from the file and compresses it (JPEG q80, PNG when it has alpha).
     /// Returns the pixels too so the caller can upload them right away.
@@ -58,15 +57,7 @@ public final class ThumbnailStore: @unchecked Sendable {
     }
 
     static func encode(_ pixels: PixelBuffer, alpha: Bool) throws -> Data {
-        guard let image = pixels.makeImage() else { throw DecodeError.corrupt("thumbnail") }
-        let data = NSMutableData()
-        let type = alpha ? UTType.png : UTType.jpeg
-        guard let dest = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
-            throw DecodeError.corrupt("thumbnail")
-        }
-        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
-        guard CGImageDestinationFinalize(dest) else { throw DecodeError.corrupt("thumbnail") }
-        return data as Data
+        try pixels.encoded(as: alpha ? .png : .jpeg)
     }
 
     /// Back to pixels (≈1 ms for a 640 px JPEG).
@@ -79,6 +70,18 @@ public final class ThumbnailStore: @unchecked Sendable {
 }
 
 public extension PixelBuffer {
+    /// The pixels as an image file in memory (thumbnails, the clipboard). `quality` applies to lossy types.
+    func encoded(as type: UTType, quality: Double = 0.8) throws -> Data {
+        guard let image = makeImage() else { throw DecodeError.corrupt("encode") }
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
+            throw DecodeError.corrupt("encode")
+        }
+        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { throw DecodeError.corrupt("encode") }
+        return data as Data
+    }
+
     /// High-quality shrink with vImage.
     func scaled(toLongSide target: Int) throws -> PixelBuffer {
         let f = Double(target) / Double(max(width, height))

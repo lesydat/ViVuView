@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Exact area-mean downscale driven by the source's own blocks (tiles or strips), for readers that decode
 /// in blocks (docs/TECH_SPEC.md §4.4). Bands of block rows run in parallel; each band decodes its blocks one
@@ -97,24 +98,27 @@ public enum BandedAreaMean {
 }
 
 /// Output rows shared by two bands.
-private final class SharedRows: @unchecked Sendable {
-    // Sendable: all state is guarded by `lock`.
-    private let lock = NSLock()
+private final class SharedRows: Sendable {
+    private struct Partial: Sendable {
+        var sums: [UInt32]
+        var rows = 0
+    }
+
     private let width: Int
-    private var rows: [Int: (sums: [UInt32], rows: Int)] = [:]
+    private let rows = OSAllocatedUnfairLock<[Int: Partial]>(initialState: [:])
 
     init(width: Int) { self.width = width }
 
     /// Adds a partial row; returns the complete sums once all `needed` source rows are in.
     func add(row: Int, sums: UnsafeMutablePointer<UInt32>, rows count: Int, needed: Int) -> [UInt32]? {
-        lock.withLock {
-            var entry = rows[row] ?? ([UInt32](repeating: 0, count: width * 3), 0)
+        let width = width
+        // The caller's buffer is only read inside this call.
+        return rows.withLockUnchecked { rows in
+            // Taken out of the dictionary while it is changed, so the sums are not copied on every add.
+            var entry = rows.removeValue(forKey: row) ?? Partial(sums: [UInt32](repeating: 0, count: width * 3))
             for i in 0..<(width * 3) { entry.sums[i] &+= sums[i] }
             entry.rows += count
-            if entry.rows >= needed {
-                rows[row] = nil
-                return entry.sums
-            }
+            if entry.rows >= needed { return entry.sums }
             rows[row] = entry
             return nil
         }

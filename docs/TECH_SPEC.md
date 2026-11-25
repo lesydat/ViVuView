@@ -33,7 +33,7 @@ Sources/
   ViVuBench/                  executable `vivu-bench`: đo riêng phần decode, không cần cửa sổ
 Tests/ViVuCoreTests/          Swift Testing, fixture sinh bằng code
 Tests/ViVuRenderTests/        test ảnh mẫu (vẽ ngoài màn hình, so pixel)
-Scripts/bundle.sh, Scripts/build-libtiff.sh   (dữ liệu thử: `vivu-bench make-fixtures`)
+Scripts/bundle.sh, Scripts/dmg.sh, Scripts/cask.sh, Scripts/build-libtiff.sh   (dữ liệu thử: `vivu-bench make-fixtures`)
 Vendor/                       kết quả build libtiff tĩnh (không commit)
 docs/, CLAUDE.md
 ```
@@ -66,6 +66,8 @@ docs/, CLAUDE.md
 - `Scripts/bundle.sh`: `swift build -c release --arch arm64 --arch x86_64` → `build/ViVuView.app/Contents/{MacOS,Resources,Info.plist}` → `codesign --force -s -` → kiểm tra `lipo -archs` đủ hai kiến trúc.
   - **Phiên bản SDK ghi trong file thực thi:** SwiftPM (trên máy này) ghi `LC_BUILD_VERSION sdk 14.0` = deployment target, dù biên dịch với SDK 27.2. AppKit đọc số này để chọn giao diện: thấy 14.0 thì chạy app ở chế độ tương thích (nút đèn giao thông phẳng kiểu cũ, control và cửa sổ Settings kiểu cũ). `bundle.sh` ghi lại đúng SDK bằng `vtool -set-build-version macos 14.0 <xcrun --sdk macosx --show-sdk-version> -replace` trước khi ký, rồi kiểm tra lại bằng `otool -l`. Deployment target vẫn là 14.0. Đo trên macOS 27: SDK đúng thì thanh tiêu đề 28→32pt, nhưng nút đèn giao thông vẫn sát góc (x=9); chỉ cửa sổ có toolbar mới có nút thụt vào kiểu mới (`.unified`: x=19, thanh tiêu đề 66pt). Vì vậy cửa sổ chính gắn một toolbar rỗng kiểu `.unifiedCompact` (x=12, thanh tiêu đề 40pt, nút nằm giữa) cho thấp (UI_SPEC §2.1); `TitleBarOverlay` cao bằng `frame.height − contentLayoutRect.height` đo khi ở cửa sổ. Không ẩn toolbar khi fullscreen: làm vậy khiến chiều cao đo được sau khi thoát fullscreen bị sai.
   - **Icon:** `Resources/AppIcon.icon` (định dạng Icon Composer: lớp `wings.svg` cắt từ `Resources/Logo.svg`, nền màu đặc #030B32) biên dịch bằng `actool` thành `Assets.car` (Liquid Glass trên macOS 26+) và `AppIcon.icns` (macOS 14–15); `Info.plist` có `CFBundleIconFile`/`CFBundleIconName = AppIcon`. `Info.plist` sinh từ `FormatCatalog` (mục 9.1), có `NSHighResolutionCapable`, `LSMinimumSystemVersion 14.0`. Bundle id tạm: `app.vivuview.ViVuView`.
+- `Scripts/dmg.sh`: chạy `bundle.sh` (bỏ qua bằng `--no-build`) → chép `.app` bằng `ditto` (giữ chữ ký) cùng lối tắt `/Applications` vào thư mục tạm → `hdiutil create -format UDZO` ra `build/ViVuView-<CFBundleShortVersionString>.dmg` → `hdiutil verify`. Chỉ ký ad-hoc, chưa notarize: máy khác tải về sẽ bị Gatekeeper chặn lần mở đầu (chuột phải → Open).
+- `Scripts/cask.sh [--tap <thư mục>]`: sinh cask Homebrew `vivuview.rb` (vào `build/`, hoặc `<tap>/Casks/`) với `version` và `sha256` lấy từ `.app` và DMG vừa đóng, `url` là asset của GitHub release `v<version>` trên repo `origin`. App không notarize nên không vào được `homebrew/cask` (Homebrew vô hiệu hoá cask không qua Gatekeeper từ 2026-09-01); phát hành qua tap riêng (repo `homebrew-vivuview`, cài bằng `brew install --cask <owner>/vivuview/vivuview`), cask gỡ `com.apple.quarantine` bằng `postflight_steps` (cú pháp khai báo của Homebrew 7; `postflight do … end` cũ bị `brew style` từ chối, bước chạy trong sandbox được ghi vào thư mục Applications). Đã thử với Homebrew 7.0.13, tap cục bộ, DMG gắn cờ quarantine: không có bước này thì app cài ra mang `com.apple.quarantine`, có bước thì không; cài bằng tên đầy đủ `<owner>/vivuview/vivuview` tự tin cậy cask, không cần `brew trust` riêng. Quy trình ra bản, nâng cấp và việc còn lại: PLAN mục 8 (chưa phát hành).
 - Chuỗi giao diện dùng String Catalog (`Resources/Localizable.xcstrings`), khoá nguồn tiếng Việt, có bản dịch cho mọi ngôn ngữ ở UI_SPEC mục 12. `Scripts/strings.sh` cho trình biên dịch trích các `String(localized:)` (`-emit-localized-strings`) rồi `xcstringstool sync` gộp vào catalog và liệt kê chuỗi thiếu bản dịch ở từng ngôn ngữ; `bundle.sh` dùng `xcstringstool compile` tạo `<lang>.lproj` cho mọi ngôn ngữ, kể cả `vi.lproj` (giá trị = khoá, `strings.sh` tự chép; thiếu bảng này thì macOS lấy chuỗi tiếng Anh của vùng phát triển), `CFBundleLocalizations` liệt kê đủ, `CFBundleDevelopmentRegion = en` để ngôn ngữ app không có rơi về tiếng Anh. Danh sách ngôn ngữ phải khớp ở `bundle.sh` và `AppLanguage.all` (`Settings.swift`).
 - Khởi động bằng `main.swift` + `AppDelegate`, không storyboard/xib. Nhận file qua `application(_:open:)`, tham số dòng lệnh, kéo-thả, ⌘O.
 
@@ -196,7 +198,9 @@ Lý do cần bộ đọc riêng: theo số đo công khai của FeatherView, Ima
 - 8-bit: `TIFFReadRGBATile` / `TIFFReadRGBAStrip` (lo photometric, palette, YCbCr; kết quả gốc dưới-trái và thứ tự ABGR, phải lật và đổi kênh).
 - 16-bit, float, 1 kênh, đa phổ: `TIFFReadEncodedTile/Strip` + chuẩn hoá về 8-bit bằng LUT kéo giãn tương phản percentile 2–98% tính trên ảnh fit (`Stretch.swift`); đa phổ lấy 3 kênh đầu, 1 kênh thành xám. Phím `E` bật/tắt.
 - Có overview: mở chỉ đọc header + vài khối của level thô, tức thì bất kể dung lượng. Không có overview: fit-decode song song như trên.
-- Strip quá lớn (một strip nén chứa cả ảnh) coi như không truy cập ngẫu nhiên → từ chối, rơi về ImageIO.
+- Strip quá lớn (một strip nén chứa cả ảnh) coi như không truy cập ngẫu nhiên → từ chối, rơi về ImageIO. Ngưỡng: khối (tile, hoặc một dải strip ngang toàn ảnh) > `Tuning.regionBlockMaxMegapixels` (24 MP). Strip không nén thì libtiff tự chia nhỏ nên vẫn nhận. Overview phải cùng tỉ lệ với ảnh chính (lệch ≤ 1%) và cũng qua ngưỡng khối, không thì bỏ. Cạnh > 2³⁰ hoặc tile 0 là file hỏng.
+- libtiff mở **không** memory-map (`TIFFOpen(path, "rm")`): file bị cắt cụt hoặc ổ bị rút khi đang mở thì báo lỗi đọc thay vì SIGBUS, và nhiều handle không cùng map một file vài GB.
+- `SourceFactory.openOwnReader` truyền ngưỡng 64 MP vào `TIFFRegionSource(url:minimumMegapixels:)`: ảnh nhỏ bị từ chối ngay sau header chính, trước khi gom overview và đo kéo giãn (mọi TIFF trong thư mục đều đi qua đây khi làm thumbnail).
 
 **`PSBRegionSource` (bộ đọc riêng, viết bằng Swift)**
 - Chỉ nhận PSD/PSB 8-bit RGB có ảnh composite, nén raw hoặc RLE (PackBits), orientation 1. Mọi trường hợp khác từ chối.
@@ -302,16 +306,22 @@ Hành vi nhìn thấy mô tả ở UI_SPEC mục 4. Cách làm:
 - Đặt mặc định: `NSWorkspace.shared.setDefaultApplication(at:toOpenContentType:)` (bản async). Hệ thống có thể hỏi người dùng xác nhận; lỗi hoặc bị từ chối thì đọc lại trạng thái và hiển thị đúng thực tế.
 - Trước khi nhận một loại, ghi nhớ URL app mặc định cũ vào `UserDefaults` (`previousHandler.<uti>`); bỏ tích thì đặt lại app đó, không còn thì dùng Preview (`com.apple.Preview`).
 - Việc gắn chỉ có nghĩa khi app chạy từ `.app` đã đóng gói ở vị trí ổn định; nếu đang chạy từ thư mục build thì tab hiện cảnh báo "Hãy chuyển ViVuView vào /Applications trước khi gắn định dạng".
-- Phần chuyển đổi trạng thái (tính danh sách thao tác từ tập đang tích → tập mong muốn, chọn app trả về) là hàm thuần trong `ViVuCore`, có unit test; lời gọi `NSWorkspace` nằm sau một protocol để test bằng bản giả.
+- Phần chuyển đổi trạng thái (tính danh sách thao tác từ tập đang tích → tập mong muốn, chọn app trả về) là hàm thuần trong `ViVuCore` (`FileAssociationPlanner`), có unit test; đọc trạng thái và thực hiện (`FileAssociationRunner`) đi qua protocol `FileAssociationSystem`: lớp app cài bằng NSWorkspace + UserDefaults (`WorkspaceAssociations`), test dùng bản giả (`FileAssociationTests`). Mọi lời gọi Launch Services và `fileExists` chạy ngoài main thread.
+- App nhớ ở lúc nhận có thể đã bị gỡ: khi bỏ tích, chỉ trả về app còn tồn tại, không thì Preview.
+- `UTImportedTypeDeclarations` (`FormatCatalog.importedTypes`, `vivu-bench doc-types --imported`): `public.jpeg-xl`, `public.avif`, `com.adobe.photoshop-large-image`, những loại macOS 14 có thể chưa khai (trên macOS 27 cả ba đã có; khai báo của hệ thống luôn thắng). `CFBundleTypeName` trong `Info.plist` là tên tiếng Anh (`ImageFormat.plistName`), không phụ thuộc ngôn ngữ của máy build.
 
 ## 10. Bộ nhớ và độ bền
 
 - `DispatchSource.makeMemoryPressureSource`: warning → `TileCache` và `ThumbnailCache` còn 50%, bỏ slot preload xa; critical → chỉ giữ ảnh hiện tại.
 - File hỏng/không đọc được: ô báo lỗi với tên file, vẫn next/prev bình thường.
-- File bị xoá/đổi tên khi đang xem: `FolderIndex` cập nhật, sang ảnh kế.
+- File bị xoá/đổi tên khi đang xem: `FolderIndex` cập nhật, sang ảnh kế (đi qua `currentChanged()` như một lần chuyển ảnh). Thư mục hết ảnh thì về cửa sổ rỗng. Gallery và filmstrip dựng lại theo danh sách mới trước khi vẽ. File mở bằng tay mà quét thư mục không liệt kê (đuôi lạ) vẫn giữ trong danh sách khi còn tồn tại.
+- Mở file khi gallery đang mở (kéo-thả, Finder, ⌘O): gallery đóng ngay, không hiệu ứng.
+- Chuyển vào Thùng rác và chép ảnh (⌘C) chạy ngoài main thread; ⌘C đưa tham chiếu file vào clipboard ngay, ảnh (TIFF) thêm vào sau khi decode xong nếu clipboard chưa bị đổi.
 - Ổ mạng/ổ chậm: mọi I/O ở hàng nền.
-- Ảnh động (`AnimatedDecoder`): thời lượng khung đọc từ từ điển định dạng ({GIF}, {PNG}, {WebP}, {HEICS}…; ≤ 10ms coi là 100ms như trình duyệt), decode từng khung theo yêu cầu, giữ tối đa 8 khung phía trước, phát bằng Timer; không giải nén toàn bộ vào RAM. Space dừng/phát, `,` `.` lùi/tiến khung.
-- Áp lực bộ nhớ (`MemoryPressureWatcher`): warning → ngân sách tile và thumbnail giảm một nửa, chỉ nạp trước 1 ảnh mỗi phía, bỏ các ảnh xa; critical → chỉ giữ ảnh hiện tại.
+- Ảnh động (`AnimatedDecoder`): thời lượng khung đọc từ từ điển định dạng ({GIF}, {PNG}, {WebP}, {HEICS}…; ≤ 10ms coi là 100ms như trình duyệt), decode từng khung theo yêu cầu, giữ tối đa 8 khung phía trước; không giải nén toàn bộ vào RAM. Space dừng/phát, `,` `.` lùi/tiến khung.
+  - Mọi khung đọc qua **một** `CGImageSource` giữ suốt lúc phát (`AnimatedDecoder.FrameReader`, có khoá): ImageIO dựng khung N của GIF/APNG từ các khung trước và nhớ vị trí; tạo nguồn mới mỗi khung thì làm lại từ đầu (đo GIF 300 khung 800×600: 1,3ms/khung với nguồn chung, trung bình 22ms và tăng theo số thứ tự khung với nguồn mới).
+  - Timer một phát cho mỗi khung, hẹn đúng lúc khung kế tới hạn: không chạy gì khi dừng (Space) hay giữa các khung của ảnh chậm. Khung chưa decode kịp thì chờ; khi nó về sẽ tự chạy tiếp.
+- Áp lực bộ nhớ (`MemoryPressureWatcher`): warning → ngân sách tile và thumbnail giảm một nửa, chỉ nạp trước 1 ảnh mỗi phía, bỏ các ảnh xa; critical → chỉ giữ ảnh hiện tại, bỏ pyramid RAM của ảnh lớn nếu tile của nó không đang hiện. Đổi Settings khi đang có áp lực vẫn giữ mức giảm (`applyMemoryBudgets`).
 - Ảnh nhỏ hơn cửa sổ (do cỡ tối thiểu 320×240 hoặc fullscreen) không bị phóng quá 100%, trừ khi chọn "Luôn vừa màn hình". "Đang zoom" (mũi tên pan thay vì chuyển ảnh) nghĩa là ảnh lớn hơn khung nhìn.
 
 ## 11. Kiểm chứng

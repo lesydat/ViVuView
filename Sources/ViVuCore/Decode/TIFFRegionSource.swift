@@ -1,6 +1,7 @@
 import CoreGraphics
 import CTIFFShim
 import Foundation
+import os
 import UniformTypeIdentifiers
 
 /// Huge TIFF / BigTIFF / GeoTIFF read piece by piece with libtiff (docs/TECH_SPEC.md §4.4, tier L-A).
@@ -10,7 +11,7 @@ import UniformTypeIdentifiers
 /// float and multi-band images are read raw and mapped to 8 bits by a contrast stretch (`Stretch`).
 /// Declines (`DecodeError.unsupported`) planar-separate data and anything libtiff cannot describe.
 public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
-    // Sendable: immutable after init except `stretch`, which is guarded by `stretchLock`; handles come from
+    // Sendable: immutable after init except the stretch switch, which sits in a lock; handles come from
     // `HandlePool`, one per thread at a time.
 
     public let meta: ImageMeta
@@ -19,15 +20,13 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
     public let iccProfile: Data?
     /// Mapping of high-bit-depth samples to 8 bits; nil for plain 8-bit images.
     public let stretchRange: Stretch?
-    private let stretchLock = NSLock()
-    private var stretchOn = TIFFRegionSource.stretchByDefault
+    private let stretchOn = OSAllocatedUnfairLock(initialState: TIFFRegionSource.stretchByDefault)
 
     /// The last choice of key E, used by every reader opened afterwards (the app reopens files often).
-    nonisolated(unsafe) private static var defaultStretch = true
-    private static let defaultLock = NSLock()
+    private static let defaultStretch = OSAllocatedUnfairLock(initialState: true)
     public static var stretchByDefault: Bool {
-        get { defaultLock.withLock { defaultStretch } }
-        set { defaultLock.withLock { defaultStretch = newValue } }
+        get { defaultStretch.withLock { $0 } }
+        set { defaultStretch.withLock { $0 = newValue } }
     }
     private let pools: [HandlePool]
 
@@ -56,7 +55,9 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
 
     public var hasOverviews: Bool { levels.count > 1 }
 
-    public init(url: URL) throws {
+    /// - Parameter minimumMegapixels: smaller images are declined right after the main header is read, before
+    ///   overviews are collected and the stretch is measured (every TIFF of a folder passes through here).
+    public init(url: URL, minimumMegapixels: Double = 0) throws {
         let mainPool = try HandlePool(path: url.path)
         var pools = [mainPool]
         var levels: [Level] = []
@@ -90,7 +91,17 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
         guard let (mainDir, mainInfo) = main else { throw DecodeError.unsupported }
         try Self.check(mainInfo)
         let fullW = Int(mainInfo.width), fullH = Int(mainInfo.height)
-        levels.append(Level(width: fullW, height: fullH, downscale: 1, file: 0, directory: mainDir, info: mainInfo))
+        guard PixelSize(width: fullW, height: fullH).megapixels > minimumMegapixels else { throw DecodeError.unsupported }
+        let mainLevel = Level(width: fullW, height: fullH, downscale: 1, file: 0, directory: mainDir, info: mainInfo)
+        // One strip (or tile) holding a large part of the image is not random access: every tile on screen would
+        // decode it again. Declined, so the file goes to ImageIO (docs/TECH_SPEC.md §4.4).
+        guard Self.blockFits(mainLevel) else { throw DecodeError.unsupported }
+        levels.append(mainLevel)
+        // An overview must be the same picture, smaller: same shape, readable in blocks.
+        func usable(_ level: Level) -> Bool {
+            let expected = Double(fullH) / level.downscale
+            return abs(Double(level.height) - expected) <= max(2, expected * 0.01) && Self.blockFits(level)
+        }
 
         // GDAL external overviews next to the file.
         let ovr = URL(fileURLWithPath: url.path + ".ovr")
@@ -100,9 +111,10 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
                 var info = vv_dir_info()
                 if vv_dir_info_get(h.tiff, &info) == 1, info.subfile_type & 4 == 0, info.width < mainInfo.width,
                    info.samples_per_pixel == mainInfo.samples_per_pixel, (try? Self.check(info)) != nil {
-                    levels.append(Level(width: Int(info.width), height: Int(info.height),
-                                        downscale: Double(fullW) / Double(max(1, info.width)), file: 1,
-                                        directory: .index(UInt32(i)), info: info))
+                    let level = Level(width: Int(info.width), height: Int(info.height),
+                                      downscale: Double(fullW) / Double(max(1, info.width)), file: 1,
+                                      directory: .index(UInt32(i)), info: info)
+                    if usable(level) { levels.append(level) }
                 }
             }
             ovrPool.give(h)
@@ -112,8 +124,9 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
             guard info.samples_per_pixel == mainInfo.samples_per_pixel, info.bits_per_sample == mainInfo.bits_per_sample,
                   info.width < mainInfo.width, info.planar_config == mainInfo.planar_config,
                   (try? Self.check(info)) != nil else { continue }
-            levels.append(Level(width: Int(info.width), height: Int(info.height),
-                                downscale: Double(fullW) / Double(max(1, info.width)), file: 0, directory: dir, info: info))
+            let level = Level(width: Int(info.width), height: Int(info.height),
+                              downscale: Double(fullW) / Double(max(1, info.width)), file: 0, directory: dir, info: info)
+            if usable(level) { levels.append(level) }
         }
         levels.sort { $0.downscale < $1.downscale }
         self.levels = levels
@@ -142,9 +155,9 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
 
     /// Turns the contrast stretch of high-bit-depth images on or off (key E).
     public var stretchEnabled: Bool {
-        get { stretchLock.withLock { stretchOn } }
+        get { stretchOn.withLock { $0 } }
         set {
-            stretchLock.withLock { stretchOn = newValue }
+            stretchOn.withLock { $0 = newValue }
             Self.stretchByDefault = newValue
         }
     }
@@ -156,11 +169,24 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
     static func check(_ info: vv_dir_info) throws {
         guard info.planar_config == 1 || info.samples_per_pixel == 1 else { throw DecodeError.unsupported }   // planar separate
         guard info.width > 0, info.height > 0 else { throw DecodeError.corrupt("kích thước 0") }
+        // Sizes come from the file: keep every later product (areas, block counts) far from overflow.
+        guard info.width <= Self.maxSide, info.height <= Self.maxSide else { throw DecodeError.corrupt("kích thước vô lý") }
+        if info.tiled != 0 {
+            guard info.tile_width > 0, info.tile_height > 0 else { throw DecodeError.corrupt("kích thước tile 0") }
+        }
         if needsRawPath(info) {
             guard [1, 2, 3].contains(Int(info.sample_format)) || info.sample_format == 0,
                   [8, 16, 32, 64].contains(Int(info.bits_per_sample)),
                   info.photometric == 1 || info.photometric == 2 || info.photometric == 0 else { throw DecodeError.unsupported }
         }
+    }
+
+    /// Largest width or height accepted (BigTIFF allows 2³² − 1).
+    static let maxSide: UInt32 = 1 << 30
+
+    /// A block (tile, or one band of strips across the width) small enough to decode per request.
+    static func blockFits(_ level: Level, limitMegapixels: Double = Tuning.regionBlockMaxMegapixels) -> Bool {
+        Double(level.blockWidth) * Double(level.blockHeight) / 1_000_000 <= limitMegapixels
     }
 
     /// 8-bit with ≤ 4 samples goes through libtiff's RGBA interface; everything else is read raw.

@@ -112,6 +112,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         messageView.message = String(localized: "Kéo ảnh vào đây, nhấn đúp hoặc ⌘O để mở")
         metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
         observeSettings()
+        observeGalleryColumnWidth()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
         memoryWatcher = MemoryPressureWatcher { [weak self] level in self?.memoryPressureChanged(level) }
@@ -239,7 +240,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     /// Sizes the window for the current image at fit, or at `zoom` (relative to 100%) when given.
     func resizeWindowToImage(zoom: Double? = nil) {
-        guard let meta, !isFullScreen, !fixedFrame else { clampViewport(); return }
+        // The gallery owns the window while it is open (a decode landing then must not shrink it to the image).
+        guard let meta, !isFullScreen, !fixedFrame, !galleryOpen else { clampViewport(); return }
         let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
         let size = WindowSizing.contentSize(image: image, pointsPerPixel: pointsPerPixel, available: availableFrame.size,
                                             minimum: ViewerWindow.minimumSize, zoom: zoom)
@@ -346,7 +348,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
             case .previous: selectCell(gallery.selected - 1)
             case .first: selectCell(0)
             case .last: selectCell(nav.entries.count - 1)
-            case .toggleGallery, .escape: closeGallery(opening: gallery.openedFrom)
+            case .escape:
+                // The info panel closes first (docs/UI_SPEC.md §6).
+                if infoOpen { toggleInfo() } else { closeGallery(opening: gallery.openedFrom) }
+            case .toggleGallery: closeGallery(opening: gallery.openedFrom)
             case .zoomIn: changeColumnWidth(by: 1.25)
             case .zoomOut: changeColumnWidth(by: 0.8)
             case .toggleFullScreen: window.toggleFullScreen(nil)
@@ -400,10 +405,21 @@ final class ViewerController: NSObject, NSWindowDelegate {
         guard let url = currentURL else { return }
         let board = NSPasteboard.general
         board.clearContents()
-        var objects: [NSPasteboardWriting] = [url as NSURL]
+        board.writeObjects([url as NSURL])
         // Very large files are copied as a file reference only, never decoded in full for the clipboard.
-        if (meta?.storedSize.megapixels ?? 0) <= 100, let image = NSImage(contentsOf: url) { objects.insert(image, at: 0) }
-        board.writeObjects(objects)
+        guard (meta?.storedSize.megapixels ?? 0) <= 100 else { return }
+        // The pixels follow from a background decode (never on the main thread): the file reference is on the
+        // clipboard at once, the picture joins it unless something else was copied meanwhile.
+        let change = board.changeCount
+        scheduler.submit(.background, priority: .high, work: { _ in
+            try ImageIODecoder.fullDecode(url).encoded(as: .tiff)
+        }, completion: { result in
+            guard case .success(let tiff) = result, board.changeCount == change else { return }
+            let picture = NSPasteboardItem()
+            picture.setData(tiff, forType: .tiff)
+            board.clearContents()
+            board.writeObjects([picture, url as NSURL])
+        })
     }
 
     // MARK: Status bar
@@ -464,18 +480,32 @@ final class ViewerController: NSObject, NSWindowDelegate {
         })
     }
 
+    /// The cell size slider in Settings resizes the open gallery at once. Apart from the other settings: the
+    /// gallery's own pinch and ⌘± change this value many times a second.
+    private func observeGalleryColumnWidth() {
+        withObservationTracking({ _ = settings.galleryColumnWidth }, onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.galleryOpen, self.gallery.layoutColumnWidth != self.settings.galleryColumnWidth {
+                    self.rebuildGalleryLayout(keepAnchor: self.gallery.selected)
+                }
+                self.observeGalleryColumnWidth()
+            }
+        })
+    }
+
     func applySettings() {
         let sort = "\(settings.sortKey.rawValue)/\(settings.sortAscending)"
         if sort != appliedSort {
             appliedSort = sort
             rescanFolder()
         }
-        thumbs.setBudget(megabytes: settings.effectiveThumbnailMemoryMB)
-        detail.tiles.setBudget(settings.tileMemoryMB << 20)
+        applyMemoryBudgets()
         if settings.filmstrip == .always { showFilmstrip() } else if !strip.pinned { hideFilmstrip() }
         if filmstripVisible { showFilmstrip() }
         applyBackground()
-        resizeWindowToImage()
+        // Keeps the zoom the user chose: an unrelated option (bar tint, cache size) must not snap it back to fit.
+        resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
         if !settings.clickPinsStatusBar || settings.statusBar != .onHover { statusPinned = false }
         updateStatusVisibility()
         updateStatus()
@@ -489,14 +519,19 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// black there made a gray background flash black on image changes.
     /// The translucent background shows the windows behind through a blur; in full screen nothing is behind the
     /// window, so it is black there (docs/UI_SPEC.md §10). `fullScreen` overrides the state during a transition.
+    /// The window stays opaque even then: a `.behindWindow` effect view samples the windows behind an opaque window
+    /// just the same, and a non-opaque titled window made WindowServer recompute its shadow from the content on
+    /// every frame (about 50–100% GPU on an M1 driving 5K, measured; Quick Look's window is opaque too).
     func applyBackground(fullScreen: Bool? = nil) {
         OverlayBackground.apply(.init(clearGlass: settings.barClearGlass, tint: settings.barTint))
         let translucent = settings.background == .translucent && !(fullScreen ?? isFullScreen)
         setBackdrop(visible: translucent)
         metalView.transparent = translucent
-        window.isOpaque = !translucent
+        window.isOpaque = true
         if translucent {
-            window.backgroundColor = .clear
+            // Never seen: the effect view covers the whole content. Any color with alpha < 1 would make AppKit treat
+            // the window as non-opaque again.
+            window.backgroundColor = .black
             content.layer?.backgroundColor = NSColor.clear.cgColor
         } else {
             let rgb = settings.background.rgb
@@ -671,6 +706,25 @@ final class ViewerController: NSObject, NSWindowDelegate {
             if parts.contains("cmd") { cg.flags = .maskCommand }
             guard let event = NSEvent(cgEvent: cg) else { throw ScriptError.message("bad scroll \(name)") }
             scrollWheel(event)
+        case let name where name.hasPrefix("key-event:"):
+            // key-event:<keyCode>:<characters> — a real key event through the keyboard path (other layouts).
+            let parts = name.split(separator: ":", maxSplits: 2).map(String.init)
+            guard parts.count == 3, let code = UInt16(parts[1]),
+                  let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                               windowNumber: window.windowNumber, context: nil, characters: parts[2],
+                                               charactersIgnoringModifiers: parts[2], isARepeat: false, keyCode: code)
+            else { throw ScriptError.message("bad key event \(name)") }
+            guard keyDown(event) else { throw ScriptError.message("key event \(name) does nothing") }
+        case let name where name.hasPrefix("menu-state:"):
+            // menu-state:<command>:<on|off|disabled> — checks the main menu item after the menu validates it.
+            let parts = name.split(separator: ":").map(String.init)
+            guard parts.count == 3 else { throw ScriptError.message("bad menu check \(name)") }
+            guard let item = Self.mainMenuItem(for: parts[1]) else { throw ScriptError.message("no menu item \(parts[1])") }
+            // Validated by the view the menu reaches through the responder chain once the window is key (a run
+            // started from a terminal may leave another app active, and then no window is key).
+            let enabled = content.validateMenuItem(item)
+            let state = !enabled ? "disabled" : item.state == .on ? "on" : "off"
+            guard state == parts[2] else { throw ScriptError.message("menu \(parts[1]) is \(state), expected \(parts[2])") }
         case let name where name.hasPrefix("settings"):
             let tab = SettingsTab(rawValue: String(name.dropFirst("settings".count).drop { $0 == ":" })) ?? .general
             (NSApp.delegate as? AppDelegate)?.showSettings(tab: tab)
@@ -678,6 +732,11 @@ final class ViewerController: NSObject, NSWindowDelegate {
             guard let command = Command(rawValue: name) else { throw ScriptError.message("unknown action \(name)") }
             perform(command)
         }
+    }
+
+    private static func mainMenuItem(for command: String) -> NSMenuItem? {
+        let items = (NSApp.mainMenu?.items ?? []).flatMap { $0.submenu?.items ?? [] }
+        return items.first { $0.representedObject as? String == command }
     }
 
     func scriptState() -> String {

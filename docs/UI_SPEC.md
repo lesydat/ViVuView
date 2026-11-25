@@ -129,7 +129,9 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 | Esc | Đóng panel thông tin → thoát Gallery → thoát fullscreen → đóng cửa sổ |
 | `?` · ⌘/ | Bảng phím tắt (mục 6.1) |
 
-Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery).
+Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery). Mục menu làm mờ khi lệnh không làm gì lúc đó (không có ảnh, không phải ảnh động, không phải TIFF kéo giãn được) và có dấu ✓ cho các lệnh bật/tắt đang bật (Thông tin, Filmstrip, Gallery, Toàn màn hình, Theo kích thước ảnh, Kéo giãn, Phát). Menu Xem có thêm Kéo giãn tương phản (E), Phát/tạm dừng, Khung trước/sau.
+
+Bố cục bàn phím không phải chữ Latin (Nga, Hàn, Nhật kana…): phím chữ đọc theo bố cục Latin của người dùng ở cùng vị trí phím, như macOS làm với phím ⌘ (phím F gõ ra "а" trên bàn phím Nga vẫn là toàn màn hình). Gõ-tìm trong Gallery vẫn dùng ký tự thật để tìm tên file bằng mọi chữ viết.
 
 ### 6.1 Bảng phím tắt
 
@@ -221,7 +223,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
   3. **Máy ảnh:** hãng/model, ống kính, tiêu cự, khẩu độ, tốc độ, ISO, bù phơi sáng, flash, cân bằng trắng.
   4. **Vị trí:** bản đồ nhỏ 160pt + toạ độ (click → mở Maps). Chỉ khi ảnh có GPS.
   5. **Hiển thị:** mức zoom, độ phân giải đang hiển thị (với ảnh khổng lồ: level và trạng thái nạp), số khung (ảnh động).
-- Mọi giá trị chọn và copy được. `I` hoặc Esc để đóng; trạng thái mở/đóng được nhớ.
+- Mọi giá trị chọn và copy được: nhấp vào giá trị thì panel nhận bàn phím, ⌘C chép chữ đang chọn (không phải ảnh), ⌘A chọn cả giá trị; phím khác trả bàn phím về cửa sổ xem ảnh. `I` hoặc Esc để đóng; trạng thái mở/đóng được nhớ.
 
 ## 10. Cửa sổ cấu hình (⌘,)
 
@@ -253,7 +255,7 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 | | Thoát app khi đóng cửa sổ | **Bật** / Tắt |
 | **Hiển thị** | Kích thước 100% | **Point** / Pixel |
 | | Khi mở ảnh | **Vừa màn hình, tối đa 100%** / Luôn vừa màn hình / Luôn 100% |
-| | Nền | Đen / Xám đậm / Xám / Xám nhạt / Nửa trong suốt / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Nửa trong suốt: các cửa sổ phía sau hiện qua một lớp làm mờ tối (`NSVisualEffectView` `.behindWindow`, `.hudWindow`); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là đen |
+| | Nền | Đen / Xám đậm / Xám / Xám nhạt / Nửa trong suốt / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Nửa trong suốt: các cửa sổ phía sau hiện qua một lớp làm mờ tối (`NSVisualEffectView` `.behindWindow`, `.hudWindow`), cửa sổ vẫn đục (cửa sổ có thanh tiêu đề mà không đục khiến WindowServer tính lại bóng liên tục, gần 100% GPU, BENCH.md); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là đen |
 | | Status bar | **Khi rê chuột** / Luôn hiện / Không bao giờ |
 | | Click lên ảnh để ghim status bar | Bật / **Tắt** (chỉ dùng được khi Status bar = Khi rê chuột) |
 | | Kính lỏng (thanh tiêu đề, status bar và các thanh nổi; chỉ macOS 26+, macOS 14–15 dùng kính mờ kiểu cũ) | Mờ / **Trong** — hai biến thể Liquid Glass của Apple (`NSGlassEffectView.Style` `.regular` / `.clear`); "kính mờ" là vật liệu cũ, không phải tên của biến thể regular |

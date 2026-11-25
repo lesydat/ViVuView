@@ -29,7 +29,7 @@ Trạng thái: **M0–M10 đã làm** (2026-11-16). Còn lại các mục "chưa
 | macOS tối thiểu | **macOS 14** (build bằng SDK mới nhất đang cài: Xcode 27.2) |
 | Kiến trúc | **Universal**: Apple Silicon (arm64) + Intel (x86_64) |
 | Build | SwiftPM + `Scripts/bundle.sh` tạo `.app`, không dùng `.xcodeproj` |
-| Phát hành | Không sandbox, ký ad-hoc |
+| Phát hành | Không sandbox, ký ad-hoc. DMG (`Scripts/dmg.sh`) + Homebrew qua tap riêng (`Scripts/cask.sh`); **chưa phát hành**, việc còn lại ở mục 8 |
 | Thư viện ngoài | Chỉ libtiff (kèm libjpeg-turbo, zstd cho TIFF nén), **build tĩnh bằng script**, ghim phiên bản; app không mang dylib ngoài. Mọi thứ khác dùng framework của Apple |
 | Bộ nhớ đệm | **Chỉ trên RAM.** Không ghi thumbnail hay bất kỳ cache ảnh nào ra đĩa |
 | Chế độ render | Mặc định **Point** (100% = 1 pixel ảnh : 1 point); có tuỳ chọn **Pixel** |
@@ -145,3 +145,28 @@ App chỉ được coi là xong khi mọi dòng dưới đây có kết quả. D
 | Đa ngôn ngữ, mặc định theo máy, dự phòng tiếng Anh | `check.sh`: `-AppleLanguages (pl)` ra tiếng Anh, `(de)` ra tiếng Đức | **Đạt** (kịch bản `lang/`). Bản dịch zh/ja/ko/fr/de/es/pt-BR/ru/it do AI dịch, chưa có người bản ngữ duyệt |
 | SVG | Test `VectorImageTests` + kịch bản `m11-svg` | **Đạt**: vẽ qua NSImage, nét khi zoom (vẽ lại tới 8192px). Trên macOS 14–15 **chưa kiểm chứng** |
 | Giao diện hệ thống mới (nút đèn giao thông, control) | `otool -l` ghi `sdk 27.2` | Nguyên nhân giao diện cũ đã sửa (binary ghi SDK 14.0). Hình thật **chưa kiểm chứng** (cần nhìn trên máy) |
+
+## 8. Phát hành qua Homebrew (để sau)
+
+Đã có công cụ, chưa phát hành. Cách làm chi tiết ở TECH_SPEC §1 (`Scripts/dmg.sh`, `Scripts/cask.sh`).
+
+**Vì sao là tap riêng:** app chỉ ký ad-hoc, chưa notarize. Từ 2026-09-01 `homebrew/cask` vô hiệu hoá cask không qua Gatekeeper, nên chỉ phát hành được qua tap riêng `lesydat/homebrew-vivuview`. Cask tự gỡ `com.apple.quarantine` khi cài và khi nâng cấp.
+
+**Lần phát hành đầu (một lần):**
+1. Repo `lesydat/ViVuView` phải public, vì `brew` không tải được asset của release trong repo private.
+2. Tạo repo public `lesydat/homebrew-vivuview` (tên phải bắt đầu bằng `homebrew-`) rồi clone về máy.
+3. Làm các bước "Mỗi lần ra bản" bên dưới.
+4. Thử trên một máy khác: `brew install --cask lesydat/vivuview/vivuview`, mở app và kiểm tra Gatekeeper không chặn.
+
+**Mỗi lần ra bản:**
+1. Tăng `VERSION` trong `Scripts/bundle.sh`, chạy `Scripts/check.sh`.
+2. Chạy `Scripts/dmg.sh` để có `build/ViVuView-<phiên bản>.dmg`.
+3. Tạo tag `v<phiên bản>` và GitHub release, đính kèm DMG. Tên tag và tên file phải khớp `url` trong cask.
+4. Chạy `Scripts/cask.sh --tap <clone tap>`, sau đó commit và push repo tap.
+
+**Người dùng nâng cấp:** `brew upgrade` (Homebrew tự chạy `brew update` để kéo cask mới từ tap), hoặc chỉ app này: `brew upgrade --cask vivuview`. Sau khi tap có bản mới, `brew outdated` liệt kê app. App không tự kiểm tra bản mới (không thêm thư viện ngoài như Sparkle), nên người dùng chỉ biết có bản mới qua `brew`. Cài đặt của người dùng nằm trong `~/Library/Preferences`, nâng cấp không đụng tới.
+
+**Đã kiểm** (Homebrew 7.0.13, tap cục bộ, DMG gắn cờ quarantine qua `file://`): `brew style`/`brew audit --strict` sạch; cài và nâng cấp 0.2.0 → 0.2.1 đều ra app không còn quarantine; có thử đối chứng: bỏ bước `postflight_steps` thì app còn quarantine. Cài bằng tên đầy đủ thì cask tự được tin cậy (`brew trust`).
+**Chưa kiểm chứng:** tải thật từ GitHub Releases; cài trên máy khác; nâng cấp khi app đang mở; Homebrew bản cũ hơn 7 (không hiểu `postflight_steps`).
+
+**Muốn vào `homebrew/cask` chính thức về sau:** cần Apple Developer ID (99 USD/năm), ký với `--options runtime`, `xcrun notarytool submit` + `xcrun stapler staple`; bỏ bước `xattr` trong cask; repo phải đủ nổi tiếng theo quy định của Homebrew.

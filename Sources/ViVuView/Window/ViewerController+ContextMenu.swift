@@ -20,11 +20,9 @@ extension ViewerController {
         menu.addCommands([.zoomIn, .zoomOut, .actualSize, .fit, .rotateLeft, .rotateRight], target: content)
         if meta?.isAnimated == true { menu.addCommand(.togglePlayback, target: content) }
         menu.addItem(.separator())
-        menu.addCommand(.toggleInfo, target: content).state = infoOpen ? .on : .off
-        menu.addCommand(.toggleFilmstrip, target: content).state = filmstripVisible ? .on : .off
-        menu.addCommand(.toggleGallery, target: content)
-        menu.addCommand(.toggleFullScreen, target: content).state = isFullScreen ? .on : .off
-        if !isFullScreen { menu.addCommand(.followImageSize, target: content).state = fixedFrame ? .off : .on }
+        // Ticks come from `menuState(for:)`, like the main menu's.
+        menu.addCommands([.toggleInfo, .toggleFilmstrip, .toggleGallery, .toggleFullScreen], target: content)
+        if !isFullScreen { menu.addCommand(.followImageSize, target: content) }
         menu.addItem(.separator())
         menu.addCommand(.moveToTrash, target: content)
         menu.addItem(.separator())
@@ -55,6 +53,38 @@ extension ViewerController {
         other.target = content
         menu.addItem(other)
         return menu
+    }
+
+    /// Whether a command can run now and whether its menu item shows a tick (main menu and right-click menu).
+    func menuState(for command: Command) -> (enabled: Bool, on: Bool) {
+        let hasImage = currentURL != nil && (meta != nil || lastError != nil)
+        if galleryOpen {
+            switch command {
+            case .next, .previous, .first, .last: return (nav.entries.count > 1, false)
+            case .toggleGallery: return (true, true)
+            case .zoomIn, .zoomOut, .escape, .showShortcuts: return (true, false)
+            case .toggleFullScreen: return (true, isFullScreen)
+            case .toggleInfo: return (true, infoOpen)
+            default: return (false, false)
+            }
+        }
+        switch command {
+        case .next, .previous, .first, .last: return (nav.entries.count > 1, false)
+        case .zoomIn, .zoomOut, .actualSize, .fit, .rotateLeft, .rotateRight,
+             .panLeft, .panRight, .panUp, .panDown: return (meta != nil, false)
+        case .copyImage, .copyPath, .revealInFinder, .moveToTrash: return (hasImage, false)
+        case .toggleInfo: return (true, infoOpen)
+        case .toggleFilmstrip: return (!nav.entries.isEmpty, filmstripVisible)
+        case .toggleGallery: return (!nav.entries.isEmpty, false)
+        case .toggleFullScreen: return (true, isFullScreen)
+        case .followImageSize: return (meta != nil && !isFullScreen, !fixedFrame)
+        case .toggleStretch:
+            let tiff = tiffSource.flatMap { $0.stretchRange != nil ? $0 : nil }
+            return (tiff != nil, tiff?.stretchEnabled ?? false)
+        case .togglePlayback: return (isAnimating, isAnimating && animation.playing)
+        case .previousFrame, .nextFrame: return (isAnimating, false)
+        case .showShortcuts, .escape: return (true, false)
+        }
     }
 
     /// `app` nil asks the user to choose one.

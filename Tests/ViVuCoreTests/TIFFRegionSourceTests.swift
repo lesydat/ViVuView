@@ -88,6 +88,25 @@ import UniformTypeIdentifiers
         #expect(linear.pixel(x: 995, y: 10).g < 12)
     }
 
+    /// A whole image in one strip is not random access: the reader declines it (ImageIO takes over), and small
+    /// images are declined before any overview or stretch work.
+    @Test func declinesOversizedBlocksAndSmallImages() throws {
+        let url = Self.temp("onestrip.tif")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try TIFFWriter.writeGray16(to: url, width: 1000, height: 600, rowsPerStrip: 600) { x, _ in UInt16(x) }
+        let source = try TIFFRegionSource(url: url)
+        let level = try #require(source.levels.first)
+        // libtiff itself splits a single *uncompressed* strip into small ones, so this file stays random access;
+        // a compressed one cannot be split and is what the limit is for.
+        #expect(level.blockHeight < 600)
+        let megapixels = Double(level.blockWidth * level.blockHeight) / 1_000_000
+        #expect(TIFFRegionSource.blockFits(level))
+        #expect(TIFFRegionSource.blockFits(level, limitMegapixels: megapixels))
+        #expect(!TIFFRegionSource.blockFits(level, limitMegapixels: megapixels / 2))
+        #expect(throws: DecodeError.unsupported) { _ = try TIFFRegionSource(url: url, minimumMegapixels: 64) }
+        #expect(SourceFactory.openOwnReader(url) == nil)
+    }
+
     @Test func damagedFilesThrowInsteadOfCrashing() throws {
         let url = Self.temp("tiled.tif")
         defer { try? FileManager.default.removeItem(at: url) }

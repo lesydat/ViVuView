@@ -65,8 +65,11 @@ extension ViewerController {
         let dwelled = detail.dwelled
         // The pixels on screen must belong to the current file: while a new image decodes, the previous
         // picture (and its meta) is still shown.
-        guard let url = currentURL, detail.url == url, nav.shownURL == url, let meta, let texture, !galleryOpen,
-              !meta.isAnimated else { return }
+        // They must also be the screen-size decode, not the stage-0 thumbnail: its meta is a stand-in (no type, so
+        // not animated, not vector) and deciding from it started a full ImageIO decode of huge TIFF/PSB files
+        // next to the own reader that was still making the fit picture.
+        guard let url = currentURL, detail.url == url, nav.shownURL == url, nav.slots[url]?.screen != nil,
+              let meta, let texture, !galleryOpen, !meta.isAnimated else { return }
         if detail.source == nil, let own = nav.slots[url]?.source {
             // Huge TIFF/PSB: the reader that made the fit picture zooms too (tier L-A).
             detail.source = own
@@ -128,8 +131,6 @@ extension ViewerController {
     }
 
     private func buildSource(_ url: URL, tier: ImageTier) {
-        let preferEmbedded = settings.rawMode == .embeddedPreview
-        _ = preferEmbedded
         detail.sourceTicket = scheduler.submit(.interactive, priority: .high, work: { isCancelled in
             let state = Signposts.tiles.beginInterval("FitDecode", id: Signposts.tiles.makeSignpostID(), "pyramid \(url.lastPathComponent)")
             defer { Signposts.tiles.endInterval("FitDecode", state) }
