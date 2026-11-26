@@ -163,19 +163,30 @@ final class InfoPanelWindow: NSPanel {
     init(model: InfoModel) {
         self.model = model
         let hosting = NSHostingView(rootView: InfoPanelView(model: model))
-        host = OverlayBackground.make(content: hosting)
+        // The hidden title bar is not an inset: the content starts at the top as in a borderless panel.
+        hosting.safeAreaRegions = []
+        // Opaque with a shadow, like the viewer window: a non-opaque window with a shadow made WindowServer recompute
+        // the shadow from its content all the time (about 300 ms of GPU per second against 110 without the panel,
+        // docs/BENCH.md). The glass shows only what is inside its own window and turned black in an opaque one, so the
+        // panel has the behind-window blur instead. A titled window with a hidden, transparent title bar gets the
+        // system's rounded corners and shadow while staying opaque.
+        host = OverlayBackground.make(content: hosting, glass: false)
         super.init(contentRect: NSRect(x: 0, y: 0, width: Self.width, height: 400),
-                   styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        isOpaque = false
-        backgroundColor = .clear
+                   styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel], backing: .buffered, defer: true)
+        titleVisibility = .hidden
+        titlebarAppearsTransparent = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            standardWindowButton(button)?.isHidden = true
+        }
+        isMovable = false
+        isOpaque = true
+        // Never seen: the blur covers the whole content. Any color with alpha < 1 would make the window non-opaque.
+        backgroundColor = .black
         hasShadow = true
         isReleasedWhenClosed = false
         becomesKeyOnlyIfNeeded = true
         hidesOnDeactivate = false
         contentView = host
-        host.wantsLayer = true
-        host.layer?.cornerRadius = 10
-        host.layer?.masksToBounds = true
     }
 
     /// Key only while the user selects text in it (`becomesKeyOnlyIfNeeded`): selection and ⌘C need a key window.

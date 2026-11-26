@@ -220,6 +220,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 
 - Panel rộng 280pt, **gắn vào cạnh phải cửa sổ ảnh** như một cửa sổ con (đi theo khi cửa sổ di chuyển/đổi cỡ), cao bằng cửa sổ ảnh (tối thiểu 360pt), không che ảnh. Không đủ chỗ bên phải màn hình thì gắn bên trái. Ở fullscreen và Gallery: phủ lên mép phải.
 - Nền kính mờ, cuộn dọc khi nội dung dài. Nội dung đổi ngay khi chuyển ảnh.
+- Cửa sổ con là `NSPanel` có thanh tiêu đề ẩn và trong suốt (`.titled, .fullSizeContentView`, không nút, không kéo được), **đục** như cửa sổ ảnh: bo góc và bóng theo hệ thống. Nền là lớp làm mờ `.behindWindow` (`.hudWindow`, cùng lớp tối theo Độ tối của các thanh) thay vì Kính lỏng, kể cả trên macOS 26+: kính chỉ lấy nội dung trong chính cửa sổ của nó nên trong cửa sổ đục thành đen đặc, còn cửa sổ không đục có bóng khiến WindowServer tính lại bóng liên tục (BENCH.md). Ở fullscreen và Gallery, panel phủ trong cửa sổ ảnh vẫn dùng kính.
 - Các nhóm (nhóm trống thì ẩn):
   1. **Histogram** RGB chồng nhau + luma, cao 80pt.
   2. **Chung:** tên, thư mục (click → hiện trong Finder), loại, kích thước pixel + megapixel, dung lượng, DPI, độ sâu bit, profile màu, ngày chụp, ngày sửa.

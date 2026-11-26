@@ -29,11 +29,15 @@ enum OverlayBackground {
 
     /// Wraps `content` in the background view and returns the container. `behindWindow` is for a view that fills
     /// its own window (the shortcut sheet): the macOS 14–15 blur then samples the windows behind it.
-    static func make(content: NSView, cornerRadius: CGFloat = 0, behindWindow: Bool = false) -> NSView {
+    /// `glass: false` uses that blur on macOS 26+ too, for an opaque window (the info panel): the glass shows only
+    /// what is inside its own window, so in an opaque window it is solid black, while a behind-window blur samples
+    /// the windows behind an opaque window just the same.
+    static func make(content: NSView, cornerRadius: CGFloat = 0, behindWindow: Bool = false,
+                     glass: Bool = true) -> NSView {
         let view: NSView
-        if #available(macOS 26, *) {
-            let glass = NSGlassEffectView()
-            glass.cornerRadius = cornerRadius
+        if #available(macOS 26, *), glass {
+            let glassView = NSGlassEffectView()
+            glassView.cornerRadius = cornerRadius
             // Darkening is a black layer under the content: the glass's own tintColor with black made the bar
             // lighter and greyer, not darker (checked on screen).
             let holder = NSView()
@@ -46,13 +50,13 @@ enum OverlayBackground {
                 v.autoresizingMask = [.width, .height]
                 holder.addSubview(v)
             }
-            glass.contentView = holder
-            glass.appearance = NSAppearance(named: .darkAqua)
-            view = glass
+            glassView.contentView = holder
+            glassView.appearance = NSAppearance(named: .darkAqua)
+            view = glassView
         } else {
             let blur = NSVisualEffectView()
             blur.material = .hudWindow
-            blur.blendingMode = behindWindow ? .behindWindow : .withinWindow
+            blur.blendingMode = behindWindow || !glass ? .behindWindow : .withinWindow
             blur.state = .active
             blur.appearance = NSAppearance(named: .vibrantDark)
             blur.wantsLayer = true
