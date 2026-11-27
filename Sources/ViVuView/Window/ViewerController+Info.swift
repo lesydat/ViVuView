@@ -11,20 +11,34 @@ final class InfoState {
     var overlay: NSView?
     var histogramURL: URL?
     var histogramTicket: DecodeTicket?
+    /// The gallery hides the panel when it opens; I shows it over the grid until the gallery closes, without
+    /// changing whether the viewer shows it (docs/UI_SPEC.md §9).
+    var shownInGallery = false
 }
 
 extension ViewerController {
+    /// The viewer shows the panel (the saved setting).
     var infoOpen: Bool { settings.infoPanelOpen }
+    /// The panel is on screen now: in the gallery only once I asked for it there.
+    var infoShown: Bool { galleryOpen ? infoPanelState.shownInGallery : infoOpen }
 
     func toggleInfo() {
-        settings.infoPanelOpen.toggle()
+        if galleryOpen {
+            infoPanelState.shownInGallery.toggle()
+        } else {
+            settings.infoPanelOpen.toggle()
+            // The window sized to the image makes room for the panel on its right, or takes the room back.
+            if !isFullScreen && !fixedFrame && meta != nil {
+                resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
+            }
+        }
         layoutInfoPanel()
     }
 
     /// Shows, hides and places the panel for the current mode.
     func layoutInfoPanel() {
         let embedded = isFullScreen || galleryOpen
-        guard infoOpen, window.isVisible else {
+        guard infoShown, window.isVisible else {
             infoPanelState.window?.orderOut(nil)
             infoPanelState.overlay?.isHidden = true
             return
@@ -59,7 +73,7 @@ extension ViewerController {
 
     /// Refreshes the panel's values (cheap; called with every status update).
     func updateInfoModel() {
-        guard infoOpen else { return }
+        guard infoShown else { return }
         let model = infoPanelState.model
         model.info = info
         model.fileName = currentURL?.lastPathComponent ?? ""
@@ -87,7 +101,7 @@ extension ViewerController {
 
     /// Histogram from a small decode (or the RAM thumbnail), off the main thread.
     private func requestHistogram() {
-        guard infoOpen, let url = currentURL, infoPanelState.histogramURL != url else { return }
+        guard infoShown, let url = currentURL, infoPanelState.histogramURL != url else { return }
         infoPanelState.histogramURL = url
         infoPanelState.histogramTicket?.cancel()
         let store = thumbs.store

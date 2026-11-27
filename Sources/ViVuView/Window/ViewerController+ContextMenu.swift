@@ -64,7 +64,7 @@ extension ViewerController {
             case .toggleGallery: return (true, true)
             case .zoomIn, .zoomOut, .escape, .showShortcuts: return (true, false)
             case .toggleFullScreen: return (true, isFullScreen)
-            case .toggleInfo: return (true, infoOpen)
+            case .toggleInfo: return (true, infoShown)
             default: return (false, false)
             }
         }
@@ -73,7 +73,7 @@ extension ViewerController {
         case .zoomIn, .zoomOut, .actualSize, .fit, .rotateLeft, .rotateRight,
              .panLeft, .panRight, .panUp, .panDown: return (meta != nil, false)
         case .copyImage, .copyPath, .revealInFinder, .moveToTrash: return (hasImage, false)
-        case .toggleInfo: return (true, infoOpen)
+        case .toggleInfo: return (true, infoShown)
         case .toggleFilmstrip: return (!nav.entries.isEmpty, filmstripVisible)
         case .toggleGallery: return (!nav.entries.isEmpty, false)
         case .toggleFullScreen: return (true, isFullScreen)

@@ -198,7 +198,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 - Ô bo góc 4pt; ô đang chọn có vòng màu nhấn (accent) dày 2pt nằm ngoài ô 3pt; ô đang rê có viền xám mảnh. Thanh trên hiện đường dẫn thư mục, số ảnh, tên file của ô đang chọn/rê, và hai nút đổi cỡ ô (⊖ ⊕, biểu tượng tròn 15pt như các nút ở thanh tiêu đề).
 - Thanh trên giống thanh tiêu đề cửa sổ xem ảnh (mục 2.2): cùng chiều cao, nền kính, chữ 13pt đậm canh giữa, nút bên phải, cùng quầng tối quanh chữ (thumbnail cuộn dưới thanh); nút đèn giao thông luôn hiện trong Gallery; kéo để dời cửa sổ, nhấn đúp để phóng to cửa sổ.
 - **Chuyển cảnh:** vào — ảnh đang xem thu nhỏ (220ms, ease-out) về đúng ô của nó, các ô khác hiện dần; chọn — ô phóng to thành chế độ xem.
-- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; Esc hoặc G = quay lại ảnh trước đó.
+- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; ⌘I = panel thông tin (mục 9); Esc hoặc G = quay lại ảnh trước đó (panel thông tin đang hiện thì Esc đóng nó trước).
 
 ## 9. Panel thông tin (phím I, kiểu Pixea)
 
@@ -219,7 +219,11 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
    cửa sổ ảnh (không đổi)         panel 280pt, gắn bên phải
 ```
 
-- Panel rộng 280pt, **gắn vào cạnh phải cửa sổ ảnh** như một cửa sổ con (đi theo khi cửa sổ di chuyển/đổi cỡ), cao bằng cửa sổ ảnh (tối thiểu 360pt), không che ảnh. Không đủ chỗ bên phải màn hình thì gắn bên trái. Ở fullscreen và Gallery: phủ lên mép phải.
+- Panel rộng 280pt, **gắn vào cạnh phải cửa sổ ảnh** như một cửa sổ con (đi theo khi cửa sổ di chuyển/đổi cỡ), cao bằng cửa sổ ảnh (tối thiểu 360pt), không che ảnh.
+  - Khi panel mở, cửa sổ tự co theo ảnh chừa sẵn 288pt bên phải màn hình (280pt + khe 8pt, tối đa 1/3 bề ngang màn hình), kể cả khi phóng to làm cửa sổ lớn dần; bật/tắt panel thì cửa sổ co lại hoặc lấy lại chỗ đó. Nhờ vậy ảnh lớn hay phóng to không đẩy panel sang bên kia màn hình.
+  - Cửa sổ người dùng tự kéo giãn (khung cố định) không bị đổi cỡ: bên phải không đủ chỗ mà bên trái đủ thì panel gắn bên trái (cửa sổ bị kéo sát mép phải); hai bên đều không đủ thì panel phủ lên mép phải cửa sổ, sát mép phải màn hình, không nhảy sang trái.
+  - Ở fullscreen: phủ lên mép phải.
+  - **Gallery:** vào Gallery thì panel ẩn; ⌘I hiện nó phủ lên mép phải lưới (phím `I` trong Gallery là gõ tìm tên file). Bật/tắt trong Gallery không đổi trạng thái đã nhớ của cửa sổ xem ảnh: rời Gallery thì panel trở lại như trước khi vào.
 - Nền kính mờ, cuộn dọc khi nội dung dài. Nội dung đổi ngay khi chuyển ảnh.
 - Cửa sổ con là `NSPanel` có thanh tiêu đề ẩn và trong suốt (`.titled, .fullSizeContentView`, không nút, không kéo được), **đục** như cửa sổ ảnh: bo góc và bóng theo hệ thống. Nền là lớp làm mờ `.behindWindow` (`.hudWindow`, cùng lớp tối theo Độ tối của các thanh) thay vì Kính lỏng, kể cả trên macOS 26+: kính chỉ lấy nội dung trong chính cửa sổ của nó nên trong cửa sổ đục thành đen đặc, còn cửa sổ không đục có bóng khiến WindowServer tính lại bóng liên tục (BENCH.md). Ở fullscreen và Gallery, panel phủ trong cửa sổ ảnh vẫn dùng kính.
 - Các nhóm (nhóm trống thì ẩn):

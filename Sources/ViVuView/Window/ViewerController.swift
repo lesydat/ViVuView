@@ -237,6 +237,11 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let strip = filmstripReservedHeight
         frame.origin.y += strip
         frame.size.height -= strip
+        // The info panel sits right of the window (docs/UI_SPEC.md §9): a window sized to the image leaves it room
+        // instead of pushing it to the other side of the screen. At most a third of a narrow screen.
+        if infoOpen && !isFullScreen {
+            frame.size.width -= min(InfoPanelWindow.width + InfoPanelWindow.gap, frame.width / 3)
+        }
         return frame
     }
 
@@ -352,8 +357,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
             case .last: selectCell(nav.entries.count - 1)
             case .escape:
                 // The info panel closes first (docs/UI_SPEC.md §6).
-                if infoOpen { toggleInfo() } else { closeGallery(opening: gallery.openedFrom) }
+                if infoShown { toggleInfo() } else { closeGallery(opening: gallery.openedFrom) }
             case .toggleGallery: closeGallery(opening: gallery.openedFrom)
+            case .toggleInfo: toggleInfo()
             case .zoomIn: changeColumnWidth(by: 1.25)
             case .zoomOut: changeColumnWidth(by: 0.8)
             case .toggleFullScreen: window.toggleFullScreen(nil)
@@ -581,7 +587,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     func windowDidResize(_ notification: Notification) {
         layoutOverlays()
         galleryResized()
-        if infoOpen { layoutInfoPanel() }
+        if infoShown { layoutInfoPanel() }
         clampViewport()
         metalView.setNeedsRender()
     }
@@ -764,10 +770,18 @@ final class ViewerController: NSObject, NSWindowDelegate {
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
             + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) "
-            + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoOpen ? "open" : "closed") "
+            + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
             + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] shortcuts=\(ShortcutsPanel.shared.isShown)"
+    }
+
+    /// Where the info panel window is against the viewer window (scripts): right, left, over (covering its edge), -.
+    private var infoSide: String {
+        guard let panel = infoPanelState.window, panel.isVisible else { return "-" }
+        if panel.frame.minX >= window.frame.maxX { return "right" }
+        if panel.frame.maxX <= window.frame.minX { return "left" }
+        return "over"
     }
 
     var detailDescription: String {

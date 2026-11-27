@@ -1,0 +1,37 @@
+# M15: the info panel stays right of the window (docs/UI_SPEC.md §9): the window sized to the image leaves room
+# for it, also zoomed in until the window fills the screen; the gallery hides it, ⌘I shows it there, and leaving
+# the gallery brings back the viewer's own state.
+open Tests/Fixtures/pattern.png
+expect-loaded
+expect info=closed
+key i
+wait 200
+expect info=open
+expect infoSide=right
+key =
+key =
+key =
+key =
+key =
+wait 300
+expect infoSide=right
+key g
+wait 400
+expect gallery=open
+expect info=closed
+# Letters type-to-select in the gallery: the panel comes with ⌘I there (the menu command, sent here as an action).
+action toggleInfo
+wait 200
+expect info=open
+action toggleInfo
+wait 200
+expect info=closed
+key escape
+wait 600
+expect gallery=closed
+expect info=open
+expect infoSide=right
+key i
+wait 200
+expect info=closed
+quit

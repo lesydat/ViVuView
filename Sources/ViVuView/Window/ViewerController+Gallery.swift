@@ -72,6 +72,8 @@ extension ViewerController {
         setVisible(statusBar, false, animated: false)
         showGalleryHeader(true)
         window.setTrafficLightsHidden(false)
+        // The panel steps aside for the grid; I shows it over the grid (docs/UI_SPEC.md §9).
+        infoPanelState.shownInGallery = false
         defer { layoutInfoPanel() }
         if !isFullScreen {
             gallery.savedFrame = window.frame
@@ -96,7 +98,8 @@ extension ViewerController {
             targetScreen = window.convertToScreen(content.convert(flip(fit), to: nil))
         } else {
             let center = gallery.savedFrame.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: window.frame.midX, y: window.frame.midY)
-            let available = (window.screen ?? NSScreen.main)?.visibleFrame ?? window.frame
+            // Where resizeWindowToImage will put the window: room kept for the info panel and the filmstrip.
+            let available = availableFrame
             let windowSize = WindowSizing.contentSize(image: size.cgSize, pointsPerPixel: pointsPerPixel,
                                                       available: available.size, minimum: ViewerWindow.minimumSize)
             let frame = fixedFrame ? (gallery.savedFrame ?? window.frame)

@@ -230,12 +230,20 @@ final class InfoPanelWindow: NSPanel {
         parent.firstResponder?.keyDown(with: event)
     }
 
-    /// Places the panel next to `frame` (right side, or left when the screen has no room).
+    /// Space between the viewer window and the panel.
+    static let gap: CGFloat = 8
+
+    /// Places the panel next to `frame`: right side; left when only the left has room (the user put the window
+    /// against the right edge); with no room on either side, over the right edge of the window, at the screen's
+    /// right edge, rather than jumping across the screen.
     func place(beside frame: CGRect, on screen: NSScreen?) {
         let visible = screen?.visibleFrame ?? frame
         let height = max(360, frame.height)
-        var x = frame.maxX + 8
-        if x + Self.width > visible.maxX { x = frame.minX - 8 - Self.width }
+        var x = frame.maxX + Self.gap
+        if x + Self.width > visible.maxX {
+            let left = frame.minX - Self.gap - Self.width
+            x = left >= visible.minX ? left : visible.maxX - Self.width
+        }
         x = min(max(x, visible.minX), visible.maxX - Self.width)
         let y = min(max(frame.maxY - height, visible.minY), visible.maxY - height)
         setFrame(CGRect(x: x, y: y, width: Self.width, height: min(height, visible.height)), display: true)
