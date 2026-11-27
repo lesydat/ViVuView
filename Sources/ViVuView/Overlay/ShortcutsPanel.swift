@@ -190,7 +190,7 @@ enum ShortcutTable {
     }
 }
 
-/// The shortcut sheet (⌘/ or ?): a glass panel over the viewer window, closed by Esc, ⌘/, ? or clicking elsewhere.
+/// The shortcut sheet (⌘/ or ?): a blurred panel over the viewer window, closed by Esc, ⌘/, ? or clicking elsewhere.
 @MainActor
 final class ShortcutsPanel: NSObject, NSWindowDelegate {
     static let shared = ShortcutsPanel()
@@ -213,12 +213,25 @@ final class ShortcutsPanel: NSObject, NSWindowDelegate {
         let scrolls = size.height < natural.height || size.width < natural.width
         let hosting = NSHostingView(rootView: ShortcutsView(scrolls: scrolls))
         hosting.appearance = NSAppearance(named: .darkAqua)
-        let background = OverlayBackground.make(content: hosting, cornerRadius: Self.cornerRadius, behindWindow: true)
+        // The hidden title bar is not an inset: the content starts at the top as in a borderless panel.
+        hosting.safeAreaRegions = []
+        // Opaque with a shadow, like the viewer window and the info panel: a non-opaque window with a shadow made
+        // WindowServer recompute the shadow from its content all the time (docs/BENCH.md). The glass would be solid
+        // black in an opaque window, so the sheet has the behind-window blur. A titled window with a hidden,
+        // transparent title bar gets the system's rounded corners and shadow while staying opaque.
+        let background = OverlayBackground.make(content: hosting, glass: false)
 
-        let panel = KeyPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless],
-                             backing: .buffered, defer: false)
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
+        let panel = KeyPanel(contentRect: NSRect(origin: .zero, size: size),
+                             styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            panel.standardWindowButton(button)?.isHidden = true
+        }
+        panel.isMovable = false
+        panel.isOpaque = true
+        // Never seen: the blur covers the whole content. Any color with alpha < 1 would make the window non-opaque.
+        panel.backgroundColor = .black
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = true
@@ -251,10 +264,9 @@ final class ShortcutsPanel: NSObject, NSWindowDelegate {
         close()
     }
 
-    static let cornerRadius: CGFloat = 20
 }
 
-/// Borderless panels cannot become key by default; this one must, for Esc and ?.
+/// Must become key, for Esc and ?.
 private final class KeyPanel: NSPanel {
     var onClose: (() -> Void)?
 
