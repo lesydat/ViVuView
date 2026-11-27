@@ -25,6 +25,7 @@ enum OverlayBackground {
         guard newLook != look else { return }
         look = newLook
         for view in made.allObjects { style(view) }
+        TextShadowHolder.apply(tint: newLook.tint)
     }
 
     /// Wraps `content` in the background view and returns the container. `behindWindow` is for a view that fills

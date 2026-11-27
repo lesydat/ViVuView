@@ -479,7 +479,7 @@ final class GalleryHeader: NSView {
         let buttons = NSStackView(views: [smaller, bigger])
         buttons.spacing = 4
         buttons.translatesAutoresizingMaskIntoConstraints = false
-        let holder = NSView()
+        let holder = TextShadowHolder()
         holder.addSubview(label)
         holder.addSubview(buttons)
         NSLayoutConstraint.activate([

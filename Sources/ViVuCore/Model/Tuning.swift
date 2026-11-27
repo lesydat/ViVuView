@@ -63,4 +63,12 @@ public enum Tuning {
     public static let filmstripHideDelay = 2.0
     /// The zoom badge stays this long.
     public static let zoomBadgeDuration = 1.0
+    /// Dark halo around the bars' white text (alpha, blur radius in points), readable over light pictures too:
+    /// the first value with the bars' darkness at 0%, the second at 80%, in between linearly. Two shadows are
+    /// stacked (a tight one on each text or symbol view, a wider one over all of them), both with this alpha.
+    public static let barTextShadowOpacityLight = 1.0
+    public static let barTextShadowOpacityDark = 0.45
+    public static let barTextShadowRadiusLight = 1.5
+    public static let barTextShadowRadiusDark = 2.0
+    public static let barTextShadowInnerRadius = 0.8
 }

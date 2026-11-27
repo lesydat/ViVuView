@@ -16,7 +16,7 @@ final class TitleBarOverlay: NSView {
         titleLabel.alignment = .center
         titleLabel.lineBreakMode = .byTruncatingMiddle
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        let holder = NSView()
+        let holder = TextShadowHolder()
         holder.addSubview(titleLabel)
         let buttons = NSStackView(views: [
             button("info.circle", String(localized: "titleBar.info", defaultValue: "Info (I)"), .toggleInfo),
