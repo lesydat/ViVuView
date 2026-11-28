@@ -4,6 +4,8 @@ expect-loaded
 expect filmstrip=hidden
 key t
 expect filmstrip=shown
+# The first show centers the current image (it sat at the left edge until the next change).
+expect stripCentered=true
 snapshot-filmstrip build/smoke/m5-filmstrip.png
 key right
 expect pos=5/11
@@ -14,6 +16,7 @@ expect filmstrip=hidden
 setting filmstrip always
 wait 200
 expect filmstrip=shown
+expect stripCentered=true
 setting filmstrip autoHide
 wait 200
 expect filmstrip=hidden

@@ -166,7 +166,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 
 - Một **panel riêng** (`NSPanel` không viền, không nhận focus, nổi trên cửa sổ thường), **nằm ngoài cửa sổ chính**, đặt sát đáy `visibleFrame` của màn hình đang chứa cửa sổ chính (ngay trên Dock nếu Dock hiện), rộng **toàn bộ chiều ngang màn hình**.
 - Một hàng duy nhất. Chiều cao thumbnail theo Settings: Nhỏ 48 / Vừa 72 (mặc định) / Lớn 104pt; panel cao hơn thumbnail 16pt. Thumbnail rộng theo tỉ lệ ảnh (kẹp 0.5–2.5 lần chiều cao), cách nhau 4pt, bo góc 4pt. Nền kính mờ tối.
-- Ảnh hiện tại nằm **giữa** hàng, có vòng màu nhấn của hệ thống (accent) dày 2pt nằm ngoài ảnh 2,5pt (trên nền tối nên thấy rõ cả với ảnh trắng); hàng trượt mượt (120ms) khi chuyển ảnh; đầu và cuối thư mục thì hàng dừng ở mép.
+- Ảnh hiện tại nằm **giữa** hàng, có vòng màu nhấn của hệ thống (accent) dày 2pt nằm ngoài ảnh 2,5pt (trên nền tối nên thấy rõ cả với ảnh trắng); hàng trượt mượt (120ms) khi chuyển ảnh; đầu và cuối thư mục thì hàng dừng lại, chừa 8pt trước ảnh đầu và sau ảnh cuối để vòng chọn không bị mép màn hình cắt.
 - Tương tác: click thumbnail → nhảy tới ảnh đó; cuộn 2 ngón (ngang hoặc dọc) trên hàng → lướt hàng mà chưa đổi ảnh; rê chuột → tooltip tên file; chuột phải → chuyển tới ảnh đó rồi hiện cùng menu với ảnh.
 - **Hiện/ẩn** (Settings → Dải ảnh):
   - *Tự ẩn* (mặc định): hiện khi nhấn `T`, vuốt 2 ngón lên, hoặc đưa chuột xuống sát đáy màn hình; tự trượt xuống ẩn sau 2s chuột rời panel.

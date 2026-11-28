@@ -23,6 +23,8 @@ final class FilmstripPanel: NSPanel {
     var onContextMenu: ((Int) -> NSMenu?)?
     var onMouseInside: ((Bool) -> Void)?
     static let verticalPadding: Double = 8
+    /// Space before the first and after the last thumbnail: the selection ring stays clear of the screen edge.
+    static let sidePadding: Double = 8
 
     init(renderer: Renderer, thumbs: ThumbnailService) {
         self.thumbs = thumbs
@@ -53,17 +55,26 @@ final class FilmstripPanel: NSPanel {
 
     var panelHeight: Double { layout.thumbHeight + Self.verticalPadding * 2 }
 
+    /// The strip sits where it centers the current cell (scripts): false when it was laid out for another width.
+    var isCenteredOnCurrent: Bool {
+        guard let current, current < layout.count, !browsing else { return false }
+        return abs(offset - layout.offset(centering: current, viewWidth: frame.width)) < 0.5
+    }
+
     /// Places the panel at the bottom of `screen`'s visible area, full width.
     func place(on screen: NSScreen) {
         let visible = screen.visibleFrame
         setFrame(CGRect(x: visible.minX, y: visible.minY, width: visible.width, height: panelHeight), display: false)
     }
 
-    func reload(urls: [URL], current: Int?, thumbHeight: Double) {
+    /// `screen` places the panel first: the strip is centered for the panel's width, which is zero before the panel
+    /// is first placed (the current image showed at the left edge until the next change).
+    func reload(urls: [URL], current: Int?, thumbHeight: Double, on screen: NSScreen? = nil) {
         self.urls = urls
         self.current = current
-        layout = FilmstripLayout(aspects: urls.map { thumbs.aspect(for: $0) }, thumbHeight: thumbHeight)
-        if let screen { place(on: screen) }
+        layout = FilmstripLayout(aspects: urls.map { thumbs.aspect(for: $0) }, thumbHeight: thumbHeight,
+                                 margin: Self.sidePadding)
+        if let screen = screen ?? self.screen { place(on: screen) }
         if !browsing, let current { offset = layout.offset(centering: current, viewWidth: frame.width) }
         offset = layout.clampedOffset(offset, viewWidth: frame.width)
         requestThumbnails()

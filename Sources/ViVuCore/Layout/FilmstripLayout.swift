@@ -4,19 +4,23 @@ import CoreGraphics
 public struct FilmstripLayout: Sendable {
     public let thumbHeight: Double
     public let gap: Double
-    /// Left edge of each cell in strip coordinates; count = cells + 1 (last = total width + gap).
+    /// Empty space before the first cell and after the last, so the ring around the first or last thumbnail is not
+    /// cut by the screen edge when the strip stops there.
+    public let margin: Double
+    /// Left edge of each cell in strip coordinates; count = cells + 1 (last = total width - margin + gap).
     public let starts: [Double]
 
     public static let minAspect = 0.5
     public static let maxAspect = 2.5
 
     /// `aspects`: width/height of each image, nil when not known yet (drawn square).
-    public init(aspects: [Double?], thumbHeight: Double, gap: Double = 4) {
+    public init(aspects: [Double?], thumbHeight: Double, gap: Double = 4, margin: Double = 0) {
         self.thumbHeight = thumbHeight
         self.gap = gap
-        var starts: [Double] = [0]
+        self.margin = margin
+        var starts: [Double] = [margin]
         starts.reserveCapacity(aspects.count + 1)
-        var x = 0.0
+        var x = margin
         for aspect in aspects {
             x += Self.cellWidth(aspect: aspect, height: thumbHeight) + gap
             starts.append(x)
@@ -29,7 +33,8 @@ public struct FilmstripLayout: Sendable {
     }
 
     public var count: Int { starts.count - 1 }
-    public var totalWidth: Double { max(0, (starts.last ?? 0) - gap) }
+    /// Cells and gaps plus the margin at both ends.
+    public var totalWidth: Double { count == 0 ? 0 : (starts.last ?? 0) - gap + margin }
 
     public func frame(_ i: Int) -> CGRect {
         CGRect(x: starts[i], y: 0, width: starts[i + 1] - starts[i] - gap, height: thumbHeight)

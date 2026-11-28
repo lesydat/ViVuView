@@ -67,8 +67,7 @@ extension ViewerController {
     func showFilmstrip() {
         guard nav.entries.count > 1, !strip.suppressed, let screen = window.screen ?? NSScreen.main else { return }
         let panel = makeFilmstripIfNeeded()
-        panel.reload(urls: nav.entries.map(\.url), current: nav.index, thumbHeight: settings.filmstripThumb.height)
-        panel.place(on: screen)
+        panel.reload(urls: nav.entries.map(\.url), current: nav.index, thumbHeight: settings.filmstripThumb.height, on: screen)
         panel.orderFront(nil)
         panel.stripView.setNeedsRender()
         keepWindowAboveFilmstrip()
