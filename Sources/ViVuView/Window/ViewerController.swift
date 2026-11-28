@@ -412,10 +412,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .revealInFinder:
             if let url = currentURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         case .escape:
-            // `close()`, not `performClose`: that one clicks the close button, which the system leaves disabled
-            // after the window leaves full screen, so Esc did nothing there (docs/UI_SPEC.md §6).
             // The info panel is left alone: I closes it, and it goes with the window (docs/UI_SPEC.md §6).
-            if isFullScreen { toggleFullScreen() } else { window.close() }
+            // `performClose` works with the traffic lights hidden too (ViewerWindow).
+            if isFullScreen { toggleFullScreen() } else { window.performClose(nil) }
         case .next: navigate(by: 1, animated: true)
         case .previous: navigate(by: -1, animated: true)
         case .first: go(to: 0, direction: 1)
@@ -788,6 +787,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
                                                charactersIgnoringModifiers: parts[2], isARepeat: false, keyCode: code)
             else { throw ScriptError.message("bad key event \(name)") }
             guard keyDown(event) else { throw ScriptError.message("key event \(name) does nothing") }
+        case let name where name.hasPrefix("menu-key:"):
+            // menu-key:<character> — the main menu item for ⌘<character>, validated and sent to the window as the
+            // menu does (a run from a terminal may leave the app inactive, with no key window to send it to).
+            let key = String(name.dropFirst("menu-key:".count))
+            let items = (NSApp.mainMenu?.items ?? []).flatMap { $0.submenu?.items ?? [] }
+            guard let item = items.first(where: { $0.keyEquivalent == key && $0.keyEquivalentModifierMask == .command }),
+                  let action = item.action
+            else { throw ScriptError.message("no menu item for ⌘\(key)") }
+            guard window.validateMenuItem(item) else { throw ScriptError.message("menu item ⌘\(key) is disabled") }
+            guard NSApp.sendAction(action, to: window, from: item) else { throw ScriptError.message("menu item ⌘\(key) does nothing") }
         case let name where name.hasPrefix("menu-state:"):
             // menu-state:<command>:<on|off|disabled> — checks the main menu item after the menu validates it.
             let parts = name.split(separator: ":").map(String.init)

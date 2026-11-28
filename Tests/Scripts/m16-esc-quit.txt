@@ -1,8 +1,8 @@
 # M16: Esc from full screen to the end (docs/UI_SPEC.md §6), with the info panel open: Esc does not close it.
 # Two quick Escs: the first leaves full screen, the
 # second, pressed during that animation, waits for it and then closes the window, which quits the app (the
-# default "quit with the last window"). The system leaves the close button disabled after full screen, so a
-# close through it did nothing. If the window stays, the script reaches the impossible expect below and fails.
+# default "quit with the last window"). The system disables the close button once it has faded out with the
+# hover chrome, so a close through it did nothing. If the window stays, the script reaches the impossible expect below and fails.
 open Tests/Fixtures/orientation-2.jpg
 expect-loaded
 key i

@@ -1,0 +1,9 @@
+# M16: ⌘W closes the window also once the traffic lights have faded out with the hover chrome (docs/UI_SPEC.md
+# §6): the system disables a faded button, and ⌘W used to click it. Closing the last window quits the app (the
+# default), so the expect below is never reached; if the window stays, it fails.
+open Tests/Fixtures/orientation-2.jpg
+expect-loaded
+wait 3000
+action menu-key:w
+wait 1500
+expect fullscreen=true
