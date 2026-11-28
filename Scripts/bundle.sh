@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 APP_NAME="ViVuView"
 BUNDLE_ID="app.vivuview.ViVuView"
-VERSION="0.3.0"
+VERSION="0.4.0"
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 MIN_MACOS="14.0"
 ARCH_FLAGS=(--arch arm64 --arch x86_64)
@@ -39,8 +39,9 @@ if [[ "$(otool -l "$APP/Contents/MacOS/$APP_NAME" | awk '/LC_BUILD_VERSION/{f=1}
     echo "error: SDK version not recorded" >&2
     exit 1
 fi
-# Strings for every language (String Catalog → .lproj), docs/TECH_SPEC.md §1, UI_SPEC §12. The source strings
-# are Vietnamese; English is the development region, so a system language the app lacks falls back to English.
+# Strings for every language (String Catalog → .lproj), docs/TECH_SPEC.md §1, UI_SPEC §12. English is the source
+# language (the defaultValue in the code) and the development region, so a system language the app lacks falls back
+# to English, and so does a key missing from one language's table.
 # LANGUAGES must match AppLanguage.all in Sources/ViVuView/Settings.swift.
 LANGUAGES=(en vi zh-Hans zh-Hant ja ko fr de es pt-BR ru it)
 xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources"

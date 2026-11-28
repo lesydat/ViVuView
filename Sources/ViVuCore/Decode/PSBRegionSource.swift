@@ -43,7 +43,7 @@ public final class PSBRegionSource: RegionSource {
         let colorMode = try header.u16()
         let maxSide = isLargeDocument ? Self.maxPSBSide : Self.maxPSDSide
         guard (3...4).contains(channels), depth == 8, colorMode == 3 else { throw DecodeError.unsupported }
-        guard (1...maxSide).contains(width), (1...maxSide).contains(height) else { throw DecodeError.corrupt("kích thước vô lý") }
+        guard (1...maxSide).contains(width), (1...maxSide).contains(height) else { throw DecodeError.corrupt(String(localized: "error.implausibleSize", defaultValue: "implausible dimensions")) }
 
         // Color mode data, image resources, layer and mask info: skip, keeping the ICC profile (resource 1039).
         var offset: Int64 = 26
@@ -63,7 +63,7 @@ public final class PSBRegionSource: RegionSource {
         switch compression {
         case 0:
             let needed = Int64(rowCount) * Int64(width)
-            guard offset + needed <= reader.size else { throw DecodeError.corrupt("file bị cắt cụt") }
+            guard offset + needed <= reader.size else { throw DecodeError.corrupt(String(localized: "error.truncated", defaultValue: "the file is truncated")) }
             rowOffsets = []
         case 1:
             let countWidth = isLargeDocument ? 4 : 2
@@ -76,12 +76,12 @@ public final class PSBRegionSource: RegionSource {
                     offsets[i] = position
                     var n: Int64 = 0
                     for b in 0..<countWidth { n = (n << 8) | Int64(t[i * countWidth + b]) }
-                    guard n <= maxRowBytes else { throw DecodeError.corrupt("bảng độ dài hàng sai") }
+                    guard n <= maxRowBytes else { throw DecodeError.corrupt(String(localized: "error.rowLengthTable", defaultValue: "invalid row length table")) }
                     position += n
                 }
                 offsets[rowCount] = position
             }
-            guard position <= reader.size else { throw DecodeError.corrupt("file bị cắt cụt") }
+            guard position <= reader.size else { throw DecodeError.corrupt(String(localized: "error.truncated", defaultValue: "the file is truncated")) }
             rowOffsets = offsets
         default:
             throw DecodeError.unsupported   // ZIP compressed composites go to ImageIO
@@ -100,7 +100,7 @@ public final class PSBRegionSource: RegionSource {
 
     public func read(rect: PixelRect, outSize: PixelSize) throws -> PixelBuffer {
         let region = rect.intersection(PixelRect(size: meta.storedSize))
-        guard !region.isEmpty else { throw DecodeError.corrupt("vùng đọc rỗng") }
+        guard !region.isEmpty else { throw DecodeError.corrupt(String(localized: "error.emptyRegion", defaultValue: "empty read region")) }
         let buffer = try FitDecode.downscale(region: region, outSize: outSize) { [self] y0, y1, rgb in
             try fillRows(region: region, y0: y0, y1: y1, rgb: rgb)
         }
@@ -146,7 +146,7 @@ public final class PSBRegionSource: RegionSource {
     private static func length(_ reader: FileReader, at offset: Int64, width: Int) throws -> Int64 {
         var cursor = ByteCursor(try reader.bytes(at: offset, count: width))
         let value = try cursor.uint(width)
-        guard value <= UInt64(reader.size) else { throw DecodeError.corrupt("độ dài section vô lý") }
+        guard value <= UInt64(reader.size) else { throw DecodeError.corrupt(String(localized: "error.sectionLength", defaultValue: "implausible section length")) }
         return Int64(value)
     }
 
@@ -177,17 +177,17 @@ public enum PackBits {
                               width: Int, needed: Int) throws {
         var i = 0, o = 0
         while o < needed {
-            guard i < count else { throw DecodeError.corrupt("RLE thiếu dữ liệu") }
+            guard i < count else { throw DecodeError.corrupt(String(localized: "error.rleIncomplete", defaultValue: "RLE data is incomplete")) }
             let n = Int(Int8(bitPattern: src[i]))
             i += 1
             if n >= 0 {
                 let run = n + 1
-                guard i + run <= count, o + run <= width else { throw DecodeError.corrupt("RLE vượt hàng") }
+                guard i + run <= count, o + run <= width else { throw DecodeError.corrupt(String(localized: "error.rleOverflow", defaultValue: "RLE run overflows the row")) }
                 (dst + o).update(from: src + i, count: run)
                 i += run; o += run
             } else if n != -128 {
                 let run = 1 - n
-                guard i < count, o + run <= width else { throw DecodeError.corrupt("RLE vượt hàng") }
+                guard i < count, o + run <= width else { throw DecodeError.corrupt(String(localized: "error.rleOverflow", defaultValue: "RLE run overflows the row")) }
                 (dst + o).update(repeating: src[i], count: run)
                 i += 1; o += run
             }

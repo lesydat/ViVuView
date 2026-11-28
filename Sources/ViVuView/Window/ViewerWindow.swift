@@ -59,6 +59,29 @@ final class ViewerWindow: NSWindow {
         }
     }
 
+    /// The traffic lights fade out with the hover chrome, and the system disables a button faded to nothing:
+    /// `performClose` and `performMiniaturize` click the button, so ⌘W, ⌘M and Esc did nothing while the chrome
+    /// was hidden (docs/UI_SPEC.md §6). With the button disabled, they act directly.
+    override func performClose(_ sender: Any?) {
+        guard standardWindowButton(.closeButton)?.isEnabled == false else { super.performClose(sender); return }
+        if let delegate, delegate.windowShouldClose?(self) == false { return }
+        close()
+    }
+
+    override func performMiniaturize(_ sender: Any?) {
+        guard standardWindowButton(.miniaturizeButton)?.isEnabled == false else { super.performMiniaturize(sender); return }
+        miniaturize(sender)
+    }
+
+    /// The menu items (Close, Minimize) follow the buttons too: kept enabled while the buttons are only faded.
+    override func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        switch item.action {
+        case #selector(performClose(_:)): styleMask.contains(.closable)
+        case #selector(performMiniaturize(_:)): styleMask.contains(.miniaturizable) && !styleMask.contains(.fullScreen)
+        default: super.validateMenuItem(item)
+        }
+    }
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 }

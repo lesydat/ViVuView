@@ -16,12 +16,12 @@ final class TitleBarOverlay: NSView {
         titleLabel.alignment = .center
         titleLabel.lineBreakMode = .byTruncatingMiddle
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        let holder = NSView()
+        let holder = TextShadowHolder()
         holder.addSubview(titleLabel)
         let buttons = NSStackView(views: [
-            button("info.circle", String(localized: "Thông tin (I)"), .toggleInfo),
-            button("square.grid.2x2", String(localized: "Gallery (G)"), .toggleGallery),
-            button("film", String(localized: "Filmstrip (T)"), .toggleFilmstrip),
+            button("info.circle", String(localized: "titleBar.info", defaultValue: "Info (I)"), .toggleInfo),
+            button("square.grid.2x2", String(localized: "titleBar.gallery", defaultValue: "Gallery (G)"), .toggleGallery),
+            button("film", String(localized: "titleBar.filmstrip", defaultValue: "Filmstrip (T)"), .toggleFilmstrip),
         ])
         buttons.spacing = 4
         buttons.translatesAutoresizingMaskIntoConstraints = false

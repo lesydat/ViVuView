@@ -149,7 +149,7 @@ extension ViewerController {
         window.representedURL = nil
         titleBar.title = ""
         updateWindowTitle()
-        messageView.message = String(localized: "Thư mục không còn ảnh nào")
+        messageView.message = String(localized: "viewer.folderEmpty", defaultValue: "No images left in this folder")
         metalView.setNeedsRender()
         finishLoad()
         updateStatusVisibility()
@@ -348,11 +348,11 @@ extension ViewerController {
         guard let url = nav.currentURL else { return }
         if settings.confirmTrash {
             let alert = NSAlert()
-            alert.messageText = String(localized: "Chuyển \"\(url.lastPathComponent)\" vào Thùng rác?")
-            alert.addButton(withTitle: String(localized: "Chuyển vào Thùng rác"))
-            alert.addButton(withTitle: String(localized: "Huỷ"))
+            alert.messageText = String(localized: "trash.confirm.title", defaultValue: "Move \"\(url.lastPathComponent)\" to the Trash?")
+            alert.addButton(withTitle: String(localized: "trash.confirm.move", defaultValue: "Move to Trash"))
+            alert.addButton(withTitle: String(localized: "trash.confirm.cancel", defaultValue: "Cancel"))
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = String(localized: "Không hỏi lại")
+            alert.suppressionButton?.title = String(localized: "trash.confirm.dontAsk", defaultValue: "Don't ask again")
             guard alert.runModal() == .alertFirstButtonReturn else { return }
             if alert.suppressionButton?.state == .on { settings.confirmTrash = false }
         }

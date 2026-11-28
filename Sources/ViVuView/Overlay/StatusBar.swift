@@ -22,7 +22,7 @@ final class StatusBar: NSView {
         label.textColor = NSColor(white: 1, alpha: 0.9)
         label.lineBreakMode = .byClipping
         label.translatesAutoresizingMaskIntoConstraints = false
-        let holder = NSView()
+        let holder = TextShadowHolder()
         holder.addSubview(label)
         pin.image = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 10, weight: .regular))
@@ -82,7 +82,7 @@ final class ZoomBadge: NSView {
         label.textColor = .white
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
-        let holder = NSView()
+        let holder = TextShadowHolder()
         holder.addSubview(label)
         NSLayoutConstraint.activate([
             label.centerXAnchor.constraint(equalTo: holder.centerXAnchor),

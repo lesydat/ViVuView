@@ -122,6 +122,7 @@ extension ViewerController {
     // MARK: Chrome
 
     var statusBarShown: Bool { !statusBar.isHidden && statusBar.alphaValue > 0 }
+    var titleBarShown: Bool { !titleBar.isHidden && titleBar.alphaValue > 0 }
 
     /// `event` nil = forced (scripts). Real events only count when the pointer actually moved: resizing or
     /// recentering the window on an image change sends entered/moved events under a still pointer, and the
@@ -152,19 +153,24 @@ extension ViewerController {
     func showChrome() {
         guard !chromeVisible else { return }
         chromeVisible = true
-        if !isFullScreen {
-            setVisible(titleBar, true)
-            window.setTrafficLightsHidden(false)
-        }
+        updateTitleBarVisibility()
         updateStatusVisibility()
     }
 
     func hideChrome() {
         guard chromeVisible else { return }
         chromeVisible = false
-        setVisible(titleBar, false)
-        window.setTrafficLightsHidden(true)
+        updateTitleBarVisibility()
         updateStatusVisibility()
+    }
+
+    /// The hover title bar with the traffic lights: shown with the chrome, or always (Settings → Title bar), only
+    /// while windowed. In full screen the system's own title bar slides down instead; the gallery has its own
+    /// header and keeps the traffic lights (docs/UI_SPEC.md §2.2).
+    func updateTitleBarVisibility() {
+        let show = !isFullScreen && !galleryOpen && (chromeVisible || settings.titleBar == .always)
+        setVisible(titleBar, show)
+        if !galleryOpen { window.setTrafficLightsHidden(!show) }
     }
 
     func toggleStatusPin() {

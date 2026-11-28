@@ -117,12 +117,12 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 11.9 | Mở PNG trong suốt và một SVG khi chưa từng đổi "Nền" | Ô caro sau phần trong suốt; ảnh JPEG vẫn trên nền đen | | |
 | 11.10 | Giữ ⌘ + lăn chuột (chuột thường và trackpad); lăn chuột không giữ ⌘ khi đang zoom | ⌘ + lăn: zoom quanh con trỏ. Lăn thường: cuộn ảnh khi đang zoom, không làm gì khi đang vừa cửa sổ | | |
 | 11.11 | Mặc định: click lên ảnh, rê chuột rồi để yên 2s | Status bar ẩn cùng thanh tiêu đề (click không ghim) | | |
-| 11.12 | Bật Hiển thị → "Click lên ảnh để ghim status bar"; click một lần lên ảnh, rồi click lại | Ghim, có biểu tượng ghim; click lại thì bỏ ghim. Cú click đưa cửa sổ từ sau lên trước không ghim | | |
+| 11.12 | Bật Hiển thị → "Bấm vào ảnh để ghim thanh trạng thái"; click một lần lên ảnh, rồi click lại | Ghim, có biểu tượng ghim; click lại thì bỏ ghim. Cú click đưa cửa sổ từ sau lên trước không ghim | | |
 | 11.13 | Fullscreen, đưa chuột lên đỉnh màn hình | Thanh tiêu đề trượt xuống có đủ 3 nút đèn giao thông | | |
-| 11.14 | Fullscreen, nhấn `T` (hoặc Filmstrip = Luôn hiện) | Ảnh co lên phía trên filmstrip, không bị đè; nhấn `T` lại thì ảnh trở về toàn màn hình | | |
+| 11.14 | Fullscreen, nhấn `T` (hoặc Dải ảnh = Luôn hiện) | Ảnh co lên phía trên filmstrip, không bị đè; nhấn `T` lại thì ảnh trở về toàn màn hình | | |
 | 11.15 | Cài đặt → Định dạng | Mỗi định dạng một dòng; SVG thấy ngay trong nhóm Ảnh thông dụng, không cần cuộn | | |
 | 11.16 | Để chuột yên trên ảnh, chuyển ảnh bằng phím ← → | Thanh tiêu đề và status bar không tự hiện; rê chuột thì hiện | | |
-| 11.17 | Chuột phải (hoặc Control-click) lên ảnh và lên một thumbnail filmstrip | Menu: Mở bằng ▸, Hiện trong Finder, Copy ảnh, Copy đường dẫn, Xoay trái/phải, Theo kích thước ảnh, Chuyển vào Thùng rác; trên filmstrip thì chuyển tới ảnh đó trước | | |
+| 11.17 | Chuột phải (hoặc Control-click) lên ảnh và lên một thumbnail filmstrip | Menu: Mở bằng ▸, Hiện trong Finder, Sao chép ảnh, Sao chép đường dẫn, Xoay trái/phải, Theo kích thước ảnh, Chuyển vào Thùng rác; trên filmstrip thì chuyển tới ảnh đó trước | | |
 | 11.18 | Gallery toàn màn hình ở thư mục nhiều ảnh (ví dụ ~/Downloads), cuộn lên xuống | Mọi ô nhìn thấy đều có thumbnail sau ít giây | | |
 | 11.19 | Mở Gallery | Thanh trên cùng chiều cao, kiểu chữ với thanh tiêu đề cửa sổ xem ảnh; có nút đèn giao thông | | |
 | 11.20 | Cài đặt → Nền = Xám đậm; chuyển nhiều ảnh, đổi cỡ cửa sổ, thoát rồi mở lại app | Nền luôn xám, không lúc nào nháy hay nhảy sang đen | | |
@@ -132,12 +132,16 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 11.24 | Gallery ở ~/Downloads (có `ba er diagram.png` / `.svg`) | Các ô khác có thumbnail trong vài giây; riêng file rất nặng hiện sau | | |
 | 11.25 | Gallery và filmstrip trên ảnh nền trắng | Ô đang chọn/ảnh hiện tại có vòng màu nhấn bên ngoài, thấy rõ | | |
 | 11.26 | Chuyển ảnh ở chế độ cửa sổ (hiệu ứng trượt) | Ảnh trượt có góc bo như cửa sổ, không có lúc góc vuông đổi sang góc bo | | |
-| 11.27 | Chuột phải lên ảnh; xem menu Xem, Đi tới | Phím tắt hiện ở cột phải; menu chuột phải có Chia sẻ, zoom, xoay, Thông tin/Filmstrip/Gallery/Toàn màn hình; trong Gallery gõ chữ vẫn nhảy tới file | | |
-| 11.28 | Cài đặt → Hiệu năng → Bộ nhớ cho thumbnail | Mặc định "Tự động (… MB)" | | |
+| 11.27 | Chuột phải lên ảnh; xem menu Xem, Đi tới | Phím tắt hiện ở cột phải; menu chuột phải có Chia sẻ, zoom, xoay, Thông tin/Dải ảnh/Lưới ảnh/Toàn màn hình; trong Gallery gõ chữ vẫn nhảy tới file | | |
+| 11.28 | Cài đặt → Hiệu năng → Bộ nhớ cho ảnh thu nhỏ | Mặc định "Tự động (… MB)" | | |
 | 11.29 | Fullscreen, đưa chuột lên đỉnh màn hình | Thanh tiêu đề có "tên file — ViVuView" và 3 nút đèn giao thông; status bar có tên file ở đầu | | |
 | 11.30 | Cài đặt → Hiển thị → Kính lỏng (Mờ / Trong) / Độ tối; rê chuột lên ảnh | Thanh tiêu đề, status bar, thanh Gallery đổi ngay theo; 0% trong nhất, 80% gần như đặc | | |
 | 11.31 | Cài đặt → Nền = Xám, rồi Xám nhạt; chuyển ảnh, mở Gallery, đổi cỡ cửa sổ | Nền đổi ngay đúng màu, không nháy đen; trên Xám nhạt dòng chữ gợi ý/lỗi là chữ tối, đọc được | | |
-| 11.32 | Cài đặt → Nền = Nửa trong suốt; đặt cửa sổ lên trên một app khác, chuyển ảnh, đổi cỡ, vào rồi ra fullscreen | Thấy app phía sau mờ tối qua nền, góc cửa sổ vẫn bo tròn; fullscreen nền đen; ra khỏi fullscreen lại trong suốt | | |
-| 11.33 | Cài đặt: kéo các thanh Độ tối, Thời lượng hiệu ứng, Độ rộng cột Gallery qua giá trị mặc định | Có vạch nhỏ dưới rãnh đúng chỗ nút ở giá trị mặc định; kéo gần thì nút hít vào vạch | | |
+| 11.32 | Cài đặt → Nền = Kính mờ; đặt cửa sổ lên trên một app khác, chuyển ảnh, đổi cỡ, vào rồi ra fullscreen | Thấy app phía sau mờ tối qua nền, góc cửa sổ vẫn bo tròn; fullscreen nền màu đặc theo Độ sáng của nền (0% là đen); ra khỏi fullscreen lại trong suốt | | |
+| 11.33 | Cài đặt: kéo các thanh Độ tối, Thời lượng hiệu ứng, Độ rộng cột lưới ảnh qua giá trị mặc định | Có vạch nhỏ dưới rãnh đúng chỗ nút ở giá trị mặc định; kéo gần thì nút hít vào vạch | | |
 | 11.34 | Ảnh vừa cửa sổ: nhấn ↑ ↓; zoom vào bằng + rồi nhấn ↑ ↓ | Vừa cửa sổ: không có gì xảy ra; đang zoom: ảnh pan lên/xuống, không đổi mức zoom | | |
 | 11.35 | Nhấn `?`, rồi ⌘/, rồi chuột phải → Phím tắt, rồi Settings → Điều khiển → Xem phím tắt…; mỗi lần đóng bằng Esc hoặc click ra ngoài | Bảng mở/đóng đúng; đọc được trên ảnh sáng lẫn tối; kéo cửa sổ thì bảng đi theo; trong fullscreen vẫn hiện; mỗi phím ghi trong bảng làm đúng như ghi | | |
+| 11.36 | Cài đặt → Nền = Kính mờ; đặt cửa sổ trên một app khác, mở PNG trong suốt; kéo Độ đục của nền và Độ sáng của nền từ 0% tới 100%; vào rồi ra fullscreen | Hai thanh chỉ hiện khi chọn Kính mờ, tab cao/thấp theo, không có thanh cuộn; Độ sáng mặc định 25%; app phía sau thấy rõ dần mờ hẳn khi tăng độ đục; nền chuyển dần từ tối sang sáng không nhảy ở giữa; dòng chữ giữa cửa sổ đổi sang chữ tối từ 50% sáng; fullscreen nền là màu đặc theo độ sáng | | |
+| 11.37 | Cài đặt → Hiển thị → Thanh tiêu đề = Luôn hiện; để chuột yên, đưa chuột ra ngoài cửa sổ; mở Gallery rồi thoát; vào rồi ra fullscreen; đổi lại Khi rê chuột | Thanh tiêu đề và nút đèn giao thông luôn hiện ở chế độ cửa sổ, phủ lên ảnh (ảnh không bị đẩy xuống); trong Gallery chỉ có thanh của Gallery; fullscreen: thanh chỉ trượt xuống khi đưa chuột lên đỉnh; ra fullscreen lại hiện; Khi rê chuột thì ẩn sau 2s như cũ | | |
+| 11.38 | Giao diện tiếng Việt: xem Cài đặt (mọi tab), menu Xem/Đi tới/chuột phải, bảng phím tắt (⌘/), bảng thông tin của ảnh lớn; rồi đổi sang tiếng Pháp, Ý, Đức | Không còn từ tiếng Anh như status bar, filmstrip, thumbnail, gallery, zoom, click, copy (tiếng Việt: thanh trạng thái, dải ảnh, ảnh thu nhỏ, lưới ảnh, thu phóng, bấm, sao chép); ngôn ngữ khác cũng không sót chữ Gallery/Filmstrip; chữ không bị cắt | | |
+| 11.39 | Đổi ngôn ngữ sang English (rồi một ngôn ngữ khác); mở một file ảnh hỏng (ví dụ JPEG cắt đôi, đổi đuôi một file văn bản thành .png) và một TIFF/PSB cắt cụt | Dòng lỗi giữa cửa sổ và thanh trạng thái hiện lý do bằng ngôn ngữ đang chọn, không lẫn tiếng Việt | | |

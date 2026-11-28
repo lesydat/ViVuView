@@ -9,7 +9,7 @@ enum ShortcutTable {
         /// Key combination drawn as a keycap, or a gesture drawn as plain text.
         let label: String
         var isGesture = false
-        /// When it applies ("khi đang zoom"); nil = always.
+        /// When it applies ("khi đang phóng to"); nil = always.
         var note: String?
     }
 
@@ -46,55 +46,55 @@ enum ShortcutTable {
             Row(id: id, title: title, entries: labels.map { Entry(label: $0) } + gestures.map { Entry(label: $0, isGesture: true) })
         }
         let pan = [Command.panLeft, .panRight, .panUp, .panDown].flatMap { keys[$0] ?? [] }
-        let swipe = String(localized: "vuốt 2 ngón ngang")
-        let wheel = String(localized: "⌘ + lăn chuột")
+        let swipe = String(localized: "shortcuts.gesture.swipeSideways", defaultValue: "two-finger swipe sideways")
+        let wheel = String(localized: "shortcuts.gesture.cmdWheel", defaultValue: "⌘ + mouse wheel")
         return [
-            Group(id: "browse", title: String(localized: "Chuyển ảnh"), rows: [
+            Group(id: "browse", title: String(localized: "shortcuts.group.browse", defaultValue: "Browsing"), rows: [
                 row(.next, gestures: [swipe]), row(.previous, gestures: [swipe]), row(.first), row(.last),
             ]),
-            Group(id: "zoom", title: String(localized: "Zoom và di chuyển"), rows: [
-                row(.zoomIn, gestures: [String(localized: "mở 2 ngón"), wheel]),
-                row(.zoomOut, gestures: [String(localized: "chụm 2 ngón"), wheel]), row(.actualSize), row(.fit),
-                fixed("toggleZoom", String(localized: "Vừa cửa sổ ↔ 100%"), [],
-                      gestures: [String(localized: "nhấn đúp"), String(localized: "chạm đúp 2 ngón")]),
+            Group(id: "zoom", title: String(localized: "shortcuts.group.zoom", defaultValue: "Zoom and move"), rows: [
+                row(.zoomIn, gestures: [String(localized: "shortcuts.gesture.pinchOut", defaultValue: "pinch out"), wheel]),
+                row(.zoomOut, gestures: [String(localized: "shortcuts.gesture.pinchIn", defaultValue: "pinch in"), wheel]), row(.actualSize), row(.fit),
+                fixed("toggleZoom", String(localized: "shortcuts.toggleZoom", defaultValue: "Fit ↔ 100%"), [],
+                      gestures: [String(localized: "shortcuts.gesture.doubleClick", defaultValue: "double-click"), String(localized: "shortcuts.gesture.twoFingerDoubleTap", defaultValue: "two-finger double tap")]),
                 Row(id: "pan", title: MenuCommand.of(.panLeft).title, entries: pan + [
-                    Entry(label: String(localized: "kéo chuột"), isGesture: true),
-                    Entry(label: String(localized: "cuộn 2 ngón"), isGesture: true),
-                    Entry(label: String(localized: "lăn chuột"), isGesture: true),
+                    Entry(label: String(localized: "shortcuts.gesture.drag", defaultValue: "drag"), isGesture: true),
+                    Entry(label: String(localized: "shortcuts.gesture.twoFingerScroll", defaultValue: "two-finger scroll"), isGesture: true),
+                    Entry(label: String(localized: "shortcuts.gesture.wheel", defaultValue: "mouse wheel"), isGesture: true),
                 ]),
             ]),
-            Group(id: "turn", title: String(localized: "Xoay và hiển thị"), rows: [
+            Group(id: "turn", title: String(localized: "shortcuts.group.rotate", defaultValue: "Rotate and display"), rows: [
                 row(.rotateLeft), row(.rotateRight),
-                fixed("rotateFree", String(localized: "Xoay theo tay"), [], gestures: [String(localized: "xoay 2 ngón")]),
+                fixed("rotateFree", String(localized: "shortcuts.rotateFreely", defaultValue: "Rotate freely"), [], gestures: [String(localized: "shortcuts.gesture.twoFingerRotate", defaultValue: "two-finger rotate")]),
                 row(.toggleStretch),
             ]),
-            Group(id: "animation", title: String(localized: "Ảnh động"), rows: [
+            Group(id: "animation", title: String(localized: "shortcuts.group.animated", defaultValue: "Animated images"), rows: [
                 row(.togglePlayback), row(.previousFrame), row(.nextFrame),
             ]),
-            Group(id: "window", title: String(localized: "Cửa sổ"), rows: [
+            Group(id: "window", title: String(localized: "shortcuts.group.window", defaultValue: "Window"), rows: [
                 row(.toggleInfo),
-                row(.toggleFilmstrip, gestures: [String(localized: "vuốt 2 ngón lên / xuống")]),
-                row(.toggleGallery, gestures: [String(localized: "chụm 2 ngón quá vừa cửa sổ")]),
+                row(.toggleFilmstrip, gestures: [String(localized: "shortcuts.gesture.swipeUpDown", defaultValue: "two-finger swipe up / down")]),
+                row(.toggleGallery, gestures: [String(localized: "shortcuts.gesture.pinchPastFit", defaultValue: "pinch in past fit")]),
                 row(.toggleFullScreen), row(.escape),
             ]),
-            Group(id: "file", title: String(localized: "Tệp"), rows: [
-                fixed("open", String(localized: "Mở…"), ["⌘O"]),
+            Group(id: "file", title: String(localized: "shortcuts.group.file", defaultValue: "File"), rows: [
+                fixed("open", String(localized: "shortcuts.open", defaultValue: "Open…"), ["⌘O"]),
                 row(.copyImage), row(.copyPath), row(.revealInFinder), row(.moveToTrash),
-                fixed("close", String(localized: "Đóng"), ["⌘W"]),
-                fixed("settings", String(localized: "Cài đặt…"), ["⌘,"]),
+                fixed("close", String(localized: "shortcuts.close", defaultValue: "Close"), ["⌘W"]),
+                fixed("settings", String(localized: "shortcuts.settings", defaultValue: "Settings…"), ["⌘,"]),
                 row(.showShortcuts),
-                fixed("quit", String(localized: "Thoát ViVuView"), ["⌘Q"]),
+                fixed("quit", String(localized: "shortcuts.quit", defaultValue: "Quit ViVuView"), ["Q", "⌘Q"]),
             ]),
             // The gallery reads keys itself (ViewerController+Gallery `galleryKey`).
-            Group(id: "gallery", title: "Gallery", rows: [
-                fixed("gNeighbour", String(localized: "Ô trước / sau"), ["←", "→"]),
-                fixed("gColumn", String(localized: "Ô trên / dưới cùng cột"), ["↑", "↓"]),
-                fixed("gPage", String(localized: "Trang trước / sau"), ["Page Up", "Page Down"]),
-                fixed("gEnds", String(localized: "Ô đầu / cuối"), ["Home", "End"]),
-                fixed("gOpen", String(localized: "Mở ảnh"), ["Enter", "Space"], gestures: [String(localized: "click")]),
-                fixed("gBack", String(localized: "Quay lại ảnh đang xem"), ["Esc", "G"]),
-                fixed("gSize", String(localized: "Đổi cỡ ô"), ["⌘+", "⌘−"], gestures: [String(localized: "chụm / mở 2 ngón")]),
-                fixed("gType", String(localized: "Nhảy tới file theo tên"), ["A…Z"]),
+            Group(id: "gallery", title: String(localized: "shortcuts.group.gallery", defaultValue: "Gallery"), rows: [
+                fixed("gNeighbour", String(localized: "shortcuts.gallery.neighbour", defaultValue: "Previous / next cell"), ["←", "→"]),
+                fixed("gColumn", String(localized: "shortcuts.gallery.column", defaultValue: "Cell above / below in column"), ["↑", "↓"]),
+                fixed("gPage", String(localized: "shortcuts.gallery.page", defaultValue: "Previous / next page"), ["Page Up", "Page Down"]),
+                fixed("gEnds", String(localized: "shortcuts.gallery.ends", defaultValue: "First / last cell"), ["Home", "End"]),
+                fixed("gOpen", String(localized: "shortcuts.gallery.open", defaultValue: "Open image"), ["Enter", "Space"], gestures: [String(localized: "shortcuts.gesture.click", defaultValue: "click")]),
+                fixed("gBack", String(localized: "shortcuts.gallery.back", defaultValue: "Back to the current image"), ["Esc", "G"]),
+                fixed("gSize", String(localized: "shortcuts.gallery.cellSize", defaultValue: "Cell size"), ["+", "−", "⌘+", "⌘−"], gestures: [String(localized: "shortcuts.gesture.pinch", defaultValue: "pinch")]),
+                fixed("gType", String(localized: "shortcuts.gallery.typeToJump", defaultValue: "Jump to file by name"), ["A…Z"]),
             ]),
         ]
     }
@@ -154,10 +154,10 @@ enum ShortcutTable {
     private static func note(for situations: Set<String>) -> String? {
         switch situations {
         case ["still", "zoomed", "animated"]: nil
-        case ["still", "animated"]: String(localized: "khi chưa zoom")
-        case ["zoomed"]: String(localized: "khi đang zoom")
-        case ["animated"]: String(localized: "ảnh động")
-        case ["still", "zoomed"]: String(localized: "ảnh tĩnh")
+        case ["still", "animated"]: String(localized: "shortcuts.note.notZoomed", defaultValue: "when not zoomed")
+        case ["zoomed"]: String(localized: "shortcuts.note.zoomed", defaultValue: "when zoomed")
+        case ["animated"]: String(localized: "shortcuts.note.animated", defaultValue: "animated image")
+        case ["still", "zoomed"]: String(localized: "shortcuts.note.still", defaultValue: "still image")
         default: nil
         }
     }
@@ -190,7 +190,7 @@ enum ShortcutTable {
     }
 }
 
-/// The shortcut sheet (⌘/ or ?): a glass panel over the viewer window, closed by Esc, ⌘/, ? or clicking elsewhere.
+/// The shortcut sheet (⌘/ or ?): a blurred panel over the viewer window, closed by Esc, ⌘/, ? or clicking elsewhere.
 @MainActor
 final class ShortcutsPanel: NSObject, NSWindowDelegate {
     static let shared = ShortcutsPanel()
@@ -213,12 +213,25 @@ final class ShortcutsPanel: NSObject, NSWindowDelegate {
         let scrolls = size.height < natural.height || size.width < natural.width
         let hosting = NSHostingView(rootView: ShortcutsView(scrolls: scrolls))
         hosting.appearance = NSAppearance(named: .darkAqua)
-        let background = OverlayBackground.make(content: hosting, cornerRadius: Self.cornerRadius, behindWindow: true)
+        // The hidden title bar is not an inset: the content starts at the top as in a borderless panel.
+        hosting.safeAreaRegions = []
+        // Opaque with a shadow, like the viewer window and the info panel: a non-opaque window with a shadow made
+        // WindowServer recompute the shadow from its content all the time (docs/BENCH.md). The glass would be solid
+        // black in an opaque window, so the sheet has the behind-window blur. A titled window with a hidden,
+        // transparent title bar gets the system's rounded corners and shadow while staying opaque.
+        let background = OverlayBackground.make(content: hosting, glass: false)
 
-        let panel = KeyPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless],
-                             backing: .buffered, defer: false)
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
+        let panel = KeyPanel(contentRect: NSRect(origin: .zero, size: size),
+                             styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            panel.standardWindowButton(button)?.isHidden = true
+        }
+        panel.isMovable = false
+        panel.isOpaque = true
+        // Never seen: the blur covers the whole content. Any color with alpha < 1 would make the window non-opaque.
+        panel.backgroundColor = .black
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = true
@@ -251,10 +264,9 @@ final class ShortcutsPanel: NSObject, NSWindowDelegate {
         close()
     }
 
-    static let cornerRadius: CGFloat = 20
 }
 
-/// Borderless panels cannot become key by default; this one must, for Esc and ?.
+/// Must become key, for Esc and ?.
 private final class KeyPanel: NSPanel {
     var onClose: (() -> Void)?
 
@@ -287,9 +299,9 @@ struct ShortcutsView: View {
         let split = 4   // browse, zoom, turn, animation | window, file, gallery
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(String(localized: "Phím tắt")).font(.system(size: 17, weight: .semibold))
+                Text(String(localized: "shortcuts.title", defaultValue: "Keyboard Shortcuts")).font(.system(size: 17, weight: .semibold))
                 Spacer()
-                Text(String(localized: "Esc hoặc ⌘/ để đóng")).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(String(localized: "shortcuts.closeHint", defaultValue: "Esc or ⌘/ to close")).font(.system(size: 11)).foregroundStyle(.secondary)
             }
             HStack(alignment: .top, spacing: 28) {
                 column(Array(groups.prefix(split)))

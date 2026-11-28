@@ -51,6 +51,12 @@ public enum Tuning {
     /// End-of-folder bounce: duration, and how far it goes as a fraction of the view width.
     public static let bounceDuration = 0.22
     public static let bounceFraction = 0.04
+    /// Letters typed in the gallery within this many seconds of each other make one name to jump to; after it,
+    /// F, G, Q, + and − are commands again.
+    public static let galleryTypeaheadTimeout = 1.0
+    /// A full-screen request the system has not started within this many seconds is taken as refused (Esc
+    /// pressed meanwhile waits for the transition, docs/UI_SPEC.md §6).
+    public static let fullScreenRequestTimeout = 1.0
     /// Zoom between a gallery cell and the viewer.
     public static let galleryAnimation = 0.22
     /// Animated images keep this many decoded frames ahead of the one shown.
@@ -63,4 +69,12 @@ public enum Tuning {
     public static let filmstripHideDelay = 2.0
     /// The zoom badge stays this long.
     public static let zoomBadgeDuration = 1.0
+    /// Dark halo around the bars' white text (alpha, blur radius in points), readable over light pictures too:
+    /// the first value with the bars' darkness at 0%, the second at 80%, in between linearly. Two shadows are
+    /// stacked (a tight one on each text or symbol view, a wider one over all of them), both with this alpha.
+    public static let barTextShadowOpacityLight = 1.0
+    public static let barTextShadowOpacityDark = 0.45
+    public static let barTextShadowRadiusLight = 1.5
+    public static let barTextShadowRadiusDark = 2.0
+    public static let barTextShadowInnerRadius = 0.8
 }

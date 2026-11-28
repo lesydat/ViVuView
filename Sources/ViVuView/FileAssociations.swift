@@ -53,7 +53,7 @@ final class FileAssociations {
 
     func set(_ formats: [ImageFormat], on: Bool) async {
         guard canAssociate else {
-            message = String(localized: "Hãy chuyển ViVuView vào thư mục Applications trước khi gắn định dạng.")
+            message = String(localized: "formats.moveToApplications", defaultValue: "Move ViVuView to the Applications folder before associating formats.")
             return
         }
         busy = true
@@ -63,7 +63,7 @@ final class FileAssociations {
         let failures = await Task.detached(priority: .userInitiated) {
             await FileAssociationRunner.apply(formats, on: on, ownedNow: ownedNow, ours: ours, system: system)
         }.value
-        message = failures == 0 ? "" : String(localized: "\(failures) loại không đổi được (có thể bạn đã từ chối hộp thoại hệ thống).")
+        message = failures == 0 ? "" : String(localized: "formats.failures", defaultValue: "\(failures) types could not be changed (the system dialog may have been declined).")
         refreshGeneration += 1
         rows = await Self.readRows(ours: ourPath, system: system)
     }

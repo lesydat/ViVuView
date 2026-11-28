@@ -5,8 +5,26 @@ expect info=closed
 key i
 expect info=open
 snapshot-window info build/smoke/m9-info.png
-key escape
+key i
 expect info=closed
+# Title bar always shown (Settings → Display → Title bar): on screen without hovering, gone while the gallery
+# (with its own header) is open, back after it, and hover-only again when switched back.
+expect titlebar=false
+setting titleBar always
+wait 300
+expect titlebar=true
+snapshot build/smoke/m9-titlebar-always.png
+key g
+wait 400
+expect gallery=open
+expect titlebar=false
+key escape
+wait 600
+expect gallery=closed
+expect titlebar=true
+setting titleBar onHover
+wait 300
+expect titlebar=false
 setting background lightGray
 wait 100
 snapshot build/smoke/m9-background-lightgray.png
@@ -16,6 +34,18 @@ snapshot build/smoke/m9-background-gray.png
 setting background translucent
 wait 100
 snapshot build/smoke/m9-background-translucent.png
+# Light, half-opaque translucent background. Its two sliders show in the settings only while it is chosen: the
+# open window grows for them (and shrinks back for the checkerboard snapshot below).
+setting background checkerboard
+action settings:display
+setting background translucent
+setting backdropBrightness 1
+setting backdropOpacity 0.5
+wait 400
+snapshot build/smoke/m9-background-translucent-light.png
+snapshot-window settings build/smoke/m9-settings-display-translucent.png
+setting backdropBrightness 0.25
+setting backdropOpacity 0
 setting background checkerboard
 open Tests/Fixtures/pattern.png
 expect-loaded

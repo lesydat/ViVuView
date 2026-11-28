@@ -33,7 +33,7 @@ build/ViVuView.app/Contents/MacOS/ViVuView --bench-open <file> | --bench-idle <f
 
 Mỗi mốc phải qua `Scripts/check.sh` (test + bundle universal + mọi kịch bản trong `Tests/Scripts/` trên cả arm64 và x86_64 qua Rosetta, chạy với giao diện tiếng Việt; thêm `Tests/Scripts/lang/` kiểm ngôn ngữ); xem lại ảnh snapshot trong `build/smoke/`; ghi số đo vào `docs/BENCH.md`.
 
-Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chuỗi trong trạng thái>`, `key <phím>` (ví dụ `right`, `cmd+right`, `backslash`, `0`), `action <lệnh hoặc hover/unhover/click>`, `wait <ms>`, `snapshot <png>`, `copy-file <nguồn> <đích>`, `remove-file <đường dẫn>`, `print`, `quit`. Thêm `action key-event:<keyCode>:<ký tự>` (sự kiện phím thật, thử bố cục khác) và `action menu-state:<lệnh>:<on|off|disabled>`.
+Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chuỗi trong trạng thái>`, `key <phím>` (ví dụ `right`, `cmd+right`, `backslash`, `0`), `action <lệnh hoặc hover/unhover/click>`, `wait <ms>`, `snapshot <png>`, `copy-file <nguồn> <đích>`, `remove-file <đường dẫn>`, `print`, `quit`. Thêm `action key-event:<keyCode>:<ký tự>` (sự kiện phím thật, thử bố cục khác) `action menu-state:<lệnh>:<on|off|disabled>` và `action menu-key:<ký tự>` (mục menu ⌘<ký tự>, kiểm như menu rồi gửi tới cửa sổ).
 
 ## Cấu trúc
 
@@ -51,7 +51,7 @@ Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chu
 - Hằng số chỉnh được ở `Tuning.swift`; tuỳ chọn người dùng ở `Settings.swift`.
 - Chỉ cache trong RAM, không ghi cache ra đĩa. Không thêm thư viện ngoài ngoài libtiff (build tĩnh, M8).
 - Bộ đọc riêng (TIFF/PSB) lỗi thì rơi về ImageIO, không crash. SVG đi qua hook `VectorImage` (NSImage ở lớp app).
-- Chuỗi mới phải có bản dịch cho mọi ngôn ngữ trong catalog; danh sách ngôn ngữ khớp giữa `bundle.sh`, `strings.sh`, `AppLanguage.all`.
+- Chuỗi giao diện: `String(localized: "vùng.tên", defaultValue: "English")` (TECH_SPEC §1), tiếng Anh là ngôn ngữ nguồn; không dùng câu chữ làm khoá. Chuỗi mới phải có bản dịch cho mọi ngôn ngữ còn lại trong catalog (cả tiếng Việt); danh sách ngôn ngữ khớp giữa `bundle.sh`, `strings.sh`, `AppLanguage.all`.
 - Mốc sau chậm hơn mốc trước quá 20% trong `docs/BENCH.md` là lỗi.
 - Báo cáo trung thực: chưa kiểm được thì ghi "chưa kiểm chứng".
 - Commit trên `develop`, mỗi mốc một commit; không push khi chưa được yêu cầu.

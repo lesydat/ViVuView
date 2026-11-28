@@ -42,18 +42,22 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
 - Fullscreen (`F`): nền đen, ảnh fit; mọi thao tác như cũ.
 
 ### 2.2 Thanh tiêu đề (hover)
-- Hiện khi chuột ở trong cửa sổ và vừa di chuyển thật; ẩn sau 2s chuột đứng yên hoặc khi chuột rời cửa sổ. Fade 150ms.
+- **Khi nào hiện** (Settings → Hiển thị → Thanh tiêu đề):
+  - *Khi rê chuột* (mặc định): hiện khi chuột ở trong cửa sổ và vừa di chuyển thật; ẩn sau 2s chuột đứng yên hoặc khi chuột rời cửa sổ. Fade 150ms.
+  - *Luôn hiện*: luôn trên màn hình ở chế độ cửa sổ, vẫn phủ lên ảnh (che phần trên ảnh, không đẩy ảnh). Fullscreen vẫn như mục 2.1 (thanh hệ thống trượt xuống khi đưa chuột lên đỉnh); Gallery dùng thanh riêng (mục 8).
+  - Không có *Không bao giờ* (khác thanh trạng thái): thanh này giữ nút đèn giao thông và nút ⓘ ▦ ▭, ẩn hẳn thì cửa sổ không còn nút đóng/thu nhỏ nhìn thấy được.
 - Chuyển ảnh mà chuột đứng yên trên cửa sổ thì **không** hiện thanh tiêu đề và status bar: cửa sổ đổi cỡ/dời chỗ dưới con trỏ sinh sự kiện chuột vào/di chuyển giả, chỉ tính khi toạ độ con trỏ trên màn hình đổi.
 - Trái: 3 nút đèn giao thông chuẩn. Giữa: tên file. Phải: 3 nút biểu tượng: ⓘ panel thông tin, ▦ gallery, ▭ filmstrip.
 - Nền kính mờ, cao bằng thanh tiêu đề hệ thống có toolbar gọn (40pt trên macOS 27, tối thiểu 28pt; đo khi ở cửa sổ, giữ nguyên qua fullscreen) để nút nằm giữa dải, phủ lên ảnh (không đẩy ảnh).
+- **Bóng quanh chữ:** chữ và biểu tượng trên thanh tiêu đề, thanh trạng thái (§2.3), nhãn zoom và thanh trên của Gallery (§8) luôn trắng, có quầng tối bao quanh để đọc được cả trên ảnh sáng lẫn ảnh nửa sáng nửa tối. Quầng là hai bóng chồng nhau (một bóng 0,8pt sát từng nhãn/nhóm nút, một bóng rộng hơn phủ cả nội dung thanh; một bóng đen 100% vẫn quá nhạt trên ảnh trắng ở Độ tối 0%), đậm nhạt theo Độ tối của các thanh (§10): Độ tối 0% (kính gần như trong, trên ảnh trắng nền thanh gần như trắng) thì đen 100%, bóng rộng 1,5pt; Độ tối 80% thì đen 45%, bóng rộng 2pt; ở giữa nội suy tuyến tính (`Tuning`); đổi Độ tối thì quầng đổi ngay. Không đổi màu chữ theo ảnh: đo độ sáng trung bình dưới thanh sai khi ảnh nửa sáng nửa tối. Một bóng lớp chung cho cả nội dung thanh, raster hoá nên chỉ vẽ lại khi chữ đổi, không theo từng khung hình của ảnh bên dưới.
 
-### 2.3 Status bar
+### 2.3 Thanh trạng thái (status bar)
 - Một dòng, cao 24pt, sát đáy cửa sổ, phủ lên ảnh, nền kính mờ, chữ 11pt dạng số đơn cách (monospaced digits).
-- **Khi nào hiện** (Settings → Hiển thị → Status bar):
+- **Khi nào hiện** (Settings → Hiển thị → Thanh trạng thái):
   - *Khi rê chuột* (mặc định): hiện/ẩn cùng lúc với thanh tiêu đề.
   - *Luôn hiện*.
   - *Không bao giờ*.
-  - Chế độ *Khi rê chuột*, khi bật Settings → Hiển thị → "Click lên ảnh để ghim status bar" (**mặc định tắt**): **click một lần lên ảnh** để ghim/bỏ ghim status bar (đang ghim thì luôn hiện cho tới khi click lại). Click chỉ tính khi không kéo, không phải double-click và không phải cú click đưa cửa sổ lên trước (cửa sổ đang ở sau). Đang ghim thì status bar có biểu tượng ghim ở mép phải.
+  - Chế độ *Khi rê chuột*, khi bật Settings → Hiển thị → "Bấm vào ảnh để ghim thanh trạng thái" (**mặc định tắt**): **click một lần lên ảnh** để ghim/bỏ ghim status bar (đang ghim thì luôn hiện cho tới khi click lại). Click chỉ tính khi không kéo, không phải double-click và không phải cú click đưa cửa sổ lên trước (cửa sổ đang ở sau). Đang ghim thì status bar có biểu tượng ghim ở mép phải.
 - **Nội dung**, cách nhau bằng ` · `, theo thứ tự ưu tiên; cửa sổ hẹp thì bỏ dần từ phải sang:
   1. Vị trí trong thư mục: `12/384`
   2. Kích thước pixel: `6000×4000`
@@ -101,7 +105,7 @@ Mô tả theo trí nhớ của người dùng về LilyView; sẽ tinh chỉnh �
 | Kéo chuột | Di chuyển cửa sổ | Pan |
 | Lăn chuột (chuột có con lăn) | Không làm gì (không có gì để cuộn) | Cuộn ảnh (pan) dọc; ⇧ hoặc lăn ngang để cuộn ngang |
 | Giữ ⌘ (hoặc ⌃) + lăn chuột / cuộn 2 ngón | Zoom quanh con trỏ, mỗi nấc ×1.1 | như bên |
-| Chuột phải (hoặc Control-click) | Menu hệ thống (kính lỏng trên macOS 26+), phím tắt hiện ở bên phải từng mục: Mở bằng ▸ (app mặc định đầu tiên, các app mở được loại file này, "Ứng dụng khác…"), Hiện trong Finder, Chia sẻ ▸ · Copy ảnh, Copy đường dẫn · Phóng to, Thu nhỏ, Kích thước thật, Vừa cửa sổ, Xoay trái/phải (Phát/tạm dừng nếu là ảnh động) · Thông tin, Filmstrip, Gallery, Toàn màn hình (✓ khi đang bật), Theo kích thước ảnh (✓, chỉ ở chế độ cửa sổ) · Chuyển vào Thùng rác · Phím tắt | như bên |
+| Chuột phải (hoặc Control-click) | Menu hệ thống (kính lỏng trên macOS 26+), phím tắt hiện ở bên phải từng mục: Mở bằng ▸ (app mặc định đầu tiên, các app mở được loại file này, "Ứng dụng khác…"), Hiện trong Finder, Chia sẻ ▸ · Sao chép ảnh, Sao chép đường dẫn · Phóng to, Thu nhỏ, Kích thước thật, Vừa cửa sổ, Xoay trái/phải (Phát/tạm dừng nếu là ảnh động) · Thông tin, Dải ảnh, Lưới ảnh, Toàn màn hình (✓ khi đang bật), Theo kích thước ảnh (✓, chỉ ở chế độ cửa sổ) · Chuyển vào Thùng rác · Phím tắt | như bên |
 
 Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang trong pha quán tính bị bỏ qua.
 
@@ -123,13 +127,14 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 | E | Bật/tắt kéo giãn tương phản (ảnh 16-bit/float) |
 | `,` `.` | Ảnh động: lùi/tiến 1 khung; Space tạm dừng/phát khi là ảnh động |
 | ⌘O · ⌘W · ⌘Q · ⌘, | Mở · Đóng · Thoát · Settings |
-| ⌘C · ⌘⇧C | Copy ảnh · Copy đường dẫn |
+| Q | Thoát app (như ⌘Q), cả trong Gallery |
+| ⌘C · ⌘⇧C | Sao chép ảnh · Sao chép đường dẫn |
 | ⌘⇧R | Hiện trong Finder |
 | ⌘⌫ | Chuyển vào Thùng rác (hỏi xác nhận, tắt được trong Settings), rồi sang ảnh kế |
-| Esc | Đóng panel thông tin → thoát Gallery → thoát fullscreen → đóng cửa sổ |
+| Esc | Thoát Gallery → thoát fullscreen → đóng cửa sổ. Esc không đóng panel thông tin (đóng bằng I hoặc ⌘I; panel đi theo cửa sổ khi cửa sổ đóng): trước đây Esc đóng panel trước, thêm một lần bấm mới thoát được. Esc bấm lúc cửa sổ đang vào/ra toàn màn hình hoặc Gallery đang phóng/thu không mất: nó chạy ngay khi hoạt ảnh xong. Esc, ⌘W và ⌘M không phụ thuộc nút đèn giao thông: các nút này mờ đi cùng thanh tiêu đề khi rê chuột ra ngoài, và hệ thống tắt nút đã mờ hẳn, nên trước đây Esc, ⌘W, ⌘M không làm gì khi thanh tiêu đề đang ẩn |
 | `?` · ⌘/ | Bảng phím tắt (mục 6.1) |
 
-Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery). Mục menu làm mờ khi lệnh không làm gì lúc đó (không có ảnh, không phải ảnh động, không phải TIFF kéo giãn được) và có dấu ✓ cho các lệnh bật/tắt đang bật (Thông tin, Filmstrip, Gallery, Toàn màn hình, Theo kích thước ảnh, Kéo giãn, Phát). Menu Xem có thêm Kéo giãn tương phản (E), Phát/tạm dừng, Khung trước/sau.
+Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery). Mục menu làm mờ khi lệnh không làm gì lúc đó (không có ảnh, không phải ảnh động, không phải TIFF kéo giãn được) và có dấu ✓ cho các lệnh bật/tắt đang bật (Thông tin, Dải ảnh, Lưới ảnh, Toàn màn hình, Theo kích thước ảnh, Kéo giãn, Phát). Menu Xem có thêm Kéo giãn tương phản (E), Phát/tạm dừng, Khung trước/sau.
 
 Bố cục bàn phím không phải chữ Latin (Nga, Hàn, Nhật kana…): phím chữ đọc theo bố cục Latin của người dùng ở cùng vị trí phím, như macOS làm với phím ⌘ (phím F gõ ra "а" trên bàn phím Nga vẫn là toàn màn hình). Gõ-tìm trong Gallery vẫn dùng ký tự thật để tìm tên file bằng mọi chữ viết.
 
@@ -138,11 +143,11 @@ Bố cục bàn phím không phải chữ Latin (Nga, Hàn, Nhật kana…): ph�
 Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page Down · ⌘→ · vuốt 2 ngón), mà menu macOS chỉ hiện được một phím mỗi mục. Bảng phím tắt liệt kê đủ:
 
 - Mở bằng `?`, ⌘/ (menu Trợ giúp → Phím tắt), mục "Phím tắt" cuối menu chuột phải, hoặc nút "Xem phím tắt…" ở tab Điều khiển của Settings. Đóng bằng Esc, `?`, ⌘/ hoặc click ra ngoài.
-- Panel kính lỏng (cùng nền và cài đặt Kính lỏng / Độ tối với các thanh, thêm lớp tối 40% cho dễ đọc), bo góc 20pt, nằm giữa cửa sổ xem ảnh và đi theo nó (cửa sổ con, cả khi fullscreen). Màn hình nhỏ thì cuộn được.
-- Hai cột, theo nhóm: Chuyển ảnh · Zoom và di chuyển · Xoay và hiển thị · Ảnh động | Cửa sổ · Tệp · Gallery. Mỗi dòng: tên lệnh (lấy từ `MenuCommand`, giống menu) bên trái; bên phải là các phím dạng nút phím, rồi cử chỉ (chữ mờ, có biểu tượng bàn tay). Phím chỉ dùng được trong một tình huống có ghi chú nhỏ bên cạnh: "khi chưa zoom", "khi đang zoom", "ảnh tĩnh", "ảnh động"; cả dòng cùng một ghi chú thì ghi một lần dưới tên lệnh.
+- Panel làm mờ (lớp làm mờ `.behindWindow` `.hudWindow` như info panel, cùng Độ tối với các thanh, thêm lớp tối 40% cho dễ đọc): cửa sổ **đục**, thanh tiêu đề ẩn và trong suốt, bo góc và bóng theo hệ thống (cùng lý do như info panel §9: kính trong cửa sổ đục thành đen đặc, cửa sổ không đục có bóng tốn GPU của WindowServer), nằm giữa cửa sổ xem ảnh và đi theo nó (cửa sổ con, cả khi fullscreen). Màn hình nhỏ thì cuộn được.
+- Hai cột, theo nhóm: Chuyển ảnh · Thu phóng và di chuyển · Xoay và hiển thị · Ảnh động | Cửa sổ · Tệp · Lưới ảnh. Mỗi dòng: tên lệnh (lấy từ `MenuCommand`, giống menu) bên trái; bên phải là các phím dạng nút phím, rồi cử chỉ (chữ mờ, có biểu tượng bàn tay). Phím chỉ dùng được trong một tình huống có ghi chú nhỏ bên cạnh: "khi chưa phóng to", "khi đang phóng to", "ảnh tĩnh", "ảnh động"; cả dòng cùng một ghi chú thì ghi một lần dưới tên lệnh.
 - Phím của chế độ xem ảnh không viết tay: bảng hỏi `KeyBindings` với từng phím và tổ hợp ⇧/⌘ ở ba tình huống (ảnh tĩnh chưa zoom, đang zoom, ảnh động), rồi thêm phím ⌘ của menu. Tổ hợp làm đúng như phím gốc (⇧→ = →) không được liệt kê. Đổi phím trong `KeyBindings` thì bảng tự đổi theo. Phần Gallery và cử chỉ (mục 5, 8) ghi tay.
 
-## 7. Filmstrip (hàng thumbnail sát đáy màn hình)
+## 7. Dải ảnh — filmstrip (hàng ảnh thu nhỏ sát đáy màn hình)
 
 ```
  màn hình
@@ -161,9 +166,9 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 
 - Một **panel riêng** (`NSPanel` không viền, không nhận focus, nổi trên cửa sổ thường), **nằm ngoài cửa sổ chính**, đặt sát đáy `visibleFrame` của màn hình đang chứa cửa sổ chính (ngay trên Dock nếu Dock hiện), rộng **toàn bộ chiều ngang màn hình**.
 - Một hàng duy nhất. Chiều cao thumbnail theo Settings: Nhỏ 48 / Vừa 72 (mặc định) / Lớn 104pt; panel cao hơn thumbnail 16pt. Thumbnail rộng theo tỉ lệ ảnh (kẹp 0.5–2.5 lần chiều cao), cách nhau 4pt, bo góc 4pt. Nền kính mờ tối.
-- Ảnh hiện tại nằm **giữa** hàng, có vòng màu nhấn của hệ thống (accent) dày 2pt nằm ngoài ảnh 2,5pt (trên nền tối nên thấy rõ cả với ảnh trắng); hàng trượt mượt (120ms) khi chuyển ảnh; đầu và cuối thư mục thì hàng dừng ở mép.
+- Ảnh hiện tại nằm **giữa** hàng, có vòng màu nhấn của hệ thống (accent) dày 2pt nằm ngoài ảnh 2,5pt (trên nền tối nên thấy rõ cả với ảnh trắng); hàng trượt mượt (120ms) khi chuyển ảnh; đầu và cuối thư mục thì hàng dừng lại, chừa 8pt trước ảnh đầu và sau ảnh cuối để vòng chọn không bị mép màn hình cắt.
 - Tương tác: click thumbnail → nhảy tới ảnh đó; cuộn 2 ngón (ngang hoặc dọc) trên hàng → lướt hàng mà chưa đổi ảnh; rê chuột → tooltip tên file; chuột phải → chuyển tới ảnh đó rồi hiện cùng menu với ảnh.
-- **Hiện/ẩn** (Settings → Filmstrip):
+- **Hiện/ẩn** (Settings → Dải ảnh):
   - *Tự ẩn* (mặc định): hiện khi nhấn `T`, vuốt 2 ngón lên, hoặc đưa chuột xuống sát đáy màn hình; tự trượt xuống ẩn sau 2s chuột rời panel.
   - *Luôn hiện*: panel cố định; vùng khả dụng của cửa sổ chính trừ đi chiều cao panel.
   - `T` luôn bật/tắt trạng thái ghim.
@@ -173,7 +178,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 - Ẩn cùng app (khi app không còn ở trước, panel cũng ẩn).
 - Vùng nóng "đưa chuột xuống sát đáy màn hình" nằm cùng chỗ với vùng tự hiện của Dock. Quy tắc: nếu Dock ở đáy và đang tự ẩn, vùng nóng của filmstrip là dải 4pt ngay trên mép đáy và chỉ kích hoạt khi cửa sổ ViVuView đang ở trước. Hành vi này được thử ở M0.5; nếu không ổn định thì bỏ vùng nóng, filmstrip chỉ hiện bằng `T` hoặc vuốt 2 ngón lên.
 
-## 8. Gallery (masonry)
+## 8. Lưới ảnh — gallery (masonry)
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
@@ -192,9 +197,9 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 - **Bố cục:** chiều rộng cột mục tiêu theo Settings (mặc định 220pt, 120–480pt), khe 6pt, lề 12pt. `số cột = floor((W − 2·lề + khe) / (mục tiêu + khe))`; chiều rộng cột thực chia đều phần còn lại nên mọi ô **cùng chiều ngang**. Mỗi ảnh theo thứ tự thư mục vào **cột đang thấp nhất** (hoà thì cột trái hơn). Chiều cao ô = rộng cột × (cao/rộng của ảnh), kẹp trong [0.3, 3.0] × rộng cột; ảnh vượt giới hạn thì cắt giữa.
 - **Khi kích thước ảnh chưa đọc xong:** thư mục ≤ 2.000 ảnh thì chờ đủ rồi mới hiện lưới (thường dưới 0,5s; quá 300ms thì hiện lưới giữ chỗ trước). Thư mục lớn hơn: phần đầu đã biết kích thước được xếp chính thức, phần còn lại là ô giữ chỗ tỉ lệ 3:2 màu xám, kèm vạch tiến độ mảnh ở thanh trên. Ô đã xếp chính thức **không bao giờ nhảy cột**; khi ô giữ chỗ được thay bằng ô thật, ô đang chọn được giữ đứng yên trên màn hình.
 - Ô bo góc 4pt; ô đang chọn có vòng màu nhấn (accent) dày 2pt nằm ngoài ô 3pt; ô đang rê có viền xám mảnh. Thanh trên hiện đường dẫn thư mục, số ảnh, tên file của ô đang chọn/rê, và hai nút đổi cỡ ô (⊖ ⊕, biểu tượng tròn 15pt như các nút ở thanh tiêu đề).
-- Thanh trên giống thanh tiêu đề cửa sổ xem ảnh (mục 2.2): cùng chiều cao, nền kính, chữ 13pt đậm canh giữa, nút bên phải; nút đèn giao thông luôn hiện trong Gallery; kéo để dời cửa sổ, nhấn đúp để phóng to cửa sổ.
+- Thanh trên giống thanh tiêu đề cửa sổ xem ảnh (mục 2.2): cùng chiều cao, nền kính, chữ 13pt đậm canh giữa, nút bên phải, cùng quầng tối quanh chữ (thumbnail cuộn dưới thanh); nút đèn giao thông luôn hiện trong Gallery; kéo để dời cửa sổ, nhấn đúp để phóng to cửa sổ.
 - **Chuyển cảnh:** vào — ảnh đang xem thu nhỏ (220ms, ease-out) về đúng ô của nó, các ô khác hiện dần; chọn — ô phóng to thành chế độ xem.
-- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; Esc hoặc G = quay lại ảnh trước đó.
+- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch, + − hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; ⌘I = panel thông tin (mục 9); Esc hoặc G = quay lại ảnh trước đó (kể cả khi panel thông tin đang hiện); F = toàn màn hình; Q = thoát app; `?` = bảng phím tắt. Các phím lệnh F, G, Q, + − và `?` chỉ là lệnh khi không đang gõ tên: chữ gõ cách chữ trước dưới 1 giây (`Tuning.galleryTypeaheadTimeout`) là phần của tên đang gõ, quá 1 giây thì phím lại là lệnh (trước đây chuỗi gõ không tự xoá, nên G sau một chữ bất kỳ, kể cả F, không còn quay lại ảnh).
 
 ## 9. Panel thông tin (phím I, kiểu Pixea)
 
@@ -215,15 +220,20 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
    cửa sổ ảnh (không đổi)         panel 280pt, gắn bên phải
 ```
 
-- Panel rộng 280pt, **gắn vào cạnh phải cửa sổ ảnh** như một cửa sổ con (đi theo khi cửa sổ di chuyển/đổi cỡ), cao bằng cửa sổ ảnh (tối thiểu 360pt), không che ảnh. Không đủ chỗ bên phải màn hình thì gắn bên trái. Ở fullscreen và Gallery: phủ lên mép phải.
+- Panel rộng 280pt, **gắn vào cạnh phải cửa sổ ảnh** như một cửa sổ con (đi theo khi cửa sổ di chuyển/đổi cỡ), cao bằng cửa sổ ảnh (tối thiểu 360pt), không che ảnh.
+  - Khi panel mở, cửa sổ tự co theo ảnh chừa sẵn 288pt bên phải màn hình (280pt + khe 8pt, tối đa 1/3 bề ngang màn hình), kể cả khi phóng to làm cửa sổ lớn dần; bật/tắt panel thì cửa sổ co lại hoặc lấy lại chỗ đó. Mức zoom giữ nguyên (kể cả khi đang thu nhỏ dưới mức vừa màn hình); chỉ cửa sổ đang vừa ảnh mà bị màn hình giới hạn mới được vừa lại theo chỗ mới. Nhờ vậy ảnh lớn hay phóng to không đẩy panel sang bên kia màn hình. Mở ảnh khi panel đang mở (kể cả lúc khởi động) thì riêng cửa sổ chính nằm giữa màn hình, panel ở bên phải nó; chỉ cửa sổ quá rộng, không còn chỗ cho panel bên phải, mới dịch sang trái vừa đủ.
+  - Cửa sổ người dùng tự kéo giãn (khung cố định) không bị đổi cỡ: bên phải không đủ chỗ mà bên trái đủ thì panel gắn bên trái (cửa sổ bị kéo sát mép phải); hai bên đều không đủ thì panel phủ lên mép phải cửa sổ, sát mép phải màn hình, không nhảy sang trái.
+  - Ở fullscreen: phủ lên mép phải.
+  - **Gallery:** vào Gallery thì panel ẩn; ⌘I hiện nó phủ lên mép phải lưới (phím `I` trong Gallery là gõ tìm tên file). Bật/tắt trong Gallery không đổi trạng thái đã nhớ của cửa sổ xem ảnh: rời Gallery thì panel trở lại như trước khi vào.
 - Nền kính mờ, cuộn dọc khi nội dung dài. Nội dung đổi ngay khi chuyển ảnh.
+- Cửa sổ con là `NSPanel` có thanh tiêu đề ẩn và trong suốt (`.titled, .fullSizeContentView`, không nút, không kéo được), **đục** như cửa sổ ảnh: bo góc và bóng theo hệ thống. Nền là lớp làm mờ `.behindWindow` (`.hudWindow`, cùng lớp tối theo Độ tối của các thanh) thay vì Kính lỏng, kể cả trên macOS 26+: kính chỉ lấy nội dung trong chính cửa sổ của nó nên trong cửa sổ đục thành đen đặc, còn cửa sổ không đục có bóng khiến WindowServer tính lại bóng liên tục (BENCH.md). Ở fullscreen và Gallery, panel phủ trong cửa sổ ảnh vẫn dùng kính.
 - Các nhóm (nhóm trống thì ẩn):
   1. **Histogram** RGB chồng nhau + luma, cao 80pt.
   2. **Chung:** tên, thư mục (click → hiện trong Finder), loại, kích thước pixel + megapixel, dung lượng, DPI, độ sâu bit, profile màu, ngày chụp, ngày sửa.
   3. **Máy ảnh:** hãng/model, ống kính, tiêu cự, khẩu độ, tốc độ, ISO, bù phơi sáng, flash, cân bằng trắng.
   4. **Vị trí:** bản đồ nhỏ 160pt + toạ độ (click → mở Maps). Chỉ khi ảnh có GPS.
   5. **Hiển thị:** mức zoom, độ phân giải đang hiển thị (với ảnh khổng lồ: level và trạng thái nạp), số khung (ảnh động).
-- Mọi giá trị chọn và copy được: nhấp vào giá trị thì panel nhận bàn phím, ⌘C chép chữ đang chọn (không phải ảnh), ⌘A chọn cả giá trị; phím khác trả bàn phím về cửa sổ xem ảnh. `I` hoặc Esc để đóng; trạng thái mở/đóng được nhớ.
+- Mọi giá trị chọn và copy được: nhấp vào giá trị thì panel nhận bàn phím, ⌘C chép chữ đang chọn (không phải ảnh), ⌘A chọn cả giá trị; phím khác trả bàn phím về cửa sổ xem ảnh. `I` (⌘I trong Gallery) để đóng, Esc không đóng panel (mục 6); trạng thái mở/đóng được nhớ.
 
 ## 10. Cửa sổ cấu hình (⌘,)
 
@@ -235,14 +245,15 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 ├───────────────────────────────────────────────────────┤
 │ Kích thước 100%          (•) Point   ( ) Pixel        │
 │ Khi mở ảnh               [Vừa màn hình, tối đa 100% ▾]│
-│ Nền                      [Ô caro ▾]                   │
-│ Status bar               [Khi rê chuột ▾]             │
+│ Nền (cho ảnh trong suốt) [Ô caro ▾]                   │
+│ Thanh tiêu đề            [Khi rê chuột ▾]             │
+│ Thanh trạng thái         [Khi rê chuột ▾]             │
 │ Hiệu ứng chuyển ảnh      [Trượt + mờ ▾]               │
 │ Thời lượng hiệu ứng      ──●────── 160 ms             │
 │ ───────────────────────────────────────────────────── │
-│ Filmstrip                [Tự ẩn ▾]                    │
-│ Cỡ thumbnail filmstrip   [Vừa ▾]                      │
-│ Độ rộng cột Gallery      ────●──── 220 pt             │
+│ Dải ảnh                  [Tự ẩn ▾]                    │
+│ Cỡ ảnh thu nhỏ trong dải ảnh  [Vừa ▾]                 │
+│ Độ rộng cột lưới ảnh     ────●──── 220 pt             │
 └───────────────────────────────────────────────────────┘
 ```
 
@@ -252,41 +263,44 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 | | Sắp xếp ảnh trong thư mục | **Tên (như Finder)** / Ngày sửa / Ngày chụp / Dung lượng; tăng/giảm |
 | | Khi tới ảnh cuối | **Dừng lại** / Quay vòng về đầu |
 | | Hỏi trước khi chuyển vào Thùng rác | **Bật** / Tắt |
-| | Thoát app khi đóng cửa sổ | **Bật** / Tắt |
+| | Thoát ứng dụng khi đóng cửa sổ | **Bật** / Tắt |
 | **Hiển thị** | Kích thước 100% | **Point** / Pixel |
 | | Khi mở ảnh | **Vừa màn hình, tối đa 100%** / Luôn vừa màn hình / Luôn 100% |
-| | Nền | Đen / Xám đậm / Xám / Xám nhạt / Nửa trong suốt / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Nửa trong suốt: các cửa sổ phía sau hiện qua một lớp làm mờ tối (`NSVisualEffectView` `.behindWindow`, `.hudWindow`), cửa sổ vẫn đục (cửa sổ có thanh tiêu đề mà không đục khiến WindowServer tính lại bóng liên tục, gần 100% GPU, BENCH.md); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là đen |
-| | Status bar | **Khi rê chuột** / Luôn hiện / Không bao giờ |
-| | Click lên ảnh để ghim status bar | Bật / **Tắt** (chỉ dùng được khi Status bar = Khi rê chuột) |
-| | Kính lỏng (thanh tiêu đề, status bar và các thanh nổi; chỉ macOS 26+, macOS 14–15 dùng kính mờ kiểu cũ) | Mờ / **Trong** — hai biến thể Liquid Glass của Apple (`NSGlassEffectView.Style` `.regular` / `.clear`); "kính mờ" là vật liệu cũ, không phải tên của biến thể regular |
+| | Nền (cho ảnh trong suốt) | Đen / Xám đậm / Xám / Xám nhạt / Kính mờ / **Ô caro** (chỉ hiện sau phần trong suốt của ảnh; ảnh không trong suốt vẫn trên nền đen). Trên nền Xám nhạt, dòng chữ giữa cửa sổ (gợi ý mở ảnh, lỗi) đổi sang chữ tối. Kính mờ (trong mã: `translucent`; lớp làm mờ kiểu cũ, có trên mọi macOS 14+, không phải Liquid Glass nên không gọi là "Kính lỏng" như kính của các thanh): các cửa sổ phía sau hiện qua một lớp làm mờ (`NSVisualEffectView` `.behindWindow`, `.hudWindow`), cửa sổ vẫn đục (cửa sổ có thanh tiêu đề mà không đục khiến WindowServer tính lại bóng liên tục, gần 100% GPU, BENCH.md); ở fullscreen không có gì phía sau cửa sổ (Space riêng) nên nền là màu đặc theo Độ sáng của nền (mặc định xám tối 25%) |
+| | Độ đục của nền (chỉ hiện khi Nền = Kính mờ; tab cao thêm hai hàng) | 0–100%, **0%** — lớp xám phủ lên lớp làm mờ, alpha bằng giá trị này: 0% chỉ còn lớp làm mờ, 100% là màu đặc. Kéo là đổi ngay |
+| | Độ sáng của nền (chỉ hiện khi Nền = Kính mờ) | 0–100%, **25%** — 0% lớp làm mờ tối (`.hudWindow`, giao diện tối), 100% lớp làm mờ sáng (`.fullScreenUI`, giao diện sáng); ở giữa hai lớp hoà vào nhau theo tỉ lệ (lớp sáng có alpha bằng giá trị này) nên kéo đổi liền mạch, không nhảy. Lớp xám của Độ đục có cùng độ sáng (0% đen, 100% trắng). Từ 50% trở lên dòng chữ giữa cửa sổ là chữ tối. Chỉ giữ trên màn hình lớp làm mờ đang cần (0% hay 100% chỉ một lớp; đục 100% không lớp nào) vì mỗi lớp làm mờ sau cửa sổ tốn GPU của WindowServer |
+| | Thanh tiêu đề | **Khi rê chuột** / Luôn hiện (mục 2.2; chỉ ở chế độ cửa sổ) |
+| | Thanh trạng thái | **Khi rê chuột** / Luôn hiện / Không bao giờ |
+| | Bấm vào ảnh để ghim thanh trạng thái | Bật / **Tắt** (chỉ dùng được khi Thanh trạng thái = Khi rê chuột) |
+| | Kính lỏng (thanh tiêu đề, thanh trạng thái và các thanh nổi; chỉ macOS 26+, macOS 14–15 dùng kính mờ kiểu cũ) | Mờ / **Trong** — hai biến thể Liquid Glass của Apple (`NSGlassEffectView.Style` `.regular` / `.clear`); "kính mờ" là vật liệu cũ, không phải tên của biến thể regular |
 | | Độ tối của các thanh đó | 0–80%, **35%** (lớp đen dưới nội dung thanh; áp dụng ngay cho mọi thanh đang mở) |
 | | Hiệu ứng chuyển ảnh | **Trượt + mờ** / Chỉ mờ / Không |
 | | Thời lượng hiệu ứng | 0–300ms, **160ms** |
+| | Dải ảnh | **Tự ẩn** / Luôn hiện |
+| | Cỡ ảnh thu nhỏ trong dải ảnh | Nhỏ / **Vừa** / Lớn |
+| | Độ rộng cột lưới ảnh | 120–480pt, **220pt** |
+| | Đảo chiều vuốt chuyển ảnh | **Tắt** / Bật |
+| | Bước thu phóng bằng phím | 1.1 / **1.25** / 1.5 / 2 |
+| | Giữ mức thu phóng khi chuyển ảnh | **Tắt** (mỗi ảnh về fit) / Bật |
+| **Hiệu năng** | Số ảnh nạp trước mỗi phía | 1 / **2** / 3 / 4 |
+| | Bộ nhớ cho ảnh thu nhỏ | **Tự động** (1/16 RAM máy, 256 MB–2 GB; 16 GB RAM → 1 GB ≈ 20.000 ảnh) / 128 / 256 / 384 / 768 MB. Thiếu RAM thì tự giảm |
+| | Bộ nhớ cho ảnh lớn (chia ô) | 256 / **512** / 1024 / 2048 MB |
+| | RAW | **Dùng ảnh xem trước nhúng** / Luôn xử lý RAW đầy đủ |
+| | Dòng ghi chú | "ViVuView không lưu ảnh thu nhỏ hay bộ nhớ đệm ra đĩa." |
 
 Mọi thanh kéo có một vạch nhỏ dưới rãnh ở giá trị mặc định; kéo tới gần (trong 2% chiều dài) thì nút hít vào vạch.
-| | Filmstrip | **Tự ẩn** / Luôn hiện |
-| | Cỡ thumbnail filmstrip | Nhỏ / **Vừa** / Lớn |
-| | Độ rộng cột Gallery | 120–480pt, **220pt** |
-| | Đảo chiều vuốt chuyển ảnh | **Tắt** / Bật |
-| | Bước zoom bằng phím | 1.1 / **1.25** / 1.5 / 2 |
-| | Giữ mức zoom khi chuyển ảnh | **Tắt** (mỗi ảnh về fit) / Bật |
-| **Hiệu năng** | Số ảnh nạp trước mỗi phía | 1 / **2** / 3 / 4 |
-| | Bộ nhớ cho thumbnail | **Tự động** (1/16 RAM máy, 256 MB–2 GB; 16 GB RAM → 1 GB ≈ 20.000 ảnh) / 128 / 256 / 384 / 768 MB. Thiếu RAM thì tự giảm |
-| | Bộ nhớ cho ảnh lớn (tile) | 256 / **512** / 1024 / 2048 MB |
-| | RAW | **Dùng ảnh xem trước nhúng** / Luôn xử lý RAW đầy đủ |
-| | Dòng ghi chú | "ViVuView không lưu thumbnail hay bộ nhớ đệm ra đĩa." |
 
 Bảng phím tắt không chỉnh được trong đợt này; xem ở bảng phím tắt (mục 6.1, nút "Xem phím tắt…" ở tab Điều khiển).
 
 ### 10.1 Tab Định dạng — gắn định dạng file với ViVuView
 
-Chọn những loại file mà double-click trong Finder sẽ mở bằng ViVuView.
+Chọn những loại file mà bấm đúp trong Finder sẽ mở bằng ViVuView.
 
 ```
 ┌───────────────────────────────────────────────────────┐
 │  Chung   Hiển thị   Điều khiển   Định dạng   Hiệu năng │
 ├───────────────────────────────────────────────────────┤
-│ Mở bằng ViVuView khi double-click trong Finder:       │
+│ Mở bằng ViVuView khi bấm đúp trong Finder:            │
 │                                                       │
 │ Ảnh thông dụng                        [Chọn cả nhóm]  │
 │  ☑ JPEG  .jpg .jpeg                                   │
@@ -320,10 +334,10 @@ Chọn những loại file mà double-click trong Finder sẽ mở bằng ViVuVi
 
 ## 11. Trạng thái đặc biệt
 
-- **Chưa mở ảnh:** cửa sổ 480×320pt nền đen giữa màn hình, dòng chữ "Kéo ảnh vào đây, nhấn đúp hoặc ⌘O để mở". Nhấn đúp vào cửa sổ trống mở hộp chọn file (như ⌘O).
+- **Chưa mở ảnh:** cửa sổ 480×320pt nền đen giữa màn hình, dòng chữ "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở". Nhấn đúp vào cửa sổ trống mở hộp chọn file (như ⌘O).
 - **Đang nạp, chưa có hình nào:** giữ ảnh cũ; status bar ghi tên file mới + `đang nạp…`. Nếu quá 300ms: vòng tiến độ nhỏ ở giữa.
 - **Ảnh khổng lồ đang dựng:** ảnh mờ hiện trước; vạch tiến độ 2pt ở mép dưới ảnh; vùng đang zoom nét dần từng mảng.
-- **File lỗi / không hỗ trợ:** biểu tượng cảnh báo + tên file + lý do ngắn; vẫn chuyển ảnh bình thường.
+- **File lỗi / không hỗ trợ:** biểu tượng cảnh báo + tên file + lý do ngắn; vẫn chuyển ảnh bình thường. Lý do (kể cả chi tiết trong "tệp hỏng (…)" từ bộ đọc TIFF/PSB/ImageIO) và hộp thoại không có GPU Metal đều được dịch như mọi chuỗi khác; chỉ thông báo lỗi hệ thống (`strerror`) giữ nguyên như hệ điều hành trả về.
 - **Thư mục chỉ có 1 ảnh:** vuốt/phím chuyển ảnh làm ảnh nhún nhẹ rồi về chỗ cũ.
 - **Hết thư mục** (khi không quay vòng): cùng hiệu ứng nhún.
 
@@ -332,4 +346,23 @@ Chọn những loại file mà double-click trong Finder sẽ mở bằng ViVuVi
 - Có sẵn: English, Tiếng Việt, 简体中文, 繁體中文, 日本語, 한국어, Français, Deutsch, Español, Português (Brasil), Русский, Italiano.
 - Mặc định macOS chọn theo danh sách ngôn ngữ ưa thích của người dùng; ngôn ngữ app không có thì dùng **tiếng Anh** (`CFBundleDevelopmentRegion = en`).
 - Đổi riêng cho app: Settings → Chung → Ngôn ngữ (ghi `AppleLanguages` vào miền cài đặt của app, giống System Settings → Ngôn ngữ & Vùng → Ứng dụng), có hiệu lực khi mở lại app.
-- Chuỗi nguồn trong mã là tiếng Việt; bản dịch nằm trong `Resources/Localizable.xcstrings`. Tên định dạng, đơn vị, phím tắt và tên menu Finder giữ theo cách Apple dịch trong từng ngôn ngữ.
+- Mỗi chuỗi trong mã có khoá theo vùng và tên (`settings.statusBar`, `menu.copyImage`, `error.truncated`) với văn bản tiếng Anh làm `defaultValue`; tiếng Anh là ngôn ngữ nguồn, tiếng Việt là một bản dịch như các ngôn ngữ khác, tất cả nằm trong `Resources/Localizable.xcstrings`. Khoá theo ngữ cảnh nên cùng một chữ ở hai chỗ (ví dụ "Luôn hiện" của thanh tiêu đề và của dải ảnh) được dịch riêng; sửa câu chữ không đổi khoá. Máy dùng ngôn ngữ app không có thì hiện tiếng Anh; một khoá thiếu bản dịch ở ngôn ngữ nào cũng hiện `defaultValue` tiếng Anh, không bao giờ hiện tên khoá. Tên định dạng, đơn vị, phím tắt và tên menu Finder giữ theo cách Apple dịch trong từng ngôn ngữ.
+- Giao diện tiếng Việt không dùng từ tiếng Anh khi đã có từ Việt, theo cách gọi của macOS tiếng Việt (các mục menu hệ thống như "Toàn màn hình", "Sao chép" đã là tiếng Việt). Tài liệu này vẫn dùng tên tiếng Anh làm tên khái niệm. Bảng thuật ngữ:
+
+  | Khái niệm | Trên giao diện |
+  |---|---|
+  | status bar | thanh trạng thái |
+  | filmstrip | dải ảnh |
+  | thumbnail | ảnh thu nhỏ |
+  | gallery | lưới ảnh |
+  | zoom | thu phóng; mức phóng; "khi đang phóng to" |
+  | click / double-click | bấm / bấm đúp |
+  | copy | sao chép |
+  | panel (thông tin) | bảng thông tin |
+  | fullscreen | toàn màn hình |
+  | app | ứng dụng |
+  | file | tệp |
+  | tile, pyramid (dòng kỹ thuật ở bảng thông tin) | ô, kim tự tháp ảnh |
+  | decode | giải mã |
+
+  Giữ nguyên: Finder, Point, Pixel, RAW, RAM, GPU, Metal, ImageIO, Liquid Glass (tiếng Việt gọi là "Kính lỏng"). Các ngôn ngữ khác cũng dùng từ của chính ngôn ngữ đó, không để sót tiếng Anh (ví dụ gallery là Galerie / ギャラリー / 图库).

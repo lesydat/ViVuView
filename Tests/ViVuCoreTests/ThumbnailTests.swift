@@ -89,6 +89,15 @@ import Testing
         // Short strips are centered in the view.
         let short = FilmstripLayout(aspects: [1, 1], thumbHeight: 72, gap: 4)
         #expect(short.offset(centering: 0, viewWidth: 1000) == -(1000 - 148) / 2)
+        // A margin keeps the first and last cells off the view's edges when the strip stops at its ends.
+        let padded = FilmstripLayout(aspects: Array(repeating: 1.5, count: 100), thumbHeight: 72, gap: 4, margin: 8)
+        #expect(padded.frame(0).minX == 8)
+        #expect(padded.totalWidth == 100 * 112 - 4 + 16)
+        #expect(padded.offset(centering: 0, viewWidth: 1000) == 0)
+        let last = padded.offset(centering: 99, viewWidth: 1000)
+        #expect(padded.frame(99).maxX - last == 1000 - 8)
+        #expect(padded.index(at: 4) == nil)
+        #expect(padded.index(at: 10) == 0)
     }
 
     @Test func filmstripVisibleRangeAndHitTest() {

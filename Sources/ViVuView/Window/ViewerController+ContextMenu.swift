@@ -9,7 +9,7 @@ extension ViewerController {
     func contextMenu() -> NSMenu? {
         guard !galleryOpen, let url = currentURL else { return nil }
         let menu = NSMenu()
-        let openWith = NSMenuItem(title: String(localized: "Mở bằng"), action: nil, keyEquivalent: "")
+        let openWith = NSMenuItem(title: String(localized: "contextMenu.openWith", defaultValue: "Open With"), action: nil, keyEquivalent: "")
         openWith.submenu = openWithMenu(for: url)
         menu.addItem(openWith)
         menu.addCommand(.revealInFinder, target: content)
@@ -40,7 +40,7 @@ extension ViewerController {
         if let preferred, let i = apps.firstIndex(of: preferred) { apps.insert(apps.remove(at: i), at: 0) }
         for app in apps {
             let name = app.deletingPathExtension().lastPathComponent
-            let title = app == preferred ? String(localized: "\(name) (mặc định)") : name
+            let title = app == preferred ? String(localized: "contextMenu.defaultApp", defaultValue: "\(name) (default)") : name
             let item = NSMenuItem(title: title, action: #selector(ViewerContentView.openWithApp(_:)), keyEquivalent: "")
             item.representedObject = app
             item.target = content
@@ -48,7 +48,7 @@ extension ViewerController {
             if app == preferred && apps.count > 1 { menu.addItem(.separator()) }
         }
         if !apps.isEmpty { menu.addItem(.separator()) }
-        let other = NSMenuItem(title: String(localized: "Ứng dụng khác…"), action: #selector(ViewerContentView.openWithApp(_:)),
+        let other = NSMenuItem(title: String(localized: "contextMenu.otherApp", defaultValue: "Other…"), action: #selector(ViewerContentView.openWithApp(_:)),
                                keyEquivalent: "")
         other.target = content
         menu.addItem(other)
@@ -62,9 +62,9 @@ extension ViewerController {
             switch command {
             case .next, .previous, .first, .last: return (nav.entries.count > 1, false)
             case .toggleGallery: return (true, true)
-            case .zoomIn, .zoomOut, .escape, .showShortcuts: return (true, false)
+            case .zoomIn, .zoomOut, .escape, .showShortcuts, .quit: return (true, false)
             case .toggleFullScreen: return (true, isFullScreen)
-            case .toggleInfo: return (true, infoOpen)
+            case .toggleInfo: return (true, infoShown)
             default: return (false, false)
             }
         }
@@ -73,7 +73,7 @@ extension ViewerController {
         case .zoomIn, .zoomOut, .actualSize, .fit, .rotateLeft, .rotateRight,
              .panLeft, .panRight, .panUp, .panDown: return (meta != nil, false)
         case .copyImage, .copyPath, .revealInFinder, .moveToTrash: return (hasImage, false)
-        case .toggleInfo: return (true, infoOpen)
+        case .toggleInfo: return (true, infoShown)
         case .toggleFilmstrip: return (!nav.entries.isEmpty, filmstripVisible)
         case .toggleGallery: return (!nav.entries.isEmpty, false)
         case .toggleFullScreen: return (true, isFullScreen)
@@ -83,7 +83,7 @@ extension ViewerController {
             return (tiff != nil, tiff?.stretchEnabled ?? false)
         case .togglePlayback: return (isAnimating, isAnimating && animation.playing)
         case .previousFrame, .nextFrame: return (isAnimating, false)
-        case .showShortcuts, .escape: return (true, false)
+        case .showShortcuts, .escape, .quit: return (true, false)
         }
     }
 
@@ -94,7 +94,7 @@ extension ViewerController {
             let panel = NSOpenPanel()
             panel.directoryURL = URL(fileURLWithPath: "/Applications")
             panel.allowedContentTypes = [.application]
-            panel.prompt = String(localized: "Mở bằng")
+            panel.prompt = String(localized: "contextMenu.openWith", defaultValue: "Open With")
             panel.beginSheetModal(for: window) { [weak self] response in
                 MainActor.assumeIsolated {
                     guard response == .OK, let chosen = panel.url else { return }

@@ -1,0 +1,59 @@
+# M15: the info panel stays right of the window (docs/UI_SPEC.md §9): the window sized to the image leaves room
+# for it, also zoomed in until the window fills the screen; the gallery hides it, ⌘I shows it there, and leaving
+# the gallery brings back the viewer's own state.
+open Tests/Fixtures/pattern.png
+expect-loaded
+expect info=closed
+# Zoomed out, the window shrinks to the picture (and the viewport counts as fit): the panel must not refit it.
+key -
+expect zoom=Vừa 80%
+key i
+wait 200
+expect info=open
+expect zoom=Vừa 80%
+key i
+wait 200
+expect info=closed
+expect zoom=Vừa 80%
+key 0
+key i
+wait 200
+expect info=open
+expect infoSide=right
+# A file opened with the panel open (also at launch) puts the window alone in the middle of the screen.
+open Tests/Fixtures/pattern.png
+expect-loaded
+wait 200
+expect centered=true
+expect infoSide=right
+key =
+key =
+key =
+key =
+key =
+wait 300
+expect infoSide=right
+key g
+wait 400
+expect gallery=open
+expect info=closed
+# Letters type-to-select in the gallery: the panel comes with ⌘I there (the menu command, sent here as an action).
+action toggleInfo
+wait 200
+expect info=open
+action toggleInfo
+wait 200
+expect info=closed
+# Esc leaves the gallery at once, also with the panel shown there (it does not close the panel first).
+action toggleInfo
+wait 200
+expect info=open
+key escape
+wait 600
+expect gallery=closed
+expect info=open
+expect infoSide=right
+key i
+wait 200
+expect info=closed
+quit

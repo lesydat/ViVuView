@@ -223,11 +223,11 @@ extension ViewerController {
 
     /// Status bar note for large images.
     var detailStatus: String? {
-        if case .subsampled(let factor) = detail.tier, detail.source != nil { return String(localized: "tối đa 1/\(factor)") }
-        if detail.sourceTicket != nil { return String(localized: "đang nạp chi tiết…") }
-        if detail.buildFailed { return String(localized: "không nạp được độ phân giải đầy đủ") }
+        if case .subsampled(let factor) = detail.tier, detail.source != nil { return String(localized: "status.maxResolution", defaultValue: "max 1/\(factor)") }
+        if detail.sourceTicket != nil { return String(localized: "status.loadingDetail", defaultValue: "loading detail…") }
+        if detail.buildFailed { return String(localized: "status.fullResolutionUnavailable", defaultValue: "full resolution unavailable") }
         if let tiff = tiffSource, tiff.stretchRange != nil {
-            return tiff.stretchEnabled ? String(localized: "kéo giãn") : String(localized: "tuyến tính")
+            return tiff.stretchEnabled ? String(localized: "status.stretched", defaultValue: "stretched") : String(localized: "status.linear", defaultValue: "linear")
         }
         return nil
     }

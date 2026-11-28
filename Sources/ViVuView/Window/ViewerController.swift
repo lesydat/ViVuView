@@ -61,7 +61,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
     private var lastFitKey: TimeInterval = 0
     private var resizingProgrammatically = false
     /// Entering or leaving full screen: the system's own resize must not count as the user fixing the frame.
-    private var fullScreenTransition = false
+    private var fullScreenTransition = false {
+        // After the notification that ended it has run (a toggle inside `windowDidEnterFullScreen` is not safe).
+        didSet { if !fullScreenTransition && pendingEscape { Task { @MainActor [weak self] in self?.runPendingEscape() } } }
+    }
+    /// Esc pressed while the window was entering or leaving full screen, or the gallery was animating: it runs
+    /// when that ends instead of being lost (a toggle during the system's animation does nothing).
+    var pendingEscape = false
+    private var fullScreenRequest = 0
+    /// The system began the requested transition (`windowWill…FullScreen`); reset when it ends.
+    private var fullScreenStarted = false
 
     // Chrome and mouse state (used by ViewerController+Input.swift)
     var chromeVisible = false
@@ -76,7 +85,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     var ignoresRealPointer = false
     var pendingClick: Task<Void, Never>?
     /// Present while the translucent background is chosen (`applyBackground`).
-    var backdrop: NSVisualEffectView?
+    var backdrop: Backdrop?
 
     init(renderer: Renderer) {
         self.renderer = renderer
@@ -109,12 +118,14 @@ final class ViewerController: NSObject, NSWindowDelegate {
         window.delegate = self
         titleBar.onCommand = { [weak self] in self?.perform($0) }
         for view in [titleBar, statusBar] as [NSView] { view.alphaValue = 0; view.isHidden = true }
-        messageView.message = String(localized: "Kéo ảnh vào đây, nhấn đúp hoặc ⌘O để mở")
+        messageView.message = String(localized: "viewer.emptyHint", defaultValue: "Drop an image here, double-click or press ⌘O to open")
         metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
         observeSettings()
         observeGalleryColumnWidth()
+        observeBackdrop()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
+        updateTitleBarVisibility()
         memoryWatcher = MemoryPressureWatcher { [weak self] level in self?.memoryPressureChanged(level) }
     }
 
@@ -162,7 +173,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     /// "Luôn vừa màn hình": small images are enlarged to fill the available area.
-    private func fillScreenForFit() {
+    func fillScreenForFit() {
         guard let meta else { return }
         let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
         let f = min(availableFrame.width / image.width, availableFrame.height / image.height) / pointsPerPixel
@@ -229,12 +240,23 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return shown.width * viewport.scale > viewSize.width + 1 || shown.height * viewport.scale > viewSize.height + 1
     }
 
-    /// Available screen area for the window, in points.
-    var availableFrame: CGRect {
+    /// The screen's visible area less the filmstrip, in points: a file opened lands in its middle.
+    var screenFrame: CGRect {
         var frame = (window.screen ?? NSScreen.main)?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
         let strip = filmstripReservedHeight
         frame.origin.y += strip
         frame.size.height -= strip
+        return frame
+    }
+
+    /// Available screen area for the window, in points.
+    var availableFrame: CGRect {
+        var frame = screenFrame
+        // The info panel sits right of the window (docs/UI_SPEC.md §9): a window sized to the image leaves it room
+        // instead of pushing it to the other side of the screen. At most a third of a narrow screen.
+        if infoOpen && !isFullScreen {
+            frame.size.width -= min(InfoPanelWindow.width + InfoPanelWindow.gap, frame.width / 3)
+        }
         return frame
     }
 
@@ -245,9 +267,12 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
         let size = WindowSizing.contentSize(image: image, pointsPerPixel: pointsPerPixel, available: availableFrame.size,
                                             minimum: ViewerWindow.minimumSize, zoom: zoom)
-        // A file the user opens lands in the middle of the screen; browsing keeps the window where it is.
+        // A file the user opens lands in the middle of the screen; browsing keeps the window where it is. The
+        // middle is the screen's, not that of the area left beside the info panel: the window alone is centered,
+        // and only a window too wide for the panel's room on its right moves left (the clamp below).
+        let middle = screenFrame
         let center = window.isVisible && !centerOnNextResize ? CGPoint(x: window.frame.midX, y: window.frame.midY)
-                                                             : CGPoint(x: availableFrame.midX, y: availableFrame.midY)
+                                                             : CGPoint(x: middle.midX, y: middle.midY)
         centerOnNextResize = false
         let frame = WindowSizing.frame(size: size, center: center, available: availableFrame)
         if frame != window.frame {
@@ -331,7 +356,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     var zoomText: String {
-        viewport.isFit ? String(localized: "Vừa") + " \(Format.percent(effectiveViewport.scale / unitScale * 100))"
+        viewport.isFit ? String(localized: "status.fit", defaultValue: "Fit") + " \(Format.percent(effectiveViewport.scale / unitScale * 100))"
                        : Format.percent(viewport.scale / unitScale * 100)
     }
 
@@ -342,6 +367,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
             ShortcutsPanel.shared.toggle(over: window)
             return
         }
+        if command == .quit { NSApp.terminate(nil); return }
+        if command == .escape && (fullScreenTransition || gallery.animation != nil) { pendingEscape = true; return }
         if galleryOpen {
             switch command {
             case .next: selectCell(gallery.selected + 1)
@@ -349,12 +376,13 @@ final class ViewerController: NSObject, NSWindowDelegate {
             case .first: selectCell(0)
             case .last: selectCell(nav.entries.count - 1)
             case .escape:
-                // The info panel closes first (docs/UI_SPEC.md §6).
-                if infoOpen { toggleInfo() } else { closeGallery(opening: gallery.openedFrom) }
+                // The info panel is left alone: I or ⌘I closes it (docs/UI_SPEC.md §6).
+                closeGallery(opening: gallery.openedFrom)
             case .toggleGallery: closeGallery(opening: gallery.openedFrom)
+            case .toggleInfo: toggleInfo()
             case .zoomIn: changeColumnWidth(by: 1.25)
             case .zoomOut: changeColumnWidth(by: 0.8)
-            case .toggleFullScreen: window.toggleFullScreen(nil)
+            case .toggleFullScreen: toggleFullScreen()
             default: break
             }
             return
@@ -371,7 +399,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .panDown: pan(by: CGVector(dx: 0, dy: -panStep))
         case .rotateLeft: rotate(clockwise: false)
         case .rotateRight: rotate(clockwise: true)
-        case .toggleFullScreen: window.toggleFullScreen(nil)
+        case .toggleFullScreen: toggleFullScreen()
         case .followImageSize:
             fixedFrame = false
             resizeWindowToImage()
@@ -384,7 +412,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .revealInFinder:
             if let url = currentURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         case .escape:
-            if infoOpen { toggleInfo() } else if isFullScreen { window.toggleFullScreen(nil) } else { window.performClose(nil) }
+            // The info panel is left alone: I closes it, and it goes with the window (docs/UI_SPEC.md §6).
+            // `performClose` works with the traffic lights hidden too (ViewerWindow).
+            if isFullScreen { toggleFullScreen() } else { window.performClose(nil) }
         case .next: navigate(by: 1, animated: true)
         case .previous: navigate(by: -1, animated: true)
         case .first: go(to: 0, direction: 1)
@@ -397,8 +427,29 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .previousFrame: stepAnimation(by: -1)
         case .nextFrame: stepAnimation(by: 1)
         case .toggleInfo: toggleInfo()
-        case .showShortcuts: break
+        case .showShortcuts, .quit: break
         }
+    }
+
+    /// The system tells `windowWill…FullScreen` a moment after the request: a second Esc in that moment would
+    /// toggle again (and be dropped). The transition counts from the request; if the system never starts one
+    /// (the window cannot change), it ends by itself.
+    private func toggleFullScreen() {
+        fullScreenTransition = true
+        window.toggleFullScreen(nil)
+        fullScreenRequest += 1
+        let request = fullScreenRequest
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(Tuning.fullScreenRequestTimeout))
+            guard let self, request == fullScreenRequest, !fullScreenStarted else { return }
+            fullScreenTransition = false
+        }
+    }
+
+    func runPendingEscape() {
+        guard pendingEscape, !fullScreenTransition, gallery.animation == nil else { return }
+        pendingEscape = false
+        perform(.escape)
     }
 
     private func copyImage() {
@@ -441,7 +492,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             if let exposure = info.exposureSummary { items.append(exposure) }
             if let camera = info.camera { items.append(camera) }
         }
-        if isLoading { items.append(String(localized: "đang nạp…")) }
+        if isLoading { items.append(String(localized: "status.loading", defaultValue: "loading…")) }
         if let note = detailStatus { items.append(note) }
         if let frames = animationStatus { items.append(frames) }
         if let lastError, meta == nil { items.append(lastError) }
@@ -460,6 +511,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     private func observeSettings() {
         withObservationTracking({
             _ = settings.renderUnit
+            _ = settings.titleBar
             _ = settings.statusBar
             _ = settings.clickPinsStatusBar
             _ = settings.barClearGlass
@@ -494,6 +546,20 @@ final class ViewerController: NSObject, NSWindowDelegate {
         })
     }
 
+    /// The translucent background's sliders repaint only the background while they are dragged.
+    private func observeBackdrop() {
+        withObservationTracking({
+            _ = settings.backdropOpacity
+            _ = settings.backdropBrightness
+        }, onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.settings.background == .translucent { self.applyBackground() }
+                self.observeBackdrop()
+            }
+        })
+    }
+
     func applySettings() {
         let sort = "\(settings.sortKey.rawValue)/\(settings.sortAscending)"
         if sort != appliedSort {
@@ -507,6 +573,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         // Keeps the zoom the user chose: an unrelated option (bar tint, cache size) must not snap it back to fit.
         resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
         if !settings.clickPinsStatusBar || settings.statusBar != .onHover { statusPinned = false }
+        updateTitleBarVisibility()
         updateStatusVisibility()
         updateStatus()
         metalView.setNeedsRender()
@@ -517,8 +584,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// The chosen background on every layer behind the picture, not only the Metal clear color: the window, the
     /// content view and the Metal layer show through while the window resizes or before a frame is drawn, and
     /// black there made a gray background flash black on image changes.
-    /// The translucent background shows the windows behind through a blur; in full screen nothing is behind the
-    /// window, so it is black there (docs/UI_SPEC.md §10). `fullScreen` overrides the state during a transition.
+    /// The translucent background shows the windows behind through a blur under a gray fill; in full screen nothing
+    /// is behind the window, so the fill is shown opaque there (docs/UI_SPEC.md §10). `fullScreen` overrides the
+    /// state during a transition.
     /// The window stays opaque even then: a `.behindWindow` effect view samples the windows behind an opaque window
     /// just the same, and a non-opaque titled window made WindowServer recompute its shadow from the content on
     /// every frame (about 50–100% GPU on an M1 driving 5K, measured; Quick Look's window is opaque too).
@@ -526,6 +594,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         OverlayBackground.apply(.init(clearGlass: settings.barClearGlass, tint: settings.barTint))
         let translucent = settings.background == .translucent && !(fullScreen ?? isFullScreen)
         setBackdrop(visible: translucent)
+        if translucent { backdrop?.apply(brightness: settings.backdropBrightness, opacity: settings.backdropOpacity) }
         metalView.transparent = translucent
         window.isOpaque = true
         if translucent {
@@ -534,7 +603,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             window.backgroundColor = .black
             content.layer?.backgroundColor = NSColor.clear.cgColor
         } else {
-            let rgb = settings.background.rgb
+            let rgb = settings.solidBackgroundRGB
             metalView.clearColor = SIMD4(rgb.x, rgb.y, rgb.z, 1)
             // Drawable is plain 8-bit Display P3 (not sRGB-encoded), so the same numbers give the same color.
             let color = NSColor(displayP3Red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1)
@@ -543,19 +612,15 @@ final class ViewerController: NSObject, NSWindowDelegate {
             metalView.layer?.backgroundColor = color.cgColor
         }
         window.invalidateShadow()
-        messageView.onLightBackground = settings.background.isLight && !translucent
+        messageView.onLightBackground = settings.backgroundIsLight
         metalView.setNeedsRender()
     }
 
     /// Blur of what is behind the window, under the picture (the translucent background).
     private func setBackdrop(visible: Bool) {
         if visible, backdrop == nil {
-            let view = NSVisualEffectView(frame: content.bounds)
+            let view = Backdrop(frame: content.bounds)
             view.autoresizingMask = [.width, .height]
-            view.blendingMode = .behindWindow
-            view.material = .hudWindow
-            view.state = .active
-            view.appearance = NSAppearance(named: .darkAqua)
             content.addSubview(view, positioned: .below, relativeTo: metalView)
             backdrop = view
         }
@@ -565,7 +630,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     func windowDidResize(_ notification: Notification) {
         layoutOverlays()
         galleryResized()
-        if infoOpen { layoutInfoPanel() }
+        if infoShown { layoutInfoPanel() }
         clampViewport()
         metalView.setNeedsRender()
     }
@@ -584,6 +649,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
     // In full screen the system reveals the title bar at the top of the screen: its buttons must be visible.
     func windowWillEnterFullScreen(_ notification: Notification) {
         fullScreenTransition = true
+        fullScreenStarted = true
+        setVisible(titleBar, false, animated: false)
         window.setTrafficLightsHidden(false)
         window.titleVisibility = .visible
         updateWindowTitle(fullScreen: true)
@@ -592,6 +659,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     func windowWillExitFullScreen(_ notification: Notification) {
         fullScreenTransition = true
+        fullScreenStarted = true
         window.titleVisibility = .hidden
         updateWindowTitle(fullScreen: false)
         applyBackground(fullScreen: false)
@@ -608,16 +676,19 @@ final class ViewerController: NSObject, NSWindowDelegate {
         }
     }
 
-    func windowDidFailToEnterFullScreen(_ window: NSWindow) { fullScreenTransition = false }
-    func windowDidFailToExitFullScreen(_ window: NSWindow) { fullScreenTransition = false }
+    func windowDidFailToEnterFullScreen(_ window: NSWindow) { fullScreenStarted = false; fullScreenTransition = false }
+    func windowDidFailToExitFullScreen(_ window: NSWindow) { fullScreenStarted = false; fullScreenTransition = false }
 
     func windowDidEnterFullScreen(_ notification: Notification) {
         layoutFilmstripInset()
         layoutInfoPanel()
         clampViewport()
         hideChrome()
+        // The overlay stays away in full screen, also when it is always shown in a window.
+        updateTitleBarVisibility()
         // A hide that ran while the window was still entering full screen made them transparent.
         window.setTrafficLightsHidden(false)
+        fullScreenStarted = false
         fullScreenTransition = false
         updateStatus()
         metalView.setNeedsRender()
@@ -627,9 +698,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
         // The exit animation's live resize can end just after this; keep ignoring it for a moment.
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
+            self?.fullScreenStarted = false
             self?.fullScreenTransition = false
         }
-        window.setTrafficLightsHidden(!chromeVisible)
+        updateTitleBarVisibility()
         layoutFilmstripInset()
         layoutInfoPanel()
         resizeWindowToImage()
@@ -715,6 +787,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
                                                charactersIgnoringModifiers: parts[2], isARepeat: false, keyCode: code)
             else { throw ScriptError.message("bad key event \(name)") }
             guard keyDown(event) else { throw ScriptError.message("key event \(name) does nothing") }
+        case let name where name.hasPrefix("menu-key:"):
+            // menu-key:<character> — the main menu item for ⌘<character>, validated and sent to the window as the
+            // menu does (a run from a terminal may leave the app inactive, with no key window to send it to).
+            let key = String(name.dropFirst("menu-key:".count))
+            let items = (NSApp.mainMenu?.items ?? []).flatMap { $0.submenu?.items ?? [] }
+            guard let item = items.first(where: { $0.keyEquivalent == key && $0.keyEquivalentModifierMask == .command }),
+                  let action = item.action
+            else { throw ScriptError.message("no menu item for ⌘\(key)") }
+            guard window.validateMenuItem(item) else { throw ScriptError.message("menu item ⌘\(key) is disabled") }
+            guard NSApp.sendAction(action, to: window, from: item) else { throw ScriptError.message("menu item ⌘\(key) does nothing") }
         case let name where name.hasPrefix("menu-state:"):
             // menu-state:<command>:<on|off|disabled> — checks the main menu item after the menu validates it.
             let parts = name.split(separator: ":").map(String.init)
@@ -744,11 +826,24 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
-            + "status=\(statusBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) "
-            + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoOpen ? "open" : "closed") "
-            + "filmstrip=\(filmstripVisible ? "shown" : "hidden") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
+            + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cell=\(Int(settings.galleryColumnWidth)) "
+            + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "
+            + "filmstrip=\(filmstripVisible ? "shown" : "hidden") stripCentered=\(filmstripVisible ? "\(strip.panel?.isCenteredOnCurrent == true)" : "-") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
             + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] shortcuts=\(ShortcutsPanel.shared.isShown)"
+    }
+
+    /// The window is in the middle of the screen (scripts), within a point.
+    private var isCentered: Bool {
+        abs(window.frame.midX - screenFrame.midX) <= 1 && abs(window.frame.midY - screenFrame.midY) <= 1
+    }
+
+    /// Where the info panel window is against the viewer window (scripts): right, left, over (covering its edge), -.
+    private var infoSide: String {
+        guard let panel = infoPanelState.window, panel.isVisible else { return "-" }
+        if panel.frame.minX >= window.frame.maxX { return "right" }
+        if panel.frame.maxX <= window.frame.minX { return "left" }
+        return "over"
     }
 
     var detailDescription: String {
@@ -766,7 +861,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
         // The translucent background's blur does not render into bitmaps: a gray stand-in shows where it is.
-        let rgb = backdrop?.isHidden == false ? SIMD3(0.25, 0.25, 0.27) : settings.background.rgb
+        let rgb = backdrop?.isHidden == false
+            ? Backdrop.standIn(brightness: settings.backdropBrightness, opacity: settings.backdropOpacity)
+            : settings.solidBackgroundRGB
         NSColor(displayP3Red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1).setFill()
         bounds.fill()
         if let scene = metalView.snapshotImage() {

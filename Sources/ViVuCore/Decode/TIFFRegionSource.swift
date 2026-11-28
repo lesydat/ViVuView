@@ -168,11 +168,11 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
 
     static func check(_ info: vv_dir_info) throws {
         guard info.planar_config == 1 || info.samples_per_pixel == 1 else { throw DecodeError.unsupported }   // planar separate
-        guard info.width > 0, info.height > 0 else { throw DecodeError.corrupt("kích thước 0") }
+        guard info.width > 0, info.height > 0 else { throw DecodeError.corrupt(String(localized: "error.zeroSize", defaultValue: "zero dimensions")) }
         // Sizes come from the file: keep every later product (areas, block counts) far from overflow.
-        guard info.width <= Self.maxSide, info.height <= Self.maxSide else { throw DecodeError.corrupt("kích thước vô lý") }
+        guard info.width <= Self.maxSide, info.height <= Self.maxSide else { throw DecodeError.corrupt(String(localized: "error.implausibleSize", defaultValue: "implausible dimensions")) }
         if info.tiled != 0 {
-            guard info.tile_width > 0, info.tile_height > 0 else { throw DecodeError.corrupt("kích thước tile 0") }
+            guard info.tile_width > 0, info.tile_height > 0 else { throw DecodeError.corrupt(String(localized: "error.zeroTileSize", defaultValue: "zero tile size")) }
         }
         if needsRawPath(info) {
             guard [1, 2, 3].contains(Int(info.sample_format)) || info.sample_format == 0,
@@ -208,7 +208,7 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
 
     public func read(rect: PixelRect, outSize: PixelSize) throws -> PixelBuffer {
         let region = rect.intersection(PixelRect(size: meta.storedSize))
-        guard !region.isEmpty else { throw DecodeError.corrupt("vùng đọc rỗng") }
+        guard !region.isEmpty else { throw DecodeError.corrupt(String(localized: "error.emptyRegion", defaultValue: "empty read region")) }
         let shrink = Double(region.width) / Double(max(1, outSize.width))
         // The coarsest file level that is still at least as detailed as the output.
         let level = levels.last { $0.downscale <= shrink * 1.001 } ?? levels[0]
@@ -222,7 +222,7 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
         let buffer = try BandedAreaMean.downscale(region: levelRegion, outSize: outSize, bandHeight: level.blockHeight) { band, emit in
             let handle = try pool.take()
             defer { pool.give(handle) }
-            guard Self.select(handle, level.directory) else { throw DecodeError.corrupt("không chọn được IFD") }
+            guard Self.select(handle, level.directory) else { throw DecodeError.corrupt(String(localized: "error.selectIFD", defaultValue: "could not select the IFD")) }
             try Self.decodeBand(band, level: level, region: levelRegion, handle: handle, stretch: stretch, emit: emit)
         }
         try ColorConvert.toDisplayP3(buffer, from: colorSpace)
@@ -267,7 +267,7 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
         let raster = UnsafeMutablePointer<UInt32>.allocate(capacity: w * h)
         defer { raster.deallocate() }
         guard vv_read_rgba_rect(handle.tiff, UInt32(x0), UInt32(y0), UInt32(w), UInt32(h), raster) == 1 else {
-            throw DecodeError.corrupt("libtiff không đọc được khối")
+            throw DecodeError.corrupt(String(localized: "error.libtiffBlock", defaultValue: "libtiff could not read a block"))
         }
         for i in 0..<(w * h) {
             let p = raster[i]
@@ -282,7 +282,7 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
                         into rgb: UnsafeMutablePointer<UInt8>) throws {
         let info = level.info
         let size = level.tiled ? vv_tile_size(handle.tiff) : vv_strip_size(handle.tiff)
-        guard size > 0 else { throw DecodeError.corrupt("kích thước khối") }
+        guard size > 0 else { throw DecodeError.corrupt(String(localized: "error.blockSize", defaultValue: "invalid block size")) }
         let spp = Int(info.samples_per_pixel), bytes = Int(info.bits_per_sample) / 8
         let blockW = level.tiled ? Int(info.tile_width) : level.width
         let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: 16)
@@ -294,7 +294,7 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
         while row < h {
             let n: Int64 = level.tiled ? vv_read_tile(handle.tiff, UInt32(x0), UInt32(y0), raw, size)
                                        : vv_read_strip(handle.tiff, UInt32(y0 + row), raw, size)
-            guard n > 0 else { throw DecodeError.corrupt("libtiff không đọc được khối") }
+            guard n > 0 else { throw DecodeError.corrupt(String(localized: "error.libtiffBlock", defaultValue: "libtiff could not read a block")) }
             let rowsHere = level.tiled ? h : min(h - row, Int(info.rows_per_strip == 0 ? UInt32(level.height) : info.rows_per_strip))
             if bytes == 1 && info.sample_format != 2 && spp <= 4 {
                 // Fast 8-bit path: copy / expand bytes directly.
@@ -345,7 +345,7 @@ public final class TIFFRegionSource: RegionSource, @unchecked Sendable {
     static func measureStretch(pool: HandlePool, level: Level) throws -> Stretch {
         let handle = try pool.take()
         defer { pool.give(handle) }
-        guard select(handle, level.directory) else { throw DecodeError.corrupt("IFD") }
+        guard select(handle, level.directory) else { throw DecodeError.corrupt(String(localized: "error.selectIFD", defaultValue: "could not select the IFD")) }
         let info = level.info
         var values: [Double] = []
         let size = level.tiled ? vv_tile_size(handle.tiff) : vv_strip_size(handle.tiff)
