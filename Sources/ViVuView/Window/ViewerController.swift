@@ -231,12 +231,18 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return shown.width * viewport.scale > viewSize.width + 1 || shown.height * viewport.scale > viewSize.height + 1
     }
 
-    /// Available screen area for the window, in points.
-    var availableFrame: CGRect {
+    /// The screen's visible area less the filmstrip, in points: a file opened lands in its middle.
+    var screenFrame: CGRect {
         var frame = (window.screen ?? NSScreen.main)?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
         let strip = filmstripReservedHeight
         frame.origin.y += strip
         frame.size.height -= strip
+        return frame
+    }
+
+    /// Available screen area for the window, in points.
+    var availableFrame: CGRect {
+        var frame = screenFrame
         // The info panel sits right of the window (docs/UI_SPEC.md §9): a window sized to the image leaves it room
         // instead of pushing it to the other side of the screen. At most a third of a narrow screen.
         if infoOpen && !isFullScreen {
@@ -252,9 +258,12 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
         let size = WindowSizing.contentSize(image: image, pointsPerPixel: pointsPerPixel, available: availableFrame.size,
                                             minimum: ViewerWindow.minimumSize, zoom: zoom)
-        // A file the user opens lands in the middle of the screen; browsing keeps the window where it is.
+        // A file the user opens lands in the middle of the screen; browsing keeps the window where it is. The
+        // middle is the screen's, not that of the area left beside the info panel: the window alone is centered,
+        // and only a window too wide for the panel's room on its right moves left (the clamp below).
+        let middle = screenFrame
         let center = window.isVisible && !centerOnNextResize ? CGPoint(x: window.frame.midX, y: window.frame.midY)
-                                                             : CGPoint(x: availableFrame.midX, y: availableFrame.midY)
+                                                             : CGPoint(x: middle.midX, y: middle.midY)
         centerOnNextResize = false
         let frame = WindowSizing.frame(size: size, center: center, available: availableFrame)
         if frame != window.frame {
@@ -770,10 +779,15 @@ final class ViewerController: NSObject, NSWindowDelegate {
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
             + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) "
-            + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) "
+            + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
             + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] shortcuts=\(ShortcutsPanel.shared.isShown)"
+    }
+
+    /// The window is in the middle of the screen (scripts), within a point.
+    private var isCentered: Bool {
+        abs(window.frame.midX - screenFrame.midX) <= 1 && abs(window.frame.midY - screenFrame.midY) <= 1
     }
 
     /// Where the info panel window is against the viewer window (scripts): right, left, over (covering its edge), -.

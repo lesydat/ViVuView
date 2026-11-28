@@ -20,6 +20,12 @@ key i
 wait 200
 expect info=open
 expect infoSide=right
+# A file opened with the panel open (also at launch) puts the window alone in the middle of the screen.
+open Tests/Fixtures/pattern.png
+expect-loaded
+wait 200
+expect centered=true
+expect infoSide=right
 key =
 key =
 key =
