@@ -1,0 +1,28 @@
+# M16: gallery keys (docs/UI_SPEC.md §6, §8): + and − size the cells without ⌘; F, G, Q, + and − are commands
+# again once a typed name is over (the name used to stay, so G after any letter did nothing); Esc pressed
+# while the gallery zooms in is not lost.
+open Tests/Fixtures/orientation-2.jpg
+expect-loaded
+key g
+wait 400
+expect gallery=open
+expect cell=220
+key +
+expect cell=275
+key -
+expect cell=220
+# A letter starts a name: G right after it is part of the name, G a moment later goes back to the image.
+key o
+key g
+wait 100
+expect gallery=open
+wait 1100
+key g
+wait 400
+expect gallery=closed
+# Esc during the zoom into the gallery runs when the zoom ends.
+key g
+key escape
+wait 600
+expect gallery=closed
+quit

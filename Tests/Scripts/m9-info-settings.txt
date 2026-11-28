@@ -5,7 +5,7 @@ expect info=closed
 key i
 expect info=open
 snapshot-window info build/smoke/m9-info.png
-key escape
+key i
 expect info=closed
 # Title bar always shown (Settings → Display → Title bar): on screen without hovering, gone while the gallery
 # (with its own header) is open, back after it, and hover-only again when switched back.

@@ -61,7 +61,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
     private var lastFitKey: TimeInterval = 0
     private var resizingProgrammatically = false
     /// Entering or leaving full screen: the system's own resize must not count as the user fixing the frame.
-    private var fullScreenTransition = false
+    private var fullScreenTransition = false {
+        // After the notification that ended it has run (a toggle inside `windowDidEnterFullScreen` is not safe).
+        didSet { if !fullScreenTransition && pendingEscape { Task { @MainActor [weak self] in self?.runPendingEscape() } } }
+    }
+    /// Esc pressed while the window was entering or leaving full screen, or the gallery was animating: it runs
+    /// when that ends instead of being lost (a toggle during the system's animation does nothing).
+    var pendingEscape = false
+    private var fullScreenRequest = 0
+    /// The system began the requested transition (`windowWill…FullScreen`); reset when it ends.
+    private var fullScreenStarted = false
 
     // Chrome and mouse state (used by ViewerController+Input.swift)
     var chromeVisible = false
@@ -358,6 +367,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
             ShortcutsPanel.shared.toggle(over: window)
             return
         }
+        if command == .quit { NSApp.terminate(nil); return }
+        if command == .escape && (fullScreenTransition || gallery.animation != nil) { pendingEscape = true; return }
         if galleryOpen {
             switch command {
             case .next: selectCell(gallery.selected + 1)
@@ -365,13 +376,13 @@ final class ViewerController: NSObject, NSWindowDelegate {
             case .first: selectCell(0)
             case .last: selectCell(nav.entries.count - 1)
             case .escape:
-                // The info panel closes first (docs/UI_SPEC.md §6).
-                if infoShown { toggleInfo() } else { closeGallery(opening: gallery.openedFrom) }
+                // The info panel is left alone: I or ⌘I closes it (docs/UI_SPEC.md §6).
+                closeGallery(opening: gallery.openedFrom)
             case .toggleGallery: closeGallery(opening: gallery.openedFrom)
             case .toggleInfo: toggleInfo()
             case .zoomIn: changeColumnWidth(by: 1.25)
             case .zoomOut: changeColumnWidth(by: 0.8)
-            case .toggleFullScreen: window.toggleFullScreen(nil)
+            case .toggleFullScreen: toggleFullScreen()
             default: break
             }
             return
@@ -388,7 +399,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .panDown: pan(by: CGVector(dx: 0, dy: -panStep))
         case .rotateLeft: rotate(clockwise: false)
         case .rotateRight: rotate(clockwise: true)
-        case .toggleFullScreen: window.toggleFullScreen(nil)
+        case .toggleFullScreen: toggleFullScreen()
         case .followImageSize:
             fixedFrame = false
             resizeWindowToImage()
@@ -401,7 +412,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .revealInFinder:
             if let url = currentURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         case .escape:
-            if infoOpen { toggleInfo() } else if isFullScreen { window.toggleFullScreen(nil) } else { window.performClose(nil) }
+            // `close()`, not `performClose`: that one clicks the close button, which the system leaves disabled
+            // after the window leaves full screen, so Esc did nothing there (docs/UI_SPEC.md §6).
+            // The info panel is left alone: I closes it, and it goes with the window (docs/UI_SPEC.md §6).
+            if isFullScreen { toggleFullScreen() } else { window.close() }
         case .next: navigate(by: 1, animated: true)
         case .previous: navigate(by: -1, animated: true)
         case .first: go(to: 0, direction: 1)
@@ -414,8 +428,29 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .previousFrame: stepAnimation(by: -1)
         case .nextFrame: stepAnimation(by: 1)
         case .toggleInfo: toggleInfo()
-        case .showShortcuts: break
+        case .showShortcuts, .quit: break
         }
+    }
+
+    /// The system tells `windowWill…FullScreen` a moment after the request: a second Esc in that moment would
+    /// toggle again (and be dropped). The transition counts from the request; if the system never starts one
+    /// (the window cannot change), it ends by itself.
+    private func toggleFullScreen() {
+        fullScreenTransition = true
+        window.toggleFullScreen(nil)
+        fullScreenRequest += 1
+        let request = fullScreenRequest
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(Tuning.fullScreenRequestTimeout))
+            guard let self, request == fullScreenRequest, !fullScreenStarted else { return }
+            fullScreenTransition = false
+        }
+    }
+
+    func runPendingEscape() {
+        guard pendingEscape, !fullScreenTransition, gallery.animation == nil else { return }
+        pendingEscape = false
+        perform(.escape)
     }
 
     private func copyImage() {
@@ -615,6 +650,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     // In full screen the system reveals the title bar at the top of the screen: its buttons must be visible.
     func windowWillEnterFullScreen(_ notification: Notification) {
         fullScreenTransition = true
+        fullScreenStarted = true
         setVisible(titleBar, false, animated: false)
         window.setTrafficLightsHidden(false)
         window.titleVisibility = .visible
@@ -624,6 +660,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     func windowWillExitFullScreen(_ notification: Notification) {
         fullScreenTransition = true
+        fullScreenStarted = true
         window.titleVisibility = .hidden
         updateWindowTitle(fullScreen: false)
         applyBackground(fullScreen: false)
@@ -640,8 +677,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         }
     }
 
-    func windowDidFailToEnterFullScreen(_ window: NSWindow) { fullScreenTransition = false }
-    func windowDidFailToExitFullScreen(_ window: NSWindow) { fullScreenTransition = false }
+    func windowDidFailToEnterFullScreen(_ window: NSWindow) { fullScreenStarted = false; fullScreenTransition = false }
+    func windowDidFailToExitFullScreen(_ window: NSWindow) { fullScreenStarted = false; fullScreenTransition = false }
 
     func windowDidEnterFullScreen(_ notification: Notification) {
         layoutFilmstripInset()
@@ -652,6 +689,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         updateTitleBarVisibility()
         // A hide that ran while the window was still entering full screen made them transparent.
         window.setTrafficLightsHidden(false)
+        fullScreenStarted = false
         fullScreenTransition = false
         updateStatus()
         metalView.setNeedsRender()
@@ -661,6 +699,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         // The exit animation's live resize can end just after this; keep ignoring it for a moment.
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
+            self?.fullScreenStarted = false
             self?.fullScreenTransition = false
         }
         updateTitleBarVisibility()
@@ -778,7 +817,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
-            + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) "
+            + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cell=\(Int(settings.galleryColumnWidth)) "
             + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "

@@ -62,7 +62,7 @@ extension ViewerController {
             switch command {
             case .next, .previous, .first, .last: return (nav.entries.count > 1, false)
             case .toggleGallery: return (true, true)
-            case .zoomIn, .zoomOut, .escape, .showShortcuts: return (true, false)
+            case .zoomIn, .zoomOut, .escape, .showShortcuts, .quit: return (true, false)
             case .toggleFullScreen: return (true, isFullScreen)
             case .toggleInfo: return (true, infoShown)
             default: return (false, false)
@@ -83,7 +83,7 @@ extension ViewerController {
             return (tiff != nil, tiff?.stretchEnabled ?? false)
         case .togglePlayback: return (isAnimating, isAnimating && animation.playing)
         case .previousFrame, .nextFrame: return (isAnimating, false)
-        case .showShortcuts, .escape: return (true, false)
+        case .showShortcuts, .escape, .quit: return (true, false)
         }
     }
 

@@ -1,0 +1,9 @@
+# M16: Q quits the app, also from the gallery (docs/UI_SPEC.md §6, §8). The expect below is never reached.
+open Tests/Fixtures/orientation-2.jpg
+expect-loaded
+key g
+wait 400
+expect gallery=open
+key q
+wait 2000
+expect gallery=closed

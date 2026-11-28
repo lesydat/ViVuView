@@ -13,6 +13,7 @@ enum Command: String, CaseIterable {
     case followImageSize
     case showShortcuts
     case escape
+    case quit
 }
 
 /// The one keyboard table (docs/UI_SPEC.md §6). Context decides between keys that mean different
@@ -125,6 +126,7 @@ enum KeyBindings {
         case ",": return .previousFrame
         case ".": return .nextFrame
         case "?": return .showShortcuts
+        case "q", "Q": return .quit
         default: return nil
         }
     }

@@ -127,10 +127,11 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 | E | Bật/tắt kéo giãn tương phản (ảnh 16-bit/float) |
 | `,` `.` | Ảnh động: lùi/tiến 1 khung; Space tạm dừng/phát khi là ảnh động |
 | ⌘O · ⌘W · ⌘Q · ⌘, | Mở · Đóng · Thoát · Settings |
+| Q | Thoát app (như ⌘Q), cả trong Gallery |
 | ⌘C · ⌘⇧C | Sao chép ảnh · Sao chép đường dẫn |
 | ⌘⇧R | Hiện trong Finder |
 | ⌘⌫ | Chuyển vào Thùng rác (hỏi xác nhận, tắt được trong Settings), rồi sang ảnh kế |
-| Esc | Đóng panel thông tin → thoát Gallery → thoát fullscreen → đóng cửa sổ |
+| Esc | Thoát Gallery → thoát fullscreen → đóng cửa sổ. Esc không đóng panel thông tin (đóng bằng I hoặc ⌘I; panel đi theo cửa sổ khi cửa sổ đóng): trước đây Esc đóng panel trước, thêm một lần bấm mới thoát được. Esc bấm lúc cửa sổ đang vào/ra toàn màn hình hoặc Gallery đang phóng/thu không mất: nó chạy ngay khi hoạt ảnh xong. Esc đóng cửa sổ trực tiếp, không qua nút đóng (hệ thống để nút đó bị tắt sau khi rời toàn màn hình, nên Esc từng không đóng được cửa sổ) |
 | `?` · ⌘/ | Bảng phím tắt (mục 6.1) |
 
 Không có phím `1`, `2`, `R`. Bảng phím nằm ở một nơi (`KeyBindings.swift`) và mọi lệnh cũng có trong menu chính. Tên lệnh và phím tắt hiển thị của menu chính và menu chuột phải lấy từ một bảng (`MenuCommand`); phím tắt hiện ở cột bên phải, không viết trong ngoặc ở tên. Phím không kèm ⌘/⌃/⌥ (`[` `]` `T` `G` Home End…) chỉ để hiển thị trong menu, phím thật vẫn do `KeyBindings` xử lý (để không cướp phím gõ-tìm trong Gallery). Mục menu làm mờ khi lệnh không làm gì lúc đó (không có ảnh, không phải ảnh động, không phải TIFF kéo giãn được) và có dấu ✓ cho các lệnh bật/tắt đang bật (Thông tin, Dải ảnh, Lưới ảnh, Toàn màn hình, Theo kích thước ảnh, Kéo giãn, Phát). Menu Xem có thêm Kéo giãn tương phản (E), Phát/tạm dừng, Khung trước/sau.
@@ -198,7 +199,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 - Ô bo góc 4pt; ô đang chọn có vòng màu nhấn (accent) dày 2pt nằm ngoài ô 3pt; ô đang rê có viền xám mảnh. Thanh trên hiện đường dẫn thư mục, số ảnh, tên file của ô đang chọn/rê, và hai nút đổi cỡ ô (⊖ ⊕, biểu tượng tròn 15pt như các nút ở thanh tiêu đề).
 - Thanh trên giống thanh tiêu đề cửa sổ xem ảnh (mục 2.2): cùng chiều cao, nền kính, chữ 13pt đậm canh giữa, nút bên phải, cùng quầng tối quanh chữ (thumbnail cuộn dưới thanh); nút đèn giao thông luôn hiện trong Gallery; kéo để dời cửa sổ, nhấn đúp để phóng to cửa sổ.
 - **Chuyển cảnh:** vào — ảnh đang xem thu nhỏ (220ms, ease-out) về đúng ô của nó, các ô khác hiện dần; chọn — ô phóng to thành chế độ xem.
-- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; ⌘I = panel thông tin (mục 9); Esc hoặc G = quay lại ảnh trước đó (panel thông tin đang hiện thì Esc đóng nó trước).
+- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch, + − hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; ⌘I = panel thông tin (mục 9); Esc hoặc G = quay lại ảnh trước đó (kể cả khi panel thông tin đang hiện); F = toàn màn hình; Q = thoát app; `?` = bảng phím tắt. Các phím lệnh F, G, Q, + − và `?` chỉ là lệnh khi không đang gõ tên: chữ gõ cách chữ trước dưới 1 giây (`Tuning.galleryTypeaheadTimeout`) là phần của tên đang gõ, quá 1 giây thì phím lại là lệnh (trước đây chuỗi gõ không tự xoá, nên G sau một chữ bất kỳ, kể cả F, không còn quay lại ảnh).
 
 ## 9. Panel thông tin (phím I, kiểu Pixea)
 
@@ -232,7 +233,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
   3. **Máy ảnh:** hãng/model, ống kính, tiêu cự, khẩu độ, tốc độ, ISO, bù phơi sáng, flash, cân bằng trắng.
   4. **Vị trí:** bản đồ nhỏ 160pt + toạ độ (click → mở Maps). Chỉ khi ảnh có GPS.
   5. **Hiển thị:** mức zoom, độ phân giải đang hiển thị (với ảnh khổng lồ: level và trạng thái nạp), số khung (ảnh động).
-- Mọi giá trị chọn và copy được: nhấp vào giá trị thì panel nhận bàn phím, ⌘C chép chữ đang chọn (không phải ảnh), ⌘A chọn cả giá trị; phím khác trả bàn phím về cửa sổ xem ảnh. `I` hoặc Esc để đóng; trạng thái mở/đóng được nhớ.
+- Mọi giá trị chọn và copy được: nhấp vào giá trị thì panel nhận bàn phím, ⌘C chép chữ đang chọn (không phải ảnh), ⌘A chọn cả giá trị; phím khác trả bàn phím về cửa sổ xem ảnh. `I` (⌘I trong Gallery) để đóng, Esc không đóng panel (mục 6); trạng thái mở/đóng được nhớ.
 
 ## 10. Cửa sổ cấu hình (⌘,)
 

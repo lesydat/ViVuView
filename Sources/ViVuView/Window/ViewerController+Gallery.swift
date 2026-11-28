@@ -169,7 +169,7 @@ extension ViewerController {
             guard let self, let a = gallery.animation else { return false }
             if now - a.start >= Tuning.galleryAnimation {
                 gallery.animation = nil
-                DispatchQueue.main.async { a.done() }
+                DispatchQueue.main.async { [weak self] in a.done(); self?.runPendingEscape() }
                 return false
             }
             return true
@@ -305,6 +305,8 @@ extension ViewerController {
                     modifiers: NSEvent.ModifierFlags) -> Bool {
         let shortcut = shortcut ?? chars
         let cmd = modifiers.contains(.command)
+        // Esc is never lost: pressed during the zoom into or out of the gallery, it runs when that ends.
+        if key == .escape { perform(.escape); return true }
         guard let layout = gallery.layout, gallery.animation == nil else { return true }
         let count = layout.count
         switch key {
@@ -316,14 +318,19 @@ extension ViewerController {
         case .home: selectCell(0)
         case .end: selectCell(count - 1)
         case .enter: closeGallery(opening: gallery.selected)
-        case .escape: perform(.escape)
         case .space: closeGallery(opening: gallery.selected)
         default:
             if cmd && (shortcut == "+" || shortcut == "=") { changeColumnWidth(by: 1.25); return true }
             if cmd && shortcut == "-" { changeColumnWidth(by: 0.8); return true }
             if cmd { return false }
-            if shortcut == "?" && gallery.typeahead.isEmpty { perform(.showShortcuts); return true }
-            if (shortcut == "g" || shortcut == "G") && gallery.typeahead.isEmpty { closeGallery(opening: gallery.openedFrom); return true }
+            // Between names typed to jump, these keys are commands as in the viewer (docs/UI_SPEC.md §8); while
+            // a name is being typed they are part of it.
+            if !isTypingName, let command = KeyBindings.command(key: .other, characters: shortcut, modifiers: [],
+                                                               context: keyContext),
+               [.zoomIn, .zoomOut, .toggleFullScreen, .toggleGallery, .showShortcuts, .quit].contains(command) {
+                perform(command)
+                return true
+            }
             typeahead(chars)
         }
         return true
@@ -356,10 +363,15 @@ extension ViewerController {
     }
 
     /// Typing jumps to the first file whose name starts with what was typed (resets after 1 s).
+    /// A name typed to jump to a file is still going on (the last letter came less than a moment ago).
+    private var isTypingName: Bool {
+        !gallery.typeahead.isEmpty && ProcessInfo.processInfo.systemUptime - gallery.typeaheadTime <= Tuning.galleryTypeaheadTimeout
+    }
+
     private func typeahead(_ chars: String) {
         guard !chars.isEmpty, chars.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }) else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if now - gallery.typeaheadTime > 1 { gallery.typeahead = "" }
+        if !isTypingName { gallery.typeahead = "" }
         gallery.typeaheadTime = now
         gallery.typeahead += chars.lowercased()
         let prefix = gallery.typeahead

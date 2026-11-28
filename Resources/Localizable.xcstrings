@@ -7683,73 +7683,73 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bereich, Galerie, Vollbild, Fenster schließen"
+            "value": "Galerie, Vollbild, Fenster schließen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close panel, Gallery, full screen, window"
+            "value": "Close Gallery, full screen, window"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerrar panel, galería, pantalla completa, ventana"
+            "value": "Cerrar galería, pantalla completa, ventana"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fermer panneau, galerie, plein écran, fenêtre"
+            "value": "Fermer galerie, plein écran, fenêtre"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiudi pannello, galleria, schermo intero, finestra"
+            "value": "Chiudi galleria, schermo intero, finestra"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パネル、ギャラリー、フルスクリーン、ウインドウを閉じる"
+            "value": "ギャラリー、フルスクリーン、ウインドウを閉じる"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "패널, 갤러리, 전체 화면, 윈도우 닫기"
+            "value": "갤러리, 전체 화면, 윈도우 닫기"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fechar painel, galeria, tela cheia, janela"
+            "value": "Fechar galeria, tela cheia, janela"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрыть панель, галерею, полный экран, окно"
+            "value": "Закрыть галерею, полный экран, окно"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đóng bảng thông tin, lưới ảnh, toàn màn hình, cửa sổ"
+            "value": "Đóng lưới ảnh, toàn màn hình, cửa sổ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关闭面板、图库、全屏幕、窗口"
+            "value": "关闭图库、全屏幕、窗口"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關閉面板、圖庫、全螢幕、視窗"
+            "value": "關閉圖庫、全螢幕、視窗"
           }
         }
       }

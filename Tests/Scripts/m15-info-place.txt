@@ -44,6 +44,10 @@ expect info=open
 action toggleInfo
 wait 200
 expect info=closed
+# Esc leaves the gallery at once, also with the panel shown there (it does not close the panel first).
+action toggleInfo
+wait 200
+expect info=open
 key escape
 wait 600
 expect gallery=closed

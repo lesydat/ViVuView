@@ -104,7 +104,8 @@ struct MenuCommand {
         case .nextFrame: return .init(title: String(localized: "menu.nextFrame", defaultValue: "Next frame"), key: ".", modifiers: [])
         case .toggleStretch: return .init(title: String(localized: "menu.stretch", defaultValue: "Stretch contrast"), key: "e", modifiers: [])
         case .showShortcuts: return .init(title: String(localized: "menu.shortcuts", defaultValue: "Keyboard Shortcuts"), key: "/", modifiers: .command)
-        case .escape: return .init(title: String(localized: "menu.escape", defaultValue: "Close panel, Gallery, full screen, window"), key: "", modifiers: [])
+        case .quit: return .init(title: String(localized: "menu.quit", defaultValue: "Quit ViVuView"), key: "q", modifiers: .command)
+        case .escape: return .init(title: String(localized: "menu.escape", defaultValue: "Close Gallery, full screen, window"), key: "", modifiers: [])
         case .panLeft, .panRight, .panUp, .panDown:
             return .init(title: String(localized: "menu.pan", defaultValue: "Move image"), key: "", modifiers: [])
         }

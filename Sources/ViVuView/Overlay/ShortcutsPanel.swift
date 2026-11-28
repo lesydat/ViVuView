@@ -83,7 +83,7 @@ enum ShortcutTable {
                 fixed("close", String(localized: "shortcuts.close", defaultValue: "Close"), ["⌘W"]),
                 fixed("settings", String(localized: "shortcuts.settings", defaultValue: "Settings…"), ["⌘,"]),
                 row(.showShortcuts),
-                fixed("quit", String(localized: "shortcuts.quit", defaultValue: "Quit ViVuView"), ["⌘Q"]),
+                fixed("quit", String(localized: "shortcuts.quit", defaultValue: "Quit ViVuView"), ["Q", "⌘Q"]),
             ]),
             // The gallery reads keys itself (ViewerController+Gallery `galleryKey`).
             Group(id: "gallery", title: String(localized: "shortcuts.group.gallery", defaultValue: "Gallery"), rows: [
@@ -93,7 +93,7 @@ enum ShortcutTable {
                 fixed("gEnds", String(localized: "shortcuts.gallery.ends", defaultValue: "First / last cell"), ["Home", "End"]),
                 fixed("gOpen", String(localized: "shortcuts.gallery.open", defaultValue: "Open image"), ["Enter", "Space"], gestures: [String(localized: "shortcuts.gesture.click", defaultValue: "click")]),
                 fixed("gBack", String(localized: "shortcuts.gallery.back", defaultValue: "Back to the current image"), ["Esc", "G"]),
-                fixed("gSize", String(localized: "shortcuts.gallery.cellSize", defaultValue: "Cell size"), ["⌘+", "⌘−"], gestures: [String(localized: "shortcuts.gesture.pinch", defaultValue: "pinch")]),
+                fixed("gSize", String(localized: "shortcuts.gallery.cellSize", defaultValue: "Cell size"), ["+", "−", "⌘+", "⌘−"], gestures: [String(localized: "shortcuts.gesture.pinch", defaultValue: "pinch")]),
                 fixed("gType", String(localized: "shortcuts.gallery.typeToJump", defaultValue: "Jump to file by name"), ["A…Z"]),
             ]),
         ]
