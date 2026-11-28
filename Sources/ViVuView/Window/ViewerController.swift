@@ -164,7 +164,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     /// "Luôn vừa màn hình": small images are enlarged to fill the available area.
-    private func fillScreenForFit() {
+    func fillScreenForFit() {
         guard let meta else { return }
         let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
         let f = min(availableFrame.width / image.width, availableFrame.height / image.height) / pointsPerPixel

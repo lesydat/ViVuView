@@ -26,10 +26,18 @@ extension ViewerController {
         if galleryOpen {
             infoPanelState.shownInGallery.toggle()
         } else {
+            // The window sized to the image makes room for the panel on its right, or takes the room back. Only a
+            // window the screen held back is refitted to the new room; any other keeps its zoom: zoomed out, the
+            // window shrinks to the picture and the viewport counts as fit, and refitting it threw the zoom away.
+            let area = availableFrame.size
+            let heldBack = window.frame.width >= area.width - 1 || window.frame.height >= area.height - 1
             settings.infoPanelOpen.toggle()
-            // The window sized to the image makes room for the panel on its right, or takes the room back.
             if !isFullScreen && !fixedFrame && meta != nil {
-                resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
+                if heldBack && viewport.isFit {
+                    if settings.openSize == .alwaysFit { fillScreenForFit() } else { resizeWindowToImage() }
+                } else {
+                    resizeWindowToImage(zoom: effectiveViewport.scale / unitScale)
+                }
             }
         }
         layoutInfoPanel()
