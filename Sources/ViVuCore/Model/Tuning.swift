@@ -51,9 +51,6 @@ public enum Tuning {
     /// End-of-folder bounce: duration, and how far it goes as a fraction of the view width.
     public static let bounceDuration = 0.22
     public static let bounceFraction = 0.04
-    /// Letters typed in the gallery within this many seconds of each other make one name to jump to; after it,
-    /// F, G, Q, + and − are commands again.
-    public static let galleryTypeaheadTimeout = 1.0
     /// A full-screen request the system has not started within this many seconds is taken as refused (Esc
     /// pressed meanwhile waits for the transition, docs/UI_SPEC.md §6).
     public static let fullScreenRequestTimeout = 1.0

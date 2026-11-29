@@ -51,7 +51,7 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 6.5 | Gõ vài chữ đầu của tên file | Nhảy tới file đó | | |
 | 6.6 | Pinch hoặc ⌘+ / ⌘− hoặc nút −/+ | Mỗi nấc bớt/thêm một cột (2–10), ô đang chọn đứng yên; kéo rộng cửa sổ thì ô to ra, số cột giữ nguyên | | |
 | 6.7 | Click một ô / Enter | Ô phóng to thành chế độ xem, cửa sổ thu về cỡ ảnh | | |
-| 6.8 | Esc hoặc G | Về lại ảnh lúc mở gallery | | |
+| 6.8 | Esc; mở lại Gallery, chọn ô khác rồi bấm G | Esc về lại ảnh lúc mở gallery; G mở ảnh của ô đang chọn (như Enter) | | |
 | 6.9 | Thư mục vài nghìn ảnh mới mở | Lưới hiện ngay; phần chưa biết cỡ là ô xám 3:2 rồi thành ô thật, ô đã xếp không đổi cột | | |
 | 6.10 | Gallery khi đang fullscreen | Giữ fullscreen, vào/ra có animation | | |
 
@@ -132,7 +132,7 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 11.24 | Gallery ở ~/Downloads (có `ba er diagram.png` / `.svg`) | Các ô khác có thumbnail trong vài giây; riêng file rất nặng hiện sau | | |
 | 11.25 | Gallery và filmstrip trên ảnh nền trắng | Ô đang chọn/ảnh hiện tại có vòng màu nhấn bên ngoài, thấy rõ | | |
 | 11.26 | Chuyển ảnh ở chế độ cửa sổ (hiệu ứng trượt) | Ảnh trượt có góc bo như cửa sổ, không có lúc góc vuông đổi sang góc bo | | |
-| 11.27 | Chuột phải lên ảnh; xem menu Xem, Đi tới | Phím tắt hiện ở cột phải; menu chuột phải có Chia sẻ, zoom, xoay, Thông tin/Dải ảnh/Lưới ảnh/Toàn màn hình; trong Gallery gõ chữ vẫn nhảy tới file | | |
+| 11.27 | Chuột phải lên ảnh; xem menu Xem, Đi tới | Phím tắt hiện ở cột phải; menu chuột phải có Chia sẻ, zoom, xoay, Thông tin/Dải ảnh/Lưới ảnh/Toàn màn hình; trong Gallery phím chữ (G, F, Q, I) là lệnh, khi ô lọc đang hiện thì chữ vào ô lọc | | |
 | 11.28 | Cài đặt → Hiệu năng → Bộ nhớ cho ảnh thu nhỏ | Mặc định "Tự động (… MB)" | | |
 | 11.29 | Fullscreen, đưa chuột lên đỉnh màn hình | Thanh tiêu đề có "tên file — ViVuView" và 3 nút đèn giao thông; status bar có tên file ở đầu | | |
 | 11.30 | Cài đặt → Hiển thị → Kính lỏng (Mờ / Trong) / Độ tối; rê chuột lên ảnh | Thanh tiêu đề, status bar, thanh Gallery đổi ngay theo; 0% trong nhất, 80% gần như đặc | | |

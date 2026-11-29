@@ -37,11 +37,11 @@ key g
 wait 400
 expect gallery=open
 expect info=closed
-# Letters type-to-select in the gallery: the panel comes with ⌘I there (the menu command, sent here as an action).
-action toggleInfo
+# I shows and hides the panel in the gallery too (letters used to type-to-select there, so only ⌘I worked).
+key i
 wait 200
 expect info=open
-action toggleInfo
+key i
 wait 200
 expect info=closed
 # Esc leaves the gallery at once, also with the panel shown there (it does not close the panel first).

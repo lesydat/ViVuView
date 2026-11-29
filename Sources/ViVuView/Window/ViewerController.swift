@@ -383,7 +383,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
                 } else {
                     leaveGalleryToOrigin()
                 }
-            case .toggleGallery: leaveGalleryToOrigin()
+            case .toggleGallery: openSelectedCell()
             case .filter: showFilterField(true, focus: true)
             case .clearFilter:
                 setGalleryFilter("")

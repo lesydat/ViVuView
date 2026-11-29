@@ -29,8 +29,6 @@ final class GalleryState {
     var captions: GalleryCaptions?
     var savedFrame: CGRect?
     var animation: (start: CFTimeInterval, entering: Bool, index: Int, from: CGRect, to: CGRect, done: () -> Void)?
-    var typeahead = ""
-    var typeaheadTime: TimeInterval = 0
     var pinchAccumulated = 0.0
     var header: GalleryHeader?
 }
@@ -79,10 +77,17 @@ extension ViewerController {
     // MARK: Open / close
 
     func toggleGallery() {
-        if gallery.isOpen { leaveGalleryToOrigin() } else { openGallery() }
+        if gallery.isOpen { openSelectedCell() } else { openGallery() }
     }
 
-    /// Esc / G: back to the image the gallery was opened from. The filter typed so far applies to the viewer; when
+    /// G in the gallery: the selected picture, like Enter (G in the viewer opens the gallery at the current image,
+    /// so G goes back and forth between a picture and its cell). With no cell to open (nothing matches the
+    /// filter), back to where the gallery was opened from, as Esc does.
+    func openSelectedCell() {
+        if gallery.entries.indices.contains(gallery.selected) { closeGallery(opening: gallery.selected) } else { leaveGalleryToOrigin() }
+    }
+
+    /// Esc: back to the image the gallery was opened from. The filter typed so far applies to the viewer; when
     /// it leaves that image out, the selected cell opens instead.
     func leaveGalleryToOrigin() {
         if let origin = galleryOrigin {
@@ -376,7 +381,7 @@ extension ViewerController {
                    shortcut: KeyBindings.shortcutCharacters(event), modifiers: event.modifierFlags)
     }
 
-    /// `chars` are what the key types (type-to-select matches file names in any script); `shortcut` is the same
+    /// `chars` are what the key types (the filter field takes them as typed, in any script); `shortcut` is the same
     /// key read on the Latin layout (G, ⌘+, ?).
     func galleryKey(_ key: KeyBindings.Key, characters chars: String, shortcut: String? = nil,
                     modifiers: NSEvent.ModifierFlags) -> Bool {
@@ -413,15 +418,13 @@ extension ViewerController {
             if cmd && (shortcut == "+" || shortcut == "=") { changeColumns(by: -1); return true }
             if cmd && shortcut == "-" { changeColumns(by: 1); return true }
             if cmd { return false }
-            // Between names typed to jump, these keys are commands as in the viewer (docs/UI_SPEC.md §8); while
-            // a name is being typed they are part of it.
-            if !isTypingName, let command = KeyBindings.command(key: .other, characters: shortcut, modifiers: [],
-                                                               context: keyContext),
-               [.zoomIn, .zoomOut, .toggleFullScreen, .toggleGallery, .showShortcuts, .quit, .filter].contains(command) {
+            // Letter keys are always commands, as in the viewer (docs/UI_SPEC.md §8): names are found with the filter
+            // (/ or ⌘F), whose field takes the letters while it is shown. There used to be type-to-select as well,
+            // which needed a 1 s rule to tell a name being typed from G, F, Q, + and −.
+            if let command = KeyBindings.command(key: .other, characters: shortcut, modifiers: [], context: keyContext),
+               [.zoomIn, .zoomOut, .toggleFullScreen, .toggleGallery, .toggleInfo, .showShortcuts, .quit, .filter].contains(command) {
                 perform(command)
-                return true
             }
-            typeahead(chars)
         }
         return true
     }
@@ -450,22 +453,6 @@ extension ViewerController {
         updateGalleryHeader()
         requestGalleryThumbnails()
         metalView.setNeedsRender()
-    }
-
-    /// Typing jumps to the first file whose name starts with what was typed (resets after 1 s).
-    /// A name typed to jump to a file is still going on (the last letter came less than a moment ago).
-    private var isTypingName: Bool {
-        !gallery.typeahead.isEmpty && ProcessInfo.processInfo.systemUptime - gallery.typeaheadTime <= Tuning.galleryTypeaheadTimeout
-    }
-
-    private func typeahead(_ chars: String) {
-        guard !chars.isEmpty, chars.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }) else { return }
-        let now = ProcessInfo.processInfo.systemUptime
-        if !isTypingName { gallery.typeahead = "" }
-        gallery.typeaheadTime = now
-        gallery.typeahead += chars.lowercased()
-        let prefix = gallery.typeahead
-        if let i = gallery.entries.firstIndex(where: { $0.name.lowercased().hasPrefix(prefix) }) { selectCell(i) }
     }
 
     /// More columns (smaller cells) or fewer (bigger cells), within the Settings range.

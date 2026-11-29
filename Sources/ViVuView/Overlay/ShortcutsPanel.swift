@@ -92,10 +92,9 @@ enum ShortcutTable {
                 fixed("gColumn", String(localized: "shortcuts.gallery.column", defaultValue: "Cell above / below in column"), ["↑", "↓"]),
                 fixed("gPage", String(localized: "shortcuts.gallery.page", defaultValue: "Previous / next page"), ["Page Up", "Page Down"]),
                 fixed("gEnds", String(localized: "shortcuts.gallery.ends", defaultValue: "First / last cell"), ["Home", "End"]),
-                fixed("gOpen", String(localized: "shortcuts.gallery.open", defaultValue: "Open image"), ["Enter", "Space"], gestures: [String(localized: "shortcuts.gesture.click", defaultValue: "click")]),
-                fixed("gBack", String(localized: "shortcuts.gallery.back", defaultValue: "Back to the current image"), ["Esc", "G"]),
+                fixed("gOpen", String(localized: "shortcuts.gallery.open", defaultValue: "Open image"), ["Enter", "Space", "G"], gestures: [String(localized: "shortcuts.gesture.click", defaultValue: "click")]),
+                fixed("gBack", String(localized: "shortcuts.gallery.back", defaultValue: "Back to the current image"), ["Esc"]),
                 fixed("gSize", String(localized: "shortcuts.gallery.cellSize", defaultValue: "Cell size"), ["+", "−", "⌘+", "⌘−"], gestures: [String(localized: "shortcuts.gesture.pinch", defaultValue: "pinch")]),
-                fixed("gType", String(localized: "shortcuts.gallery.typeToJump", defaultValue: "Jump to file by name"), ["A…Z"]),
                 fixed("gFilterEsc", String(localized: "shortcuts.gallery.filterEsc", defaultValue: "In the filter field: clear it, then close it"), ["Esc"]),
             ]),
         ]
