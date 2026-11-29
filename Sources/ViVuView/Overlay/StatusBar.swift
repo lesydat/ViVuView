@@ -75,6 +75,8 @@ final class StatusBar: NSView {
 final class ZoomBadge: NSView {
     private let label = NSTextField(labelWithString: "")
     private var hideTask: Task<Void, Never>?
+    /// Width for the text shown last (the window's layout keeps it).
+    private(set) var width: CGFloat = 72
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -99,8 +101,12 @@ final class ZoomBadge: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+    /// Shows `text` for a moment; wider than the zoom badge's own size when the text needs it (kept at the same
+    /// right edge).
     func flash(_ text: String) {
         label.stringValue = text
+        width = max(72, (label.intrinsicContentSize.width + 24).rounded(.up))
+        if abs(frame.width - width) > 0.5 { frame = CGRect(x: frame.maxX - width, y: frame.minY, width: width, height: frame.height) }
         setVisible(self, true, animated: false)
         hideTask?.cancel()
         hideTask = Task { @MainActor [weak self] in

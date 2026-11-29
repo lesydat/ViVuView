@@ -14,6 +14,7 @@ enum Command: String, CaseIterable {
     case showShortcuts
     case escape
     case quit
+    case filter, clearFilter
 }
 
 /// The one keyboard table (docs/UI_SPEC.md §6). Context decides between keys that mean different
@@ -108,6 +109,7 @@ enum KeyBindings {
             switch characters.lowercased() {
             case "c": return shift ? .copyPath : .copyImage
             case "r": return shift ? .revealInFinder : nil
+            case "f" where !modifiers.contains(.control): return shift ? .clearFilter : .filter
             default: return nil
             }
         }
@@ -127,6 +129,7 @@ enum KeyBindings {
         case ".": return .nextFrame
         case "?": return .showShortcuts
         case "q", "Q": return .quit
+        case "/": return .filter
         default: return nil
         }
     }

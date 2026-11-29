@@ -35,7 +35,8 @@ final class Settings {
         case "clickPinsStatusBar": clickPinsStatusBar = value == "true"
         case "barClearGlass": barClearGlass = value == "true"
         case "barTint": barTint = Double(value) ?? barTint
-        case "galleryColumnWidth": galleryColumnWidth = Double(value) ?? galleryColumnWidth
+        case "galleryColumns": galleryColumns = Int(value) ?? galleryColumns
+        case "galleryShowNames": galleryShowNames = value == "true"
         default: throw ScriptError.message("unknown setting \(key)")
         }
     }
@@ -103,7 +104,10 @@ final class Settings {
     var transitionMilliseconds: Double { didSet { store(transitionMilliseconds, "transitionMilliseconds") } }
     var filmstrip: FilmstripMode { didSet { store(filmstrip.rawValue, "filmstrip") } }
     var filmstripThumb: ThumbSize { didSet { store(filmstripThumb.rawValue, "filmstripThumb") } }
-    var galleryColumnWidth: Double { didSet { store(galleryColumnWidth, "galleryColumnWidth") } }
+    /// Columns of the gallery grid (docs/UI_SPEC.md §8): they share the window's width, so the cells grow with it.
+    var galleryColumns: Int { didSet { store(galleryColumns, "galleryColumns") } }
+    /// File name under each gallery cell (docs/UI_SPEC.md §8); left out anyway when the columns are narrow.
+    var galleryShowNames: Bool { didSet { store(galleryShowNames, "galleryShowNames") } }
     // Controls
     var invertSwipe: Bool { didSet { store(invertSwipe, "invertSwipe") } }
     var zoomStep: Double { didSet { store(zoomStep, "zoomStep") } }
@@ -121,14 +125,14 @@ final class Settings {
     static let defaultBackdropOpacity = 0.0
     static let defaultBackdropBrightness = 0.25
     static let defaultTransitionMilliseconds = 160.0
-    static let defaultGalleryColumnWidth = 220.0
+    static let defaultGalleryColumns = 5
 
     // Ranges and choices of the controls in Settings. Values read from disk are brought inside them: the file
     // can be edited by hand (`defaults write`) or come from an older version.
     static let barTintRange = 0.0...0.8
     static let backdropRange = 0.0...1.0
     static let transitionMillisecondsRange = 0.0...300.0
-    static let galleryColumnWidthRange = 120.0...480.0
+    static let galleryColumnsRange = 2...10
     static let zoomStepChoices = [1.1, 1.25, 1.5, 2.0]
     static let preloadEachSideChoices = Array(1...4)
     /// 0 = automatic.
@@ -177,7 +181,8 @@ final class Settings {
                                         in: Self.transitionMillisecondsRange)
         filmstrip = value("filmstrip", FilmstripMode.autoHide)
         filmstripThumb = value("filmstripThumb", ThumbSize.medium)
-        galleryColumnWidth = double("galleryColumnWidth", Self.defaultGalleryColumnWidth, in: Self.galleryColumnWidthRange)
+        galleryColumns = int("galleryColumns", Self.defaultGalleryColumns, choices: Array(Self.galleryColumnsRange))
+        galleryShowNames = bool("galleryShowNames", true)
         invertSwipe = bool("invertSwipe", false)
         zoomStep = double("zoomStep", 1.25, choices: Self.zoomStepChoices)
         keepZoom = bool("keepZoom", false)

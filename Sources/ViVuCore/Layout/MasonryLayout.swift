@@ -1,6 +1,7 @@
 import CoreGraphics
 
-/// Gallery layout (docs/UI_SPEC.md §8): equal-width columns, cell height from the image's aspect ratio,
+/// Gallery layout (docs/UI_SPEC.md §8): a set number of equal-width columns filling the width, cell height from the
+/// image's aspect ratio,
 /// each image (in folder order) goes into the currently shortest column (ties → leftmost).
 ///
 /// Stability: only the leading run of images whose size is known is laid out for real; everything after
@@ -12,6 +13,9 @@ public struct MasonryLayout: Sendable {
     public let gap: Double
     public let margin: Double
     public let top: Double
+    /// Space under each picture for its file name, points (0 = no names). Part of the cell: `frames` include it.
+    public let caption: Double
+    /// Whole cells: the picture and the name under it.
     public let frames: [CGRect]
     /// Column of each cell.
     public let columnOf: [Int]
@@ -21,19 +25,26 @@ public struct MasonryLayout: Sendable {
     public let settledCount: Int
     public let totalHeight: Double
 
-    public static let minRatio = 0.3
-    public static let maxRatio = 3.0
+    public static let minRatio = 0.2
+    public static let maxRatio = 5.0
     public static let placeholderAspect = 1.5
 
-    public init(aspects: [Double?], width: Double, targetColumnWidth: Double, gap: Double = 6, margin: Double = 12, top: Double = 0) {
-        let usable = max(1, width - 2 * margin)
-        let columns = max(1, Int((usable + gap) / (targetColumnWidth + gap)))
-        let columnWidth = (usable - Double(columns - 1) * gap) / Double(columns)
+    /// Width of each of `columns` columns in a view `width` wide.
+    public static func columnWidth(columns: Int, width: Double, gap: Double = 6, margin: Double = 12) -> Double {
+        let columns = max(1, columns)
+        return max(1, (max(1, width - 2 * margin) - Double(columns - 1) * gap) / Double(columns))
+    }
+
+    public init(aspects: [Double?], width: Double, columns: Int, gap: Double = 6, margin: Double = 12, top: Double = 0,
+                caption: Double = 0) {
+        let columns = max(1, columns)
+        let columnWidth = Self.columnWidth(columns: columns, width: width, gap: gap, margin: margin)
         self.columns = columns
         self.columnWidth = columnWidth
         self.gap = gap
         self.margin = margin
         self.top = top
+        self.caption = caption
         var heights = [Double](repeating: top + margin, count: columns)
         var frames: [CGRect] = []
         var columnOf: [Int] = []
@@ -44,7 +55,7 @@ public struct MasonryLayout: Sendable {
         for (i, aspect) in aspects.enumerated() {
             let a = i < settled ? (aspect ?? Self.placeholderAspect) : Self.placeholderAspect
             let ratio = min(max(1 / max(a, 0.0001), Self.minRatio), Self.maxRatio)   // height / width
-            let h = (columnWidth * ratio).rounded()
+            let h = (columnWidth * ratio).rounded() + caption
             var c = 0
             for k in 1..<columns where heights[k] < heights[c] { c = k }
             let x = margin + Double(c) * (columnWidth + gap)
@@ -61,6 +72,18 @@ public struct MasonryLayout: Sendable {
     }
 
     public var count: Int { frames.count }
+
+    /// The picture of cell `i`, without the name under it.
+    public func imageFrame(_ i: Int) -> CGRect {
+        let f = frames[i]
+        return CGRect(x: f.minX, y: f.minY, width: f.width, height: f.height - caption)
+    }
+
+    /// Where the name of cell `i` goes, under its picture.
+    public func captionFrame(_ i: Int) -> CGRect {
+        let f = frames[i]
+        return CGRect(x: f.minX, y: f.maxY - caption, width: f.width, height: caption)
+    }
 
     /// Cells intersecting the vertical range [y0, y1).
     public func visible(y0: Double, y1: Double) -> [Int] {

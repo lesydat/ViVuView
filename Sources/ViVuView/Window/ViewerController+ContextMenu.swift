@@ -23,6 +23,7 @@ extension ViewerController {
         // Ticks come from `menuState(for:)`, like the main menu's.
         menu.addCommands([.toggleInfo, .toggleFilmstrip, .toggleGallery, .toggleFullScreen], target: content)
         if !isFullScreen { menu.addCommand(.followImageSize, target: content) }
+        if nav.filter.isActive { menu.addCommand(.clearFilter, target: content) }
         menu.addItem(.separator())
         menu.addCommand(.moveToTrash, target: content)
         menu.addItem(.separator())
@@ -60,8 +61,10 @@ extension ViewerController {
         let hasImage = currentURL != nil && (meta != nil || lastError != nil)
         if galleryOpen {
             switch command {
-            case .next, .previous, .first, .last: return (nav.entries.count > 1, false)
+            case .next, .previous, .first, .last: return (gallery.entries.count > 1, false)
             case .toggleGallery: return (true, true)
+            case .filter: return (true, false)
+            case .clearFilter: return (gallery.filterShown, false)
             case .zoomIn, .zoomOut, .escape, .showShortcuts, .quit: return (true, false)
             case .toggleFullScreen: return (true, isFullScreen)
             case .toggleInfo: return (true, infoShown)
@@ -84,6 +87,8 @@ extension ViewerController {
         case .togglePlayback: return (isAnimating, isAnimating && animation.playing)
         case .previousFrame, .nextFrame: return (isAnimating, false)
         case .showShortcuts, .escape, .quit: return (true, false)
+        case .filter: return (nav.all.count > 1, false)
+        case .clearFilter: return (nav.filter.isActive, false)
         }
     }
 

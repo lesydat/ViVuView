@@ -1,0 +1,76 @@
+# Filter by name (docs/UI_SPEC.md §8.1): the field over the gallery, the filtered viewer, clearing.
+open Tests/Fixtures/orientation-3.jpg
+expect-loaded
+action menu-state:clearFilter:disabled
+key g
+wait 400
+key /
+expect field=shown
+key o
+key r
+key i
+expect cells=8
+snapshot build/smoke/m17-filter.png
+# Arrows still move in the grid and Enter opens: the viewer then browses the 8 matches only.
+key right
+key enter
+wait 500
+expect gallery=closed
+expect filter=[ori]
+expect chip=[ori]
+expect pos=4/8
+expect Lọc: “ori”
+action menu-state:clearFilter:off
+key end
+expect pos=8/8
+# ⇧⌘F: the whole folder again, on the same image.
+key cmd+shift+f
+expect filter=[]
+expect chip=[]
+expect pos=9/11
+# / in the viewer opens the gallery with the field; case and diacritics do not count.
+key /
+wait 400
+expect field=shown
+action filter:PÁT
+expect cells=1
+key enter
+wait 500
+expect image=pattern.png
+expect filter=[PÁT]
+# Back in the gallery the filter is in the field. Esc clears it, then closes the field, then leaves.
+key g
+wait 400
+expect field=shown
+expect cells=1
+key escape
+expect cells=11
+expect field=shown
+key escape
+expect field=hidden
+key escape
+wait 400
+expect gallery=closed
+expect filter=[]
+expect image=pattern.png
+# Nothing matches: a message over the empty grid; Esc brings everything back.
+key g
+wait 400
+action filter:xyz
+expect cells=0
+snapshot build/smoke/m17-filter-empty.png
+key escape
+expect cells=11
+key escape
+key escape
+wait 400
+# Opening another file shows its whole folder.
+action filter:ori
+wait 400
+key enter
+wait 500
+expect filter=[ori]
+open Tests/Fixtures/orientation-1.jpg
+expect filter=[]
+expect pos=2/11
+quit

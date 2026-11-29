@@ -28,7 +28,11 @@ final class ImageSlot {
 @MainActor
 final class NavigationState {
     var folder: URL?
+    /// Every image file of the folder, sorted.
+    var all: [FolderEntry] = []
+    /// What the viewer browses: `all` with the filter applied (docs/UI_SPEC.md §8). `index` points into this list.
     var entries: [FolderEntry] = []
+    var filter = NameFilter.none
     var index: Int?
     /// Last browsing direction, +1 or −1.
     var direction = 1
@@ -57,6 +61,13 @@ extension ViewerController {
         let folder = url.deletingLastPathComponent()
         // A file opened while the gallery is up (drop, Finder, ⌘O) is shown in the viewer.
         dismissGalleryNow()
+        // Opening a file shows its whole folder again (docs/UI_SPEC.md §8).
+        if nav.filter.isActive {
+            nav.filter = .none
+            nav.entries = nav.all
+            updateFilterChip()
+            folderChanged()
+        }
         NSDocumentController.shared.noteNewRecentDocumentURL(url)
         centerOnNextResize = true
         if folder != nav.folder {
@@ -64,6 +75,7 @@ extension ViewerController {
             nav.slots.values.forEach { $0.ticket?.cancel() }
             nav.slots = [:]
             nav.entries = [FolderEntry(url: url, fileSize: 0, modified: .distantPast, created: .distantPast)]
+            nav.all = nav.entries
             nav.index = 0
             nav.watcher = FolderWatcher(folder: folder) { [weak self] in self?.rescanFolder() }
             scanFolder(keeping: url)
@@ -71,6 +83,7 @@ extension ViewerController {
             nav.index = i
         } else {
             nav.entries.append(FolderEntry(url: url, fileSize: 0, modified: .distantPast, created: .distantPast))
+            nav.all = nav.entries
             nav.index = nav.entries.count - 1
             scanFolder(keeping: url)
         }
@@ -94,18 +107,25 @@ extension ViewerController {
             guard let self, nav.folder == folder else { return }
             nav.scanning = false
             guard case .success(let scanned) = result else { return }
-            var entries = scanned.0
+            var all = scanned.0
             let keep = nav.currentURL ?? url
-            var found = entries.firstIndex { $0.url.path == keep.path }
-            if found == nil, keep.path == asked.path, scanned.1 {
-                entries.append(FolderEntry(url: keep, fileSize: 0, modified: .distantPast, created: .distantPast))
-                found = entries.count - 1
+            if !all.contains(where: { $0.url.path == keep.path }), keep.path == asked.path, scanned.1 {
+                all.append(FolderEntry(url: keep, fileSize: 0, modified: .distantPast, created: .distantPast))
             }
-            guard !entries.isEmpty else { folderBecameEmpty(); return }
+            guard !all.isEmpty else { folderBecameEmpty(); return }
+            // The filter stays while files come and go; when no file matches it any more, it goes.
+            var entries = nav.filter.apply(all)
+            if entries.isEmpty {
+                nav.filter = .none
+                entries = all
+                updateFilterChip()
+            }
+            let found = entries.firstIndex { $0.url.path == keep.path }
+            nav.all = all
             nav.entries = entries
             nav.index = found ?? min(nav.index ?? 0, entries.count - 1)
             // Keep the slots of files already decoded under the URL the scan now uses.
-            for entry in entries where nav.slots[entry.url] == nil {
+            for entry in all where nav.slots[entry.url] == nil {
                 if let old = nav.slots.first(where: { $0.key.path == entry.url.path }) {
                     nav.slots[old.key] = nil
                     nav.slots[entry.url] = old.value
@@ -134,6 +154,9 @@ extension ViewerController {
         nav.slots.values.forEach { $0.ticket?.cancel() }
         nav.slots = [:]
         nav.entries = []
+        nav.all = []
+        nav.filter = .none
+        updateFilterChip()
         nav.index = nil
         nav.shownURL = nil
         nav.pendingSteps = 0
@@ -373,10 +396,22 @@ extension ViewerController {
         nav.slots[url]?.ticket?.cancel()
         nav.slots[url] = nil
         // The folder watcher may have rescanned already; then the entry is gone and there is nothing to do.
+        let allIndex = nav.all.firstIndex { $0.url == url }
+        nav.all.removeAll { $0.url == url }
         guard let index = nav.entries.firstIndex(where: { $0.url == url }) else { return }
         let wasCurrent = index == nav.index
         nav.entries.remove(at: index)
-        if nav.entries.isEmpty { folderBecameEmpty(); return }
+        if nav.all.isEmpty { folderBecameEmpty(); return }
+        if nav.entries.isEmpty {
+            // The last match went to the Trash: the whole folder again, at the same place in it.
+            nav.filter = .none
+            nav.entries = nav.all
+            nav.index = min(allIndex ?? 0, nav.all.count - 1)
+            updateFilterChip()
+            folderChanged()
+            currentChanged()
+            return
+        }
         if wasCurrent {
             nav.index = min(index, nav.entries.count - 1)
             folderChanged()
