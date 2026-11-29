@@ -143,7 +143,7 @@ App chỉ được coi là xong khi mọi dòng dưới đây có kết quả. D
 | Ảnh động | Test + kịch bản `m10` | **Đạt** (GIF); WebP/APNG/AVIF/HEICS dùng cùng đường, chưa có file thử |
 | RAW | — | **Chưa kiểm chứng**: máy phát triển không có file RAW |
 | Đa ngôn ngữ, mặc định theo máy, dự phòng tiếng Anh | `check.sh`: `-AppleLanguages (pl)` ra tiếng Anh, `(de)` ra tiếng Đức | **Đạt** (kịch bản `lang/`). Bản dịch zh/ja/ko/fr/de/es/pt-BR/ru/it do AI dịch, chưa có người bản ngữ duyệt |
-| SVG | Test `VectorImageTests` + kịch bản `m11-svg` | **Đạt**: vẽ qua NSImage, nét khi zoom (vẽ lại tới 8192px). Trên macOS 14–15 **chưa kiểm chứng** |
+| SVG | Test `VectorImageTests` + kịch bản `m11-svg` | **Đạt**: vẽ qua NSImage, file có CSS/nhãn HTML (Mermaid, draw.io) qua WebKit; nét khi zoom (vẽ lại tới 8192px). Trên macOS 14–15 **chưa kiểm chứng** |
 | Giao diện hệ thống mới (nút đèn giao thông, control) | `otool -l` ghi `sdk 27.2` | Nguyên nhân giao diện cũ đã sửa (binary ghi SDK 14.0). Hình thật **chưa kiểm chứng** (cần nhìn trên máy) |
 
 ## 8. Phát hành qua Homebrew (để sau)

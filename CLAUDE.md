@@ -50,7 +50,7 @@ Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chu
 - Không decode, đọc file hay `stat` trên main thread.
 - Hằng số chỉnh được ở `Tuning.swift`; tuỳ chọn người dùng ở `Settings.swift`.
 - Chỉ cache trong RAM, không ghi cache ra đĩa. Không thêm thư viện ngoài ngoài libtiff (build tĩnh, M8).
-- Bộ đọc riêng (TIFF/PSB) lỗi thì rơi về ImageIO, không crash. SVG đi qua hook `VectorImage` (NSImage ở lớp app).
+- Bộ đọc riêng (TIFF/PSB) lỗi thì rơi về ImageIO, không crash. SVG đi qua hook `VectorImage` (NSImage ở lớp app; file có `<style>`/`foreignObject` vẽ bằng WebKit, TECH_SPEC §4.5).
 - Chuỗi giao diện: `String(localized: "vùng.tên", defaultValue: "English")` (TECH_SPEC §1), tiếng Anh là ngôn ngữ nguồn; không dùng câu chữ làm khoá. Chuỗi mới phải có bản dịch cho mọi ngôn ngữ còn lại trong catalog (cả tiếng Việt); danh sách ngôn ngữ khớp giữa `bundle.sh`, `strings.sh`, `AppLanguage.all`.
 - Mốc sau chậm hơn mốc trước quá 20% trong `docs/BENCH.md` là lỗi.
 - Báo cáo trung thực: chưa kiểm được thì ghi "chưa kiểm chứng".

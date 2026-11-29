@@ -63,6 +63,10 @@ public enum Tuning {
     public static let galleryCornerRadius = 8.0
     /// Pinch in the gallery: this much magnification adds or removes one column.
     public static let galleryPinchStep = 0.2
+    /// SVGs drawn with WebKit (docs/TECH_SPEC.md §4.5): longest wait for one picture before giving up (CoreSVG then
+    /// draws it), and how long the web view is kept after the last picture.
+    public static let svgWebKitTimeout = 20.0
+    public static let svgWebKitIdleRelease = 30.0
     /// Zoom between a gallery cell and the viewer.
     public static let galleryAnimation = 0.22
     /// Animated images keep this many decoded frames ahead of the one shown.

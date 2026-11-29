@@ -111,6 +111,7 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 11.3 | Nhấn đúp vào cửa sổ trống (chưa có ảnh) | Hiện hộp chọn file như ⌘O | | |
 | 11.4 | Mở Cài đặt (⌘,), bấm qua 5 tab | Hàng biểu tượng trên thanh công cụ; nội dung là các nhóm bo góc; cửa sổ đổi chiều cao theo tab, không thừa khoảng trống | | |
 | 11.5 | Mở một file SVG, zoom sâu (⌘↑ nhiều lần) | Hình nét ở mọi mức zoom; thumbnail SVG có trong filmstrip/gallery | | |
+| 11.43 | Mở SVG xuất từ Mermaid hoặc draw.io (có nhãn chữ), xem cả thumbnail trong Gallery | Giống khi mở bằng Safari/Quick Look: có chữ, đường nối không bị tô đen; mở trong khoảng nửa giây | | |
 | 11.6 | Nhìn icon app trong Dock, Finder, Launchpad, ⌘Tab | Icon logo ViVuView, đúng hình dạng icon macOS; trên macOS 26+ có hiệu ứng kính | | |
 | 11.7 | Cài đặt → Chung → Ngôn ngữ: chọn 日本語, mở lại app; chọn lại "Theo hệ thống" | Giao diện tiếng Nhật sau khi mở lại; về ngôn ngữ hệ thống sau khi chọn lại | | |
 | 11.8 | Rê chuột lên cửa sổ có ảnh; vào rồi thoát fullscreen, rê chuột lại | Dải tiêu đề thấp vừa nút, cùng chiều cao trước và sau fullscreen; nút đèn giao thông, tên file và 3 nút bên phải nằm giữa dải | | |
