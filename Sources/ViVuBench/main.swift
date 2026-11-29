@@ -198,7 +198,7 @@ func makeFixtures(_ args: [String]) throws {
 do {
     switch args.first {
     case "version":
-        print("vivu-bench 0.4.0 (\(Tuning.bundleID))")
+        print("vivu-bench 0.5.0 (\(Tuning.bundleID))")
     case "decode":
         try decodeCommand(Array(args.dropFirst()))
     case "thumbs":
