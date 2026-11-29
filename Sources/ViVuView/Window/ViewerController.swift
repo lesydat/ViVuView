@@ -121,7 +121,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         messageView.message = String(localized: "viewer.emptyHint", defaultValue: "Drop an image here, double-click or press ⌘O to open")
         metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
         observeSettings()
-        observeGalleryColumnWidth()
+        observeGalleryColumns()
         observeBackdrop()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
@@ -374,14 +374,23 @@ final class ViewerController: NSObject, NSWindowDelegate {
             case .next: selectCell(gallery.selected + 1)
             case .previous: selectCell(gallery.selected - 1)
             case .first: selectCell(0)
-            case .last: selectCell(nav.entries.count - 1)
+            case .last: selectCell(gallery.entries.count - 1)
             case .escape:
-                // The info panel is left alone: I or ⌘I closes it (docs/UI_SPEC.md §6).
-                closeGallery(opening: gallery.openedFrom)
-            case .toggleGallery: closeGallery(opening: gallery.openedFrom)
+                // The info panel is left alone: I or ⌘I closes it (docs/UI_SPEC.md §6). The filter field goes first:
+                // Esc clears its text, then closes it, then leaves the gallery (docs/UI_SPEC.md §8).
+                if gallery.filterShown {
+                    if gallery.filterText.isEmpty { showFilterField(false) } else { setGalleryFilter("") }
+                } else {
+                    leaveGalleryToOrigin()
+                }
+            case .toggleGallery: leaveGalleryToOrigin()
+            case .filter: showFilterField(true, focus: true)
+            case .clearFilter:
+                setGalleryFilter("")
+                showFilterField(false)
             case .toggleInfo: toggleInfo()
-            case .zoomIn: changeColumnWidth(by: 1.25)
-            case .zoomOut: changeColumnWidth(by: 0.8)
+            case .zoomIn: changeColumns(by: -1)
+            case .zoomOut: changeColumns(by: 1)
             case .toggleFullScreen: toggleFullScreen()
             default: break
             }
@@ -427,6 +436,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         case .previousFrame: stepAnimation(by: -1)
         case .nextFrame: stepAnimation(by: 1)
         case .toggleInfo: toggleInfo()
+        case .filter: editFilter()
+        case .clearFilter: clearFilter()
         case .showShortcuts, .quit: break
         }
     }
@@ -480,6 +491,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         var items: [String] = []
         if isFullScreen, let url = currentURL { items.append(url.lastPathComponent) }
         if let position = positionText { items.append(position) }
+        if nav.filter.isActive { items.append(String(localized: "status.filter", defaultValue: "Filter: “\(nav.filter.text)”")) }
         if let meta {
             items.append("\(meta.orientedSize.width)×\(meta.orientedSize.height)")
             items.append(Format.bytes(meta.fileSize))
@@ -532,16 +544,17 @@ final class ViewerController: NSObject, NSWindowDelegate {
         })
     }
 
-    /// The cell size slider in Settings resizes the open gallery at once. Apart from the other settings: the
-    /// gallery's own pinch and ⌘± change this value many times a second.
-    private func observeGalleryColumnWidth() {
-        withObservationTracking({ _ = settings.galleryColumnWidth }, onChange: { [weak self] in
+    /// The column count in Settings resizes the open gallery at once. Apart from the other settings: the
+    /// gallery's own pinch and ⌘± change this value too.
+    private func observeGalleryColumns() {
+        withObservationTracking({ _ = settings.galleryColumns; _ = settings.galleryShowNames }, onChange: { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
-                if self.galleryOpen, self.gallery.layoutColumnWidth != self.settings.galleryColumnWidth {
+                if self.galleryOpen, self.gallery.layoutColumns != self.settings.galleryColumns
+                    || self.gallery.layout?.caption != self.galleryCaption {
                     self.rebuildGalleryLayout(keepAnchor: self.gallery.selected)
                 }
-                self.observeGalleryColumnWidth()
+                self.observeGalleryColumns()
             }
         })
     }
@@ -778,6 +791,19 @@ final class ViewerController: NSObject, NSWindowDelegate {
             if parts.contains("cmd") { cg.flags = .maskCommand }
             guard let event = NSEvent(cgEvent: cg) else { throw ScriptError.message("bad scroll \(name)") }
             scrollWheel(event)
+        case let name where name.hasPrefix("window-size:"):
+            // window-size:<width>x<height> — resizes the window (points), top-left corner kept, as a drag would.
+            let parts = name.dropFirst("window-size:".count).split(separator: "x").compactMap { Double($0) }
+            guard parts.count == 2 else { throw ScriptError.message("bad window size \(name)") }
+            var frame = window.frame
+            frame.origin.y += frame.height - parts[1]
+            frame.size = CGSize(width: parts[0], height: parts[1])
+            window.setFrame(frame, display: true, animate: false)
+        case let name where name.hasPrefix("filter:"):
+            // filter:<text> — types into the gallery's filter field (opening it, and the gallery, when needed).
+            let text = String(name.dropFirst("filter:".count))
+            editFilter()
+            setGalleryFilter(text)
         case let name where name.hasPrefix("key-event:"):
             // key-event:<keyCode>:<characters> — a real key event through the keyboard path (other layouts).
             let parts = name.split(separator: ":", maxSplits: 2).map(String.init)
@@ -826,8 +852,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
-            + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cell=\(Int(settings.galleryColumnWidth)) "
+            + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cols=\(settings.galleryColumns) "
             + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "
+            + "filter=[\(nav.filter.text)] cells=\(gallery.entries.count) field=\(gallery.filterShown ? "shown" : "hidden") "
+            + "names=\((gallery.layout?.caption ?? 0) > 0) chip=[\(titleBar.filter ?? "")] "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") stripCentered=\(filmstripVisible ? "\(strip.panel?.isCenteredOnCurrent == true)" : "-") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
             + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] shortcuts=\(ShortcutsPanel.shared.isShown)"

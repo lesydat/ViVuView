@@ -8,7 +8,7 @@ import ViVuRender
 enum SelectionRing {
     /// Points between the picture's edge and the ring, and the ring's width.
     static let offset = 3.0
-    static let width = 2.0
+    static let width = 3.0
 
     static func quad(around rect: CGRect, cornerRadius: Double, scale: Double, viewSize: CGSize,
                      alpha: Float = 1, offset: Double = offset, width: Double = width) -> Quad {

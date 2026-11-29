@@ -47,7 +47,7 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
   - *Luôn hiện*: luôn trên màn hình ở chế độ cửa sổ, vẫn phủ lên ảnh (che phần trên ảnh, không đẩy ảnh). Fullscreen vẫn như mục 2.1 (thanh hệ thống trượt xuống khi đưa chuột lên đỉnh); Gallery dùng thanh riêng (mục 8).
   - Không có *Không bao giờ* (khác thanh trạng thái): thanh này giữ nút đèn giao thông và nút ⓘ ▦ ▭, ẩn hẳn thì cửa sổ không còn nút đóng/thu nhỏ nhìn thấy được.
 - Chuyển ảnh mà chuột đứng yên trên cửa sổ thì **không** hiện thanh tiêu đề và status bar: cửa sổ đổi cỡ/dời chỗ dưới con trỏ sinh sự kiện chuột vào/di chuyển giả, chỉ tính khi toạ độ con trỏ trên màn hình đổi.
-- Trái: 3 nút đèn giao thông chuẩn. Giữa: tên file. Phải: 3 nút biểu tượng: ⓘ panel thông tin, ▦ gallery, ▭ filmstrip.
+- Trái: 3 nút đèn giao thông chuẩn. Giữa: tên file; khi đang lọc (mục 8.1) có thêm chip `🔍 đà lạt ✕` ngay sau tên: bấm chữ để sửa bộ lọc (mở Gallery với ô lọc), bấm ✕ để bỏ lọc. Cửa sổ hẹp thì tên file bị cắt trước chip. Phải: 3 nút biểu tượng: ⓘ panel thông tin, ▦ gallery, ▭ filmstrip.
 - Nền kính mờ, cao bằng thanh tiêu đề hệ thống có toolbar gọn (40pt trên macOS 27, tối thiểu 28pt; đo khi ở cửa sổ, giữ nguyên qua fullscreen) để nút nằm giữa dải, phủ lên ảnh (không đẩy ảnh).
 - **Bóng quanh chữ:** chữ và biểu tượng trên thanh tiêu đề, thanh trạng thái (§2.3), nhãn zoom và thanh trên của Gallery (§8) luôn trắng, có quầng tối bao quanh để đọc được cả trên ảnh sáng lẫn ảnh nửa sáng nửa tối. Quầng là hai bóng chồng nhau (một bóng 0,8pt sát từng nhãn/nhóm nút, một bóng rộng hơn phủ cả nội dung thanh; một bóng đen 100% vẫn quá nhạt trên ảnh trắng ở Độ tối 0%), đậm nhạt theo Độ tối của các thanh (§10): Độ tối 0% (kính gần như trong, trên ảnh trắng nền thanh gần như trắng) thì đen 100%, bóng rộng 1,5pt; Độ tối 80% thì đen 45%, bóng rộng 2pt; ở giữa nội suy tuyến tính (`Tuning`); đổi Độ tối thì quầng đổi ngay. Không đổi màu chữ theo ảnh: đo độ sáng trung bình dưới thanh sai khi ảnh nửa sáng nửa tối. Một bóng lớp chung cho cả nội dung thanh, raster hoá nên chỉ vẽ lại khi chữ đổi, không theo từng khung hình của ảnh bên dưới.
 
@@ -59,7 +59,7 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
   - *Không bao giờ*.
   - Chế độ *Khi rê chuột*, khi bật Settings → Hiển thị → "Bấm vào ảnh để ghim thanh trạng thái" (**mặc định tắt**): **click một lần lên ảnh** để ghim/bỏ ghim status bar (đang ghim thì luôn hiện cho tới khi click lại). Click chỉ tính khi không kéo, không phải double-click và không phải cú click đưa cửa sổ lên trước (cửa sổ đang ở sau). Đang ghim thì status bar có biểu tượng ghim ở mép phải.
 - **Nội dung**, cách nhau bằng ` · `, theo thứ tự ưu tiên; cửa sổ hẹp thì bỏ dần từ phải sang:
-  1. Vị trí trong thư mục: `12/384`
+  1. Vị trí trong thư mục: `12/384`; khi đang lọc là vị trí trong các ảnh khớp, kèm `Lọc: “đà lạt”` ngay sau
   2. Kích thước pixel: `6000×4000`
   3. Dung lượng: `24,5 MB`
   4. Mức zoom: `150%` (ghi `Fit` khi đang fit)
@@ -68,7 +68,7 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
   7. Máy ảnh: `Canon EOS R5`
   8. Trạng thái đặc biệt: `đang nạp…`, `tối đa 1/2` (ảnh bị giới hạn độ phân giải), `kéo giãn` (ảnh 16-bit), `khung 3/24` (ảnh động)
 - Tên file không lặp ở status bar (đã có ở thanh tiêu đề); ở fullscreen, nơi thanh tiêu đề chỉ hiện khi đưa chuột lên đỉnh màn hình, tên file đứng đầu status bar.
-- Khi zoom thay đổi mà status bar đang ẩn: hiện một nhãn nhỏ mức zoom ở góc dưới phải trong 1s.
+- Khi zoom thay đổi mà status bar đang ẩn: hiện một nhãn nhỏ mức zoom ở góc dưới phải trong 1s. Cùng nhãn đó (rộng theo chữ) báo khi ←/→ dừng ở ảnh khớp đầu/cuối lúc đang lọc: "Hết ảnh khớp · ⇧⌘F để xem cả thư mục".
 
 ## 3. Chế độ render Point / Pixel
 
@@ -105,7 +105,7 @@ Mô tả theo trí nhớ của người dùng về LilyView; sẽ tinh chỉnh �
 | Kéo chuột | Di chuyển cửa sổ | Pan |
 | Lăn chuột (chuột có con lăn) | Không làm gì (không có gì để cuộn) | Cuộn ảnh (pan) dọc; ⇧ hoặc lăn ngang để cuộn ngang |
 | Giữ ⌘ (hoặc ⌃) + lăn chuột / cuộn 2 ngón | Zoom quanh con trỏ, mỗi nấc ×1.1 | như bên |
-| Chuột phải (hoặc Control-click) | Menu hệ thống (kính lỏng trên macOS 26+), phím tắt hiện ở bên phải từng mục: Mở bằng ▸ (app mặc định đầu tiên, các app mở được loại file này, "Ứng dụng khác…"), Hiện trong Finder, Chia sẻ ▸ · Sao chép ảnh, Sao chép đường dẫn · Phóng to, Thu nhỏ, Kích thước thật, Vừa cửa sổ, Xoay trái/phải (Phát/tạm dừng nếu là ảnh động) · Thông tin, Dải ảnh, Lưới ảnh, Toàn màn hình (✓ khi đang bật), Theo kích thước ảnh (✓, chỉ ở chế độ cửa sổ) · Chuyển vào Thùng rác · Phím tắt | như bên |
+| Chuột phải (hoặc Control-click) | Menu hệ thống (kính lỏng trên macOS 26+), phím tắt hiện ở bên phải từng mục: Mở bằng ▸ (app mặc định đầu tiên, các app mở được loại file này, "Ứng dụng khác…"), Hiện trong Finder, Chia sẻ ▸ · Sao chép ảnh, Sao chép đường dẫn · Phóng to, Thu nhỏ, Kích thước thật, Vừa cửa sổ, Xoay trái/phải (Phát/tạm dừng nếu là ảnh động) · Thông tin, Dải ảnh, Lưới ảnh, Toàn màn hình (✓ khi đang bật), Theo kích thước ảnh (✓, chỉ ở chế độ cửa sổ), Bỏ lọc (chỉ khi đang lọc) · Chuyển vào Thùng rác · Phím tắt | như bên |
 
 Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang trong pha quán tính bị bỏ qua.
 
@@ -128,6 +128,8 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 | `,` `.` | Ảnh động: lùi/tiến 1 khung; Space tạm dừng/phát khi là ảnh động |
 | ⌘O · ⌘W · ⌘Q · ⌘, | Mở · Đóng · Thoát · Settings |
 | Q | Thoát app (như ⌘Q), cả trong Gallery |
+| `/` · ⌘F | Lọc theo tên: mở Gallery với ô lọc (mục 8.1), sẵn chữ đang lọc nếu có |
+| ⌘⇧F | Bỏ lọc: về cả thư mục, giữ nguyên ảnh đang xem |
 | ⌘C · ⌘⇧C | Sao chép ảnh · Sao chép đường dẫn |
 | ⌘⇧R | Hiện trong Finder |
 | ⌘⌫ | Chuyển vào Thùng rác (hỏi xác nhận, tắt được trong Settings), rồi sang ảnh kế |
@@ -166,7 +168,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 
 - Một **panel riêng** (`NSPanel` không viền, không nhận focus, nổi trên cửa sổ thường), **nằm ngoài cửa sổ chính**, đặt sát đáy `visibleFrame` của màn hình đang chứa cửa sổ chính (ngay trên Dock nếu Dock hiện), rộng **toàn bộ chiều ngang màn hình**.
 - Một hàng duy nhất. Chiều cao thumbnail theo Settings: Nhỏ 48 / Vừa 72 (mặc định) / Lớn 104pt; panel cao hơn thumbnail 16pt. Thumbnail rộng theo tỉ lệ ảnh (kẹp 0.5–2.5 lần chiều cao), cách nhau 4pt, bo góc 4pt. Nền kính mờ tối.
-- Ảnh hiện tại nằm **giữa** hàng, có vòng màu nhấn của hệ thống (accent) dày 2pt nằm ngoài ảnh 2,5pt (trên nền tối nên thấy rõ cả với ảnh trắng); hàng trượt mượt (120ms) khi chuyển ảnh; đầu và cuối thư mục thì hàng dừng lại, chừa 8pt trước ảnh đầu và sau ảnh cuối để vòng chọn không bị mép màn hình cắt.
+- Ảnh hiện tại nằm **giữa** hàng, có vòng màu nhấn của hệ thống (accent) dày 3pt (như vòng chọn của Gallery) nằm ngoài ảnh 2,5pt (trên nền tối nên thấy rõ cả với ảnh trắng); hàng trượt mượt (120ms) khi chuyển ảnh; đầu và cuối thư mục thì hàng dừng lại, chừa 8pt trước ảnh đầu và sau ảnh cuối để vòng chọn không bị mép màn hình cắt.
 - Tương tác: click thumbnail → nhảy tới ảnh đó; cuộn 2 ngón (ngang hoặc dọc) trên hàng → lướt hàng mà chưa đổi ảnh; rê chuột → tooltip tên file; chuột phải → chuyển tới ảnh đó rồi hiện cùng menu với ảnh.
 - **Hiện/ẩn** (Settings → Dải ảnh):
   - *Tự ẩn* (mặc định): hiện khi nhấn `T`, vuốt 2 ngón lên, hoặc đưa chuột xuống sát đáy màn hình; tự trượt xuống ẩn sau 2s chuột rời panel.
@@ -194,12 +196,23 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 ```
 
 - **Cửa sổ tự phóng to:** vào Gallery, cửa sổ mở ra toàn bộ vùng khả dụng của màn hình (không phải fullscreen hệ thống); frame cũ được ghi nhớ. *Đã làm (M6):* cửa sổ đổi cỡ tức thì, còn chuyển động nằm ở nội dung (ảnh bay từ đúng vị trí cũ trên màn hình về ô của nó, các ô hiện dần) — animate khung cửa sổ cùng lúc với Metal làm hình bị co giãn trong lúc đổi cỡ. Chọn ảnh để thoát → cửa sổ thu về khung fit của ảnh được chọn, tâm tại tâm cũ. Đang fullscreen thì giữ fullscreen. Filmstrip ẩn trong lúc ở Gallery.
-- **Bố cục:** chiều rộng cột mục tiêu theo Settings (mặc định 220pt, 120–480pt), khe 6pt, lề 12pt. `số cột = floor((W − 2·lề + khe) / (mục tiêu + khe))`; chiều rộng cột thực chia đều phần còn lại nên mọi ô **cùng chiều ngang**. Mỗi ảnh theo thứ tự thư mục vào **cột đang thấp nhất** (hoà thì cột trái hơn). Chiều cao ô = rộng cột × (cao/rộng của ảnh), kẹp trong [0.3, 3.0] × rộng cột; ảnh vượt giới hạn thì cắt giữa.
+- **Bố cục:** **số cột** theo Settings (mặc định 5, 2–10), khe 6pt, lề 12pt. `rộng cột = (W − 2·lề − (số cột − 1)·khe) / số cột`: các cột chia đều bề ngang nên mọi ô **cùng chiều ngang**, cửa sổ rộng ra thì ô to lên, số cột giữ nguyên. (Trước đây Settings đặt độ rộng cột mục tiêu bằng pt, nhưng cột thực luôn bị kéo giãn để lấp kín bề ngang nên con số pt không bao giờ đúng; số cột thì người dùng thấy đúng như đặt.) Mỗi ảnh theo thứ tự thư mục vào **cột đang thấp nhất** (hoà thì cột trái hơn). Chiều cao ô = rộng cột × (cao/rộng của ảnh), kẹp trong [0,2; 5,0] × rộng cột (ảnh từ 5:1 tới 1:5 hiện trọn; trước đây [0,3; 3,0] cắt mất hai bên các logo, banner ngang 4–5:1); ảnh vượt giới hạn thì cắt giữa.
 - **Khi kích thước ảnh chưa đọc xong:** thư mục ≤ 2.000 ảnh thì chờ đủ rồi mới hiện lưới (thường dưới 0,5s; quá 300ms thì hiện lưới giữ chỗ trước). Thư mục lớn hơn: phần đầu đã biết kích thước được xếp chính thức, phần còn lại là ô giữ chỗ tỉ lệ 3:2 màu xám, kèm vạch tiến độ mảnh ở thanh trên. Ô đã xếp chính thức **không bao giờ nhảy cột**; khi ô giữ chỗ được thay bằng ô thật, ô đang chọn được giữ đứng yên trên màn hình.
-- Ô bo góc 4pt; ô đang chọn có vòng màu nhấn (accent) dày 2pt nằm ngoài ô 3pt; ô đang rê có viền xám mảnh. Thanh trên hiện đường dẫn thư mục, số ảnh, tên file của ô đang chọn/rê, và hai nút đổi cỡ ô (⊖ ⊕, biểu tượng tròn 15pt như các nút ở thanh tiêu đề).
+- Ảnh bo góc 8pt (`Tuning.galleryCornerRadius`); ô đang chọn có vòng màu nhấn (accent) dày 3pt nằm ngoài ô 3pt, bao cả ảnh lẫn tên file, bo góc theo ảnh. Vòng chọn là **dấu duy nhất** trên lưới: rê chuột không vẽ gì (trước đây ô đang rê có viền xám mảnh, cùng lúc với vòng xanh trông như hai mức chọn, và đứng lại ở ô cũ khi dùng phím). Thanh trên hiện đường dẫn thư mục, số ảnh, tên file của ô đang chọn, và hai nút bớt/thêm cột (⊖ ⊕, biểu tượng tròn 15pt như các nút ở thanh tiêu đề).
 - Thanh trên giống thanh tiêu đề cửa sổ xem ảnh (mục 2.2): cùng chiều cao, nền kính, chữ 13pt đậm canh giữa, nút bên phải, cùng quầng tối quanh chữ (thumbnail cuộn dưới thanh); nút đèn giao thông luôn hiện trong Gallery; kéo để dời cửa sổ, nhấn đúp để phóng to cửa sổ.
 - **Chuyển cảnh:** vào — ảnh đang xem thu nhỏ (220ms, ease-out) về đúng ô của nó, các ô khác hiện dần; chọn — ô phóng to thành chế độ xem.
-- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch, + − hoặc ⌘+/⌘− đổi cỡ ô; Enter/click/pinch-out trên ô = mở; ⌘I = panel thông tin (mục 9); Esc hoặc G = quay lại ảnh trước đó (kể cả khi panel thông tin đang hiện); F = toàn màn hình; Q = thoát app; `?` = bảng phím tắt. Các phím lệnh F, G, Q, + − và `?` chỉ là lệnh khi không đang gõ tên: chữ gõ cách chữ trước dưới 1 giây (`Tuning.galleryTypeaheadTimeout`) là phần của tên đang gõ, quá 1 giây thì phím lại là lệnh (trước đây chuỗi gõ không tự xoá, nên G sau một chữ bất kỳ, kể cả F, không còn quay lại ảnh).
+- **Tên file dưới ảnh** (kiểu Google Images): mỗi ô có một dòng tên ngay dưới ảnh, chữ 13pt **căn giữa** cột, **màu trắng** (trên nền Xám nhạt là chữ tối; bản đầu dùng chữ xám 11pt canh trái, khó đọc), tên dài thì cắt ở giữa để còn số thứ tự và đuôi file (`IMG_20260…0421.CR3`), chừa 4pt mỗi bên. Ô cao thêm 24pt cố định (`Tuning.galleryCaptionHeight`), tên là một phần của ô: vòng chọn bao cả ảnh lẫn tên, bấm vào tên cũng là bấm vào ô. Cột hẹp hơn 140pt (`Tuning.galleryCaptionMinColumnWidth`) thì không hiện tên (chỉ vừa vài chữ). Tắt được trong Settings → Hiển thị → "Hiện tên file trong lưới ảnh" (mặc định bật). Tên vẽ bằng Core Text thành texture nhỏ, chỉ cho các ô đang thấy, giữ trong RAM.
+- **Điều khiển:** cuộn 2 ngón dọc; ←/→ = ô trước/sau theo thứ tự thư mục; ↑/↓ = ô gần nhất phía trên/dưới trong cùng cột; PageUp/PageDown; Home/End; gõ chữ để nhảy tới file có tên bắt đầu bằng chuỗi gõ; pinch, + − hoặc ⌘+/⌘− bớt/thêm một cột (pinch: mỗi nấc phóng 0,2 là một cột, `Tuning.galleryPinchStep`); Enter/click trên ô = mở, pinch-out tiếp khi đã ở số cột ít nhất cũng mở ô dưới ngón tay; ⌘I = panel thông tin (mục 9); Esc hoặc G = quay lại ảnh trước đó (kể cả khi panel thông tin đang hiện); F = toàn màn hình; Q = thoát app; `?` = bảng phím tắt. Các phím lệnh F, G, Q, + − và `?` chỉ là lệnh khi không đang gõ tên: chữ gõ cách chữ trước dưới 1 giây (`Tuning.galleryTypeaheadTimeout`) là phần của tên đang gõ, quá 1 giây thì phím lại là lệnh (trước đây chuỗi gõ không tự xoá, nên G sau một chữ bất kỳ, kể cả F, không còn quay lại ảnh).
+
+### 8.1 Lọc theo tên
+- **Mở ô lọc:** `/` hoặc ⌘F (cả từ chế độ xem ảnh: mở Gallery rồi mở ô lọc), nút kính lúp cạnh ⊖ ⊕ trên thanh Gallery, hoặc bấm chip lọc trên thanh tiêu đề (mục 2.2).
+- **Hình thức:** ô nhập dạng viên thuốc kiểu Spotlight, nền kính như các thanh, nổi giữa phía trên lưới ngay dưới thanh Gallery, rộng tối đa 520pt: kính lúp, chữ gõ (15pt, gợi ý "Lọc theo tên"), số ảnh khớp `12/384`, nút ✕ xoá chữ. Lưới dịch xuống 48pt để ô lọc không che hàng đầu. Là ô nhập thật nên gõ tiếng Việt (Telex, VNI) và các bộ gõ khác được; ⌘A ⌘C ⌘X ⌘V dùng trong ô (app không có menu Sửa).
+- **Cách khớp:** mọi từ gõ (cách nhau bằng dấu cách) phải có trong tên file, không phân biệt hoa thường và **không phân biệt dấu** (`da lat` khớp `Đà Lạt.jpg`, đ coi như d); gõ `.png` là lọc theo đuôi file.
+- **Lưới đổi ngay khi gõ:** chỉ còn ảnh khớp, xếp lại bằng masonry. Ảnh đang chọn giữ nguyên nếu còn khớp, không thì ảnh lúc mở Gallery, không nữa thì ảnh khớp đầu tiên. Không ảnh nào khớp: giữa lưới hiện "Không có ảnh nào khớp “…”".
+- **Phím khi ô lọc hiện:** chữ và dấu cách vào ô lọc (cả khi bấm vào lưới làm ô mất focus: gõ tiếp là ô nhận lại), ⌫ xoá chữ; ← → ↑ ↓, PageUp/PageDown, Home/End vẫn di chuyển trong lưới; Enter mở ảnh đang chọn; Esc lần đầu xoá chữ, lần hai đóng ô lọc, lần ba mới rời Gallery. F, G, Q, + − là chữ khi ô lọc hiện (dùng ⌃⌘F, ⌘+ ⌘− nếu cần).
+- **Mở ảnh từ kết quả lọc:** chế độ xem ảnh duyệt trong các ảnh khớp như một album tạm: ←/→, Home/End, filmstrip và vị trí `3/12` chỉ tính ảnh khớp; status bar có `Lọc: “…”`, thanh tiêu đề có chip lọc. Quay lại Gallery (G, `/`) thì bộ lọc vẫn ở trong ô. Esc/G rời Gallery khi chữ lọc còn đó thì bộ lọc vẫn áp dụng; nếu ảnh lúc mở Gallery không khớp thì mở ảnh đang chọn.
+- **Bỏ lọc:** ⌘⇧F, ✕ trên chip, menu Xem → Bỏ lọc hoặc menu chuột phải → Bỏ lọc. Về cả thư mục, ảnh đang xem giữ nguyên, vị trí tính lại theo cả thư mục (`3/12` → `57/384`), filmstrip hiện đủ ảnh. Esc ở chế độ xem ảnh không bỏ lọc (Esc vẫn là thoát toàn màn hình / đóng cửa sổ).
+- **Tự bỏ lọc:** mở file hay thư mục khác (Mở…, kéo thả, Finder); hết file khớp (đổi tên, xoá, chuyển ảnh khớp cuối cùng vào Thùng rác). File thêm/bớt trong thư mục mà vẫn còn file khớp thì bộ lọc áp lại cho danh sách mới.
 
 ## 9. Panel thông tin (phím I, kiểu Pixea)
 
@@ -253,7 +266,7 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 │ ───────────────────────────────────────────────────── │
 │ Dải ảnh                  [Tự ẩn ▾]                    │
 │ Cỡ ảnh thu nhỏ trong dải ảnh  [Vừa ▾]                 │
-│ Độ rộng cột lưới ảnh     ────●──── 220 pt             │
+│ Số cột lưới ảnh          ───●───── 5                  │
 └───────────────────────────────────────────────────────┘
 ```
 
@@ -278,7 +291,8 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 | | Thời lượng hiệu ứng | 0–300ms, **160ms** |
 | | Dải ảnh | **Tự ẩn** / Luôn hiện |
 | | Cỡ ảnh thu nhỏ trong dải ảnh | Nhỏ / **Vừa** / Lớn |
-| | Độ rộng cột lưới ảnh | 120–480pt, **220pt** |
+| | Số cột lưới ảnh | 2–10, **5** (cột chia đều bề ngang cửa sổ) |
+| | Hiện tên file trong lưới ảnh | **Bật** / Tắt (mục 8; cột thực hẹp hơn 140pt thì không hiện) |
 | | Đảo chiều vuốt chuyển ảnh | **Tắt** / Bật |
 | | Bước thu phóng bằng phím | 1.1 / **1.25** / 1.5 / 2 |
 | | Giữ mức thu phóng khi chuyển ảnh | **Tắt** (mỗi ảnh về fit) / Bật |

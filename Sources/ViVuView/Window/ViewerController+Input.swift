@@ -199,7 +199,7 @@ extension ViewerController {
         let inset = filmstripBottomInset
         metalView.frame = CGRect(x: 0, y: inset, width: b.width, height: b.height - inset)
         statusBar.frame = CGRect(x: 0, y: inset, width: b.width, height: StatusBar.height)
-        zoomBadge.frame = CGRect(x: b.width - 84, y: inset + StatusBar.height + 8, width: 72, height: 26)
+        zoomBadge.frame = CGRect(x: b.width - 12 - zoomBadge.width, y: inset + StatusBar.height + 8, width: zoomBadge.width, height: 26)
     }
 }
 

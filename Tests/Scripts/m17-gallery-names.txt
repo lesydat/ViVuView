@@ -1,0 +1,25 @@
+# File names under the gallery cells (docs/UI_SPEC.md §8): white, centered, inside the selection ring; on by default,
+# off in Settings or when the columns are narrower than 140pt.
+open Tests/Fixtures/orientation-3.jpg
+expect-loaded
+key g
+wait 400
+expect gallery=open
+expect names=true
+snapshot build/smoke/m17-gallery-names.png
+setting galleryShowNames false
+wait 150
+expect names=false
+setting galleryShowNames true
+wait 150
+expect names=true
+action window-size:900x700
+setting galleryColumns 10
+wait 150
+expect names=false
+setting background lightGray
+setting galleryColumns 3
+wait 150
+expect names=true
+snapshot build/smoke/m17-gallery-names-light.png
+quit

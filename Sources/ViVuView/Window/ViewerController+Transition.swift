@@ -295,6 +295,7 @@ extension ViewerController {
     // MARK: End of folder
 
     func bounceAtEnd(direction: Int) {
+        flashFilterEnd()
         guard texture != nil, transitionStyle != nil else { return }
         fx.bounce = (direction, CACurrentMediaTime())
         metalView.animationStep = { [weak self] now in

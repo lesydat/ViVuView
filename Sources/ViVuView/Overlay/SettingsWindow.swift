@@ -273,14 +273,20 @@ private struct DisplayPane: View {
                     Text(String(localized: "settings.thumbSize.medium", defaultValue: "Medium")).tag(Settings.ThumbSize.medium)
                     Text(String(localized: "settings.thumbSize.large", defaultValue: "Large")).tag(Settings.ThumbSize.large)
                 }
-                LabeledContent(String(localized: "settings.galleryColumnWidth", defaultValue: "Gallery column width")) {
+                // A count, not a width: the columns share the window's width, so the cells grow with the window.
+                LabeledContent(String(localized: "settings.galleryColumns", defaultValue: "Gallery columns")) {
                     HStack {
-                        MarkedSlider(value: $settings.galleryColumnWidth, in: Settings.galleryColumnWidthRange, mark: Settings.defaultGalleryColumnWidth)
-                        Text("\(Int(settings.galleryColumnWidth)) pt").monospacedDigit().foregroundStyle(.secondary)
+                        let range = Settings.galleryColumnsRange
+                        Slider(value: Binding(get: { Double(settings.galleryColumns) },
+                                              set: { settings.galleryColumns = Int($0.rounded()) }),
+                               in: Double(range.lowerBound)...Double(range.upperBound), step: 1)
+                        Text("\(settings.galleryColumns)").monospacedDigit().foregroundStyle(.secondary)
                             .frame(width: 52, alignment: .trailing)
                     }
                     .frame(width: 220)
                 }
+                Toggle(String(localized: "settings.galleryShowNames", defaultValue: "Show file names in the gallery"),
+                       isOn: $settings.galleryShowNames)
             }
         }
     }

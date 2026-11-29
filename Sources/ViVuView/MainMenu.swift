@@ -41,6 +41,7 @@ enum MainMenu {
         viewMenu.addCommands([.togglePlayback, .previousFrame, .nextFrame])
         viewMenu.addItem(.separator())
         viewMenu.addCommands([.toggleInfo, .toggleFilmstrip, .toggleGallery])
+        viewMenu.addCommands([.filter, .clearFilter])
         viewMenu.addItem(.separator())
         viewMenu.addCommands([.toggleFullScreen])
         main.addItem(submenu: viewMenu, title: viewMenu.title)
@@ -106,6 +107,8 @@ struct MenuCommand {
         case .showShortcuts: return .init(title: String(localized: "menu.shortcuts", defaultValue: "Keyboard Shortcuts"), key: "/", modifiers: .command)
         case .quit: return .init(title: String(localized: "menu.quit", defaultValue: "Quit ViVuView"), key: "q", modifiers: .command)
         case .escape: return .init(title: String(localized: "menu.escape", defaultValue: "Close Gallery, full screen, window"), key: "", modifiers: [])
+        case .filter: return .init(title: String(localized: "menu.filter", defaultValue: "Filter by Name…"), key: "f", modifiers: .command)
+        case .clearFilter: return .init(title: String(localized: "menu.clearFilter", defaultValue: "Clear Filter"), key: "f", modifiers: [.command, .shift])
         case .panLeft, .panRight, .panUp, .panDown:
             return .init(title: String(localized: "menu.pan", defaultValue: "Move image"), key: "", modifiers: [])
         }

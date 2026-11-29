@@ -232,6 +232,7 @@ Lý do cần bộ đọc riêng: theo số đo công khai của FeatherView, Ima
 - Hiển thị ảnh được mở trước; quét thư mục ở nền: `contentsOfDirectory(at:includingPropertiesForKeys:[.fileSizeKey, .contentModificationDateKey], options: .skipsHiddenFiles)`, lọc theo tập đuôi file, không đọc nội dung file. Sắp xếp theo Settings (mặc định tên, `localizedStandardCompare` như Finder).
 - Phím next/prev bấm trước khi quét xong được giữ lại và áp dụng khi có index.
 - Theo dõi thư mục bằng `DispatchSource` (vnode); giữ ảnh hiện tại theo URL.
+- Lọc theo tên (UI_SPEC §8.1): `NavigationState.all` là cả thư mục, `entries` là `all` qua `NameFilter` (gập hoa thường, dấu, đ → d; mọi từ phải có). Mọi thứ duyệt theo `entries` (vị trí, ←/→, preload, filmstrip), nên lọc không cần đổi các phần đó. Gallery giữ danh sách ô riêng (`GalleryState.entries` = `all` qua chữ đang gõ) để gõ lọc không đổi ảnh hiện tại; mở ảnh từ Gallery mới áp bộ lọc vào `entries`.
 
 ### 5.2 `ImageSlotCache` + `PreloadPlanner`
 Mỗi ảnh lân cận có `ImageSlot { url, meta?, stage0Tex?, stage1Tex?, stage2/regionSource?, operations }`.

@@ -8,14 +8,25 @@ import ViVuRender
 final class GalleryState {
     var isOpen = false
     var layout: MasonryLayout?
-    /// The column width setting `layout` was built with.
-    var layoutColumnWidth = 0.0
+    /// The column count setting `layout` was built with.
+    var layoutColumns = 0
     /// Content offset from the top, points.
     var scroll: Double = 0
     var selected = 0
     var hovered: Int?
-    /// Index shown when the gallery opened (Esc / G go back to it).
-    var openedFrom = 0
+    /// The cells: the folder's files that match the filter typed in the gallery (all of them without one).
+    /// Cell indices (`selected`, `hovered`, the layout) are indices into this list, not into `nav.entries`.
+    var entries: [FolderEntry] = []
+    /// Image shown when the gallery opened (Esc / G go back to it).
+    var openedFromURL: URL?
+    /// Filter by name (docs/UI_SPEC.md §8): what is typed in the field over the grid. Applied to the viewer when
+    /// an image is opened from the gallery.
+    var filterText = ""
+    var filterShown = false
+    var filterField: GalleryFilterField?
+    /// "No images match" over the empty grid.
+    var emptyView: MessageView?
+    var captions: GalleryCaptions?
     var savedFrame: CGRect?
     var animation: (start: CFTimeInterval, entering: Bool, index: Int, from: CGRect, to: CGRect, done: () -> Void)?
     var typeahead = ""
@@ -33,15 +44,29 @@ extension ViewerController {
     /// Content area width/height in points.
     private var galleryViewSize: CGSize { content.bounds.size }
 
-    private func galleryURL(_ i: Int) -> URL { nav.entries[i].url }
+    /// The grid starts under the bar, and under the filter field while it is shown.
+    var galleryTopInset: Double { galleryHeaderHeight + (gallery.filterShown ? GalleryFilterField.rowHeight : 0) }
+
+    /// Space for the file name under each picture: none when names are off or the columns too narrow for them.
+    var galleryCaption: Double {
+        let width = MasonryLayout.columnWidth(columns: settings.galleryColumns, width: galleryViewSize.width)
+        return settings.galleryShowNames && width >= Tuning.galleryCaptionMinColumnWidth ? Tuning.galleryCaptionHeight : 0
+    }
+
+    private func galleryURL(_ i: Int) -> URL { gallery.entries[i].url }
+
+    /// Cell of the image the gallery was opened from, when it matches the filter.
+    var galleryOrigin: Int? {
+        gallery.openedFromURL.flatMap { url in gallery.entries.firstIndex { $0.url == url } }
+    }
 
     func rebuildGalleryLayout(keepAnchor anchor: Int? = nil) {
         let oldY = anchor.flatMap { a in gallery.layout.flatMap { a < $0.count ? Double($0.frames[a].minY) - gallery.scroll : nil } }
-        let aspects = nav.entries.map { thumbs.aspect(for: $0.url) }
-        let layout = MasonryLayout(aspects: aspects, width: galleryViewSize.width, targetColumnWidth: settings.galleryColumnWidth,
-                                   top: galleryHeaderHeight)
+        let aspects = gallery.entries.map { thumbs.aspect(for: $0.url) }
+        let layout = MasonryLayout(aspects: aspects, width: galleryViewSize.width, columns: settings.galleryColumns,
+                                   top: galleryTopInset, caption: galleryCaption)
         gallery.layout = layout
-        gallery.layoutColumnWidth = settings.galleryColumnWidth
+        gallery.layoutColumns = settings.galleryColumns
         if let anchor, let oldY, anchor < layout.count {
             gallery.scroll = layout.clampScroll(Double(layout.frames[anchor].minY) - oldY, height: galleryViewSize.height)
         } else {
@@ -54,7 +79,20 @@ extension ViewerController {
     // MARK: Open / close
 
     func toggleGallery() {
-        if gallery.isOpen { closeGallery(opening: gallery.openedFrom) } else { openGallery() }
+        if gallery.isOpen { leaveGalleryToOrigin() } else { openGallery() }
+    }
+
+    /// Esc / G: back to the image the gallery was opened from. The filter typed so far applies to the viewer; when
+    /// it leaves that image out, the selected cell opens instead.
+    func leaveGalleryToOrigin() {
+        if let origin = galleryOrigin {
+            closeGallery(opening: origin)
+        } else if gallery.entries.indices.contains(gallery.selected) {
+            closeGallery(opening: gallery.selected)
+        } else {
+            setGalleryFilter("")
+            if let origin = galleryOrigin { closeGallery(opening: origin) } else { dismissGalleryNow() }
+        }
     }
 
     func openGallery() {
@@ -62,7 +100,10 @@ extension ViewerController {
         finishTransitionNow()
         let fromScreen = currentImageScreenRect()
         gallery.isOpen = true
-        gallery.openedFrom = index
+        // The viewer's list, filter included: cell i is image i.
+        gallery.entries = nav.entries
+        gallery.filterText = nav.filter.text
+        gallery.openedFromURL = nav.currentURL
         gallery.selected = index
         gallery.hovered = nil
         strip.suppressed = true
@@ -70,6 +111,7 @@ extension ViewerController {
         hideChrome()
         updateTitleBarVisibility()
         setVisible(statusBar, false, animated: false)
+        setVisible(zoomBadge, false, animated: false)
         showGalleryHeader(true)
         window.setTrafficLightsHidden(false)
         // The panel steps aside for the grid; I shows it over the grid (docs/UI_SPEC.md §9).
@@ -80,6 +122,8 @@ extension ViewerController {
             let full = (window.screen ?? NSScreen.main)?.visibleFrame ?? window.frame
             window.setFrame(full, display: true, animate: false)
         }
+        // A filtered viewer opens the gallery with its filter in the field (docs/UI_SPEC.md §8).
+        showFilterField(nav.filter.isActive, rebuild: false)
         rebuildGalleryLayout()
         guard let layout = gallery.layout else { return }
         gallery.scroll = layout.clampScroll(Double(layout.frames[index].midY) - galleryViewSize.height / 2, height: galleryViewSize.height)
@@ -90,7 +134,7 @@ extension ViewerController {
 
     /// Leaves the gallery showing image `index` (the selected cell zooms up into the viewer).
     func closeGallery(opening index: Int) {
-        guard gallery.isOpen, nav.entries.indices.contains(index) else { return }
+        guard gallery.isOpen, gallery.entries.indices.contains(index) else { return }
         let size = thumbs.sizes[galleryURL(index)] ?? meta?.orientedSize ?? PixelSize(width: 3, height: 2)
         var targetScreen: CGRect
         if isFullScreen {
@@ -118,6 +162,11 @@ extension ViewerController {
         gallery.isOpen = false
         gallery.animation = nil
         thumbs.want([], client: "gallery")
+        gallery.filterShown = false
+        gallery.filterField?.isHidden = true
+        gallery.emptyView?.isHidden = true
+        gallery.captions?.removeAll()
+        window.makeFirstResponder(content)
         showGalleryHeader(false)
         updateTitleBarVisibility()
         strip.suppressed = false
@@ -138,23 +187,29 @@ extension ViewerController {
     /// drawing indexes past the end of the new list.
     func galleryFolderChanged() {
         guard gallery.isOpen else { return }
-        let count = nav.entries.count
-        guard count > 0 else { dismissGalleryNow(); return }
-        if let a = gallery.animation, a.index >= count { gallery.animation?.index = count - 1 }
-        gallery.selected = min(gallery.selected, count - 1)
-        gallery.openedFrom = nav.index ?? min(gallery.openedFrom, count - 1)
+        guard !nav.all.isEmpty else { dismissGalleryNow(); return }
+        let selectedURL = gallery.entries.indices.contains(gallery.selected) ? gallery.entries[gallery.selected].url : nil
+        let animatedURL = gallery.animation.flatMap { gallery.entries.indices.contains($0.index) ? gallery.entries[$0.index].url : nil }
+        gallery.entries = NameFilter(gallery.filterText).apply(nav.all)
+        let count = gallery.entries.count
+        if gallery.animation != nil {
+            gallery.animation?.index = animatedURL.flatMap { url in gallery.entries.firstIndex { $0.url == url } }
+                ?? min(gallery.animation?.index ?? 0, max(count - 1, 0))
+        }
+        gallery.selected = selectedURL.flatMap { url in gallery.entries.firstIndex { $0.url == url } } ?? max(0, min(gallery.selected, count - 1))
+        // The image the gallery came from is gone: the viewer moved to its neighbour, which Esc now goes back to.
+        if let origin = gallery.openedFromURL, !nav.all.contains(where: { $0.url == origin }) { gallery.openedFromURL = nav.currentURL }
         gallery.hovered = nil
         rebuildGalleryLayout()
         updateGalleryHeader()
+        updateGalleryFilterInfo()
     }
 
     private func finishClosingGallery(_ index: Int) {
+        let url = gallery.entries.indices.contains(index) ? gallery.entries[index].url : nil
         leaveGallery()
-        if index != nav.index {
-            go(to: index, direction: index > (nav.index ?? 0) ? 1 : -1)
-        } else {
-            resizeWindowToImage()
-        }
+        // The filter typed in the gallery now limits the viewer's browsing too (docs/UI_SPEC.md §8).
+        if let url { applyFilter(NameFilter(gallery.filterText), showing: url) } else { resizeWindowToImage() }
         clampViewport()
         metalView.renderNow(synchronously: true)
         updateStatusVisibility()
@@ -184,8 +239,14 @@ extension ViewerController {
 
     // MARK: Geometry helpers
 
-    /// Cell rect in view points (y down), scrolled.
+    /// The picture of cell `i` in view points (y down), scrolled; the file name goes under it.
     func cellRectInView(_ i: Int) -> CGRect {
+        guard let layout = gallery.layout, i < layout.count else { return .zero }
+        return layout.imageFrame(i).offsetBy(dx: 0, dy: -gallery.scroll)
+    }
+
+    /// The whole cell `i` in view points: the picture and its file name (the selection ring goes around both).
+    private func cellFrameInView(_ i: Int) -> CGRect {
         guard let layout = gallery.layout, i < layout.count else { return .zero }
         return layout.frames[i].offsetBy(dx: 0, dy: -gallery.scroll)
     }
@@ -228,21 +289,25 @@ extension ViewerController {
             if animation?.index == i { continue }   // drawn separately below
             let r = cellRectInView(i)
             let selected = i == gallery.selected && animation == nil
-            quads.append(cellQuad(i, rect: r, scale: scale, viewSize: viewSize, alpha: cellAlpha,
-                                  selected: selected, hovered: i == gallery.hovered))
+            quads.append(cellQuad(i, rect: r, scale: scale, viewSize: viewSize, alpha: cellAlpha))
             if selected {
-                let px = CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
-                quads.append(SelectionRing.quad(around: px, cornerRadius: 4, scale: scale, viewSize: viewSize,
+                let f = cellFrameInView(i)
+                let px = CGRect(x: f.minX * scale, y: f.minY * scale, width: f.width * scale, height: f.height * scale)
+                quads.append(SelectionRing.quad(around: px, cornerRadius: Tuning.galleryCornerRadius, scale: scale, viewSize: viewSize,
                                                 alpha: Float(cellAlpha)))
             }
+            if layout.caption > 0, let caption = captionQuad(i, under: r, scale: scale, viewSize: viewSize,
+                                                             alpha: cellAlpha, selected: i == gallery.selected) {
+                quads.append(caption)
+            }
         }
-        if let a = animation {
+        if let a = animation, gallery.entries.indices.contains(a.index) {
             let r = Transition.lerp(a.from, a.to, p)
             // The flying picture: the viewer's sharp texture when it is the current image, else the thumbnail.
             let tex = (a.index == nav.index ? texture : nil) ?? thumbs.texture(for: galleryURL(a.index))
             if let tex {
                 let px = CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
-                let radius = Float(4 * scale * (a.entering ? p : 1 - p))
+                let radius = Float(Tuning.galleryCornerRadius * scale * (a.entering ? p : 1 - p))
                 quads.append(Quad.placed(texture: tex.texture, center: CGPoint(x: px.midX, y: px.midY), size: px.size,
                                          viewSize: viewSize, uvRect: cropUV(tex, aspect: r.width / max(r.height, 1)),
                                          cornerRadius: radius))
@@ -251,21 +316,33 @@ extension ViewerController {
         return quads
     }
 
-    private func cellQuad(_ i: Int, rect r: CGRect, scale: Double, viewSize: CGSize, alpha: Double,
-                          selected: Bool, hovered: Bool) -> Quad {
+    /// The file name under the picture `r`, centered: white, dark on a light background.
+    private func captionQuad(_ i: Int, under r: CGRect, scale: Double, viewSize: CGSize, alpha: Double, selected: Bool) -> Quad? {
+        if gallery.captions == nil { gallery.captions = GalleryCaptions(renderer: renderer) }
+        guard let texture = gallery.captions?.texture(for: gallery.entries[i].name, width: r.width, scale: scale) else { return nil }
+        let size = CGSize(width: texture.width, height: texture.height)
+        // On whole pixels so the text stays sharp; a few points below the picture. The texture is the column's
+        // width with the name centered in it.
+        let origin = CGPoint(x: (r.minX * scale).rounded(), y: ((r.maxY + 4) * scale).rounded())
+        let gray: Float = settings.backgroundIsLight ? 0.08 : 1
+        let a = Float(alpha)
+        return Quad.placed(texture: texture, center: CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2), size: size,
+                           viewSize: viewSize, color: SIMD4(gray * a, gray * a, gray * a, a), nearest: true)
+    }
+
+    /// The picture of cell `i`; the selected one gets the ring drawn around the whole cell (SelectionRing), the
+    /// only mark in the grid.
+    private func cellQuad(_ i: Int, rect r: CGRect, scale: Double, viewSize: CGSize, alpha: Double) -> Quad {
         let px = CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
         let a = Float(alpha)
-        // The selected cell's mark is the ring drawn around it (SelectionRing); hover keeps a faint inner line.
-        let border: Float = hovered && !selected ? Float(1 * scale) : 0
-        let borderColor = SIMD4<Float>(0.6, 0.6, 0.6, 0.6) * a
+        let radius = Float(Tuning.galleryCornerRadius * scale)
         if let tex = thumbs.texture(for: galleryURL(i)) {
             return Quad.placed(texture: tex.texture, center: CGPoint(x: px.midX, y: px.midY), size: px.size, viewSize: viewSize,
-                               uvRect: cropUV(tex, aspect: r.width / max(r.height, 1)), color: SIMD4(a, a, a, a),
-                               cornerRadius: Float(4 * scale), borderWidth: border, borderColor: borderColor)
+                               uvRect: cropUV(tex, aspect: r.width / max(r.height, 1)), color: SIMD4(a, a, a, a), cornerRadius: radius)
         }
         let g = Float(0.2) * a
         return Quad.placed(texture: nil, center: CGPoint(x: px.midX, y: px.midY), size: px.size, viewSize: viewSize,
-                           color: SIMD4(g, g, g * 1.1, a), cornerRadius: Float(4 * scale), borderWidth: border, borderColor: borderColor)
+                           color: SIMD4(g, g, g * 1.1, a), cornerRadius: radius)
     }
 
     /// Centered crop of a texture to `aspect` (cells clamp very tall or wide pictures).
@@ -308,6 +385,19 @@ extension ViewerController {
         // Esc is never lost: pressed during the zoom into or out of the gallery, it runs when that ends.
         if key == .escape { perform(.escape); return true }
         guard let layout = gallery.layout, gallery.animation == nil else { return true }
+        // While the filter field is shown, what is typed goes into it (also when the grid has the focus, and for
+        // scripts); the arrows, Enter and Page keys still move in the grid (docs/UI_SPEC.md §8).
+        if gallery.filterShown, !cmd, let field = gallery.filterField {
+            switch key {
+            case .delete: field.deleteBackward(); return true
+            case .space: field.focus(); field.append(" "); return true
+            case .other where !chars.isEmpty && chars.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }):
+                field.focus()
+                field.append(chars)
+                return true
+            default: break
+            }
+        }
         let count = layout.count
         switch key {
         case .left: selectCell(max(0, gallery.selected - 1))
@@ -320,14 +410,14 @@ extension ViewerController {
         case .enter: closeGallery(opening: gallery.selected)
         case .space: closeGallery(opening: gallery.selected)
         default:
-            if cmd && (shortcut == "+" || shortcut == "=") { changeColumnWidth(by: 1.25); return true }
-            if cmd && shortcut == "-" { changeColumnWidth(by: 0.8); return true }
+            if cmd && (shortcut == "+" || shortcut == "=") { changeColumns(by: -1); return true }
+            if cmd && shortcut == "-" { changeColumns(by: 1); return true }
             if cmd { return false }
             // Between names typed to jump, these keys are commands as in the viewer (docs/UI_SPEC.md §8); while
             // a name is being typed they are part of it.
             if !isTypingName, let command = KeyBindings.command(key: .other, characters: shortcut, modifiers: [],
                                                                context: keyContext),
-               [.zoomIn, .zoomOut, .toggleFullScreen, .toggleGallery, .showShortcuts, .quit].contains(command) {
+               [.zoomIn, .zoomOut, .toggleFullScreen, .toggleGallery, .showShortcuts, .quit, .filter].contains(command) {
                 perform(command)
                 return true
             }
@@ -340,15 +430,15 @@ extension ViewerController {
         guard let layout = gallery.layout, layout.count > 0 else { return }
         gallery.selected = min(max(i, 0), layout.count - 1)
         gallery.scroll = layout.scrollToReveal(gallery.selected, scroll: gallery.scroll, height: galleryViewSize.height,
-                                               topInset: galleryHeaderHeight)
+                                               topInset: galleryTopInset)
         updateGalleryHeader()
         requestGalleryThumbnails()
         metalView.setNeedsRender()
     }
 
     private func pageGallery(down: Bool) {
-        guard let layout = gallery.layout else { return }
-        let h = galleryViewSize.height - galleryHeaderHeight
+        guard let layout = gallery.layout, layout.count > 0 else { return }
+        let h = galleryViewSize.height - galleryTopInset
         gallery.scroll = layout.clampScroll(gallery.scroll + (down ? h : -h), height: galleryViewSize.height)
         let f = layout.frames[gallery.selected]
         let probe = CGPoint(x: f.midX, y: gallery.scroll + galleryViewSize.height / 2)
@@ -375,12 +465,15 @@ extension ViewerController {
         gallery.typeaheadTime = now
         gallery.typeahead += chars.lowercased()
         let prefix = gallery.typeahead
-        if let i = nav.entries.firstIndex(where: { $0.name.lowercased().hasPrefix(prefix) }) { selectCell(i) }
+        if let i = gallery.entries.firstIndex(where: { $0.name.lowercased().hasPrefix(prefix) }) { selectCell(i) }
     }
 
-    func changeColumnWidth(by factor: Double) {
-        let range = Settings.galleryColumnWidthRange
-        settings.galleryColumnWidth = min(max(settings.galleryColumnWidth * factor, range.lowerBound), range.upperBound)
+    /// More columns (smaller cells) or fewer (bigger cells), within the Settings range.
+    func changeColumns(by delta: Int) {
+        let range = Settings.galleryColumnsRange
+        let columns = min(max(settings.galleryColumns + delta, range.lowerBound), range.upperBound)
+        guard columns != settings.galleryColumns else { return }
+        settings.galleryColumns = columns
         rebuildGalleryLayout(keepAnchor: gallery.selected)
     }
 
@@ -389,13 +482,10 @@ extension ViewerController {
         return CGPoint(x: p.x, y: content.bounds.height - p.y + gallery.scroll)
     }
 
+    /// Remembers the cell under the pointer (kept still when sizes arrive); nothing is drawn for it: the selection
+    /// ring is the only mark in the grid (docs/UI_SPEC.md §8).
     func galleryMouseMoved(_ event: NSEvent) {
-        let hit = gallery.layout?.index(at: galleryPoint(event))
-        if hit != gallery.hovered {
-            gallery.hovered = hit
-            updateGalleryHeader()
-            metalView.setNeedsRender()
-        }
+        gallery.hovered = gallery.layout?.index(at: galleryPoint(event))
     }
 
     func galleryMouseUp(_ event: NSEvent) {
@@ -413,17 +503,24 @@ extension ViewerController {
         metalView.setNeedsRender()
     }
 
-    /// Pinch changes the column width; pinching out past the largest size opens the cell under the fingers.
+    /// Pinch changes the column count one step at a time; pinching out past the fewest columns opens the cell
+    /// under the fingers.
     func galleryMagnify(_ event: NSEvent) {
         if event.phase == .began { gallery.pinchAccumulated = 0 }
         gallery.pinchAccumulated += event.magnification
-        if settings.galleryColumnWidth >= Settings.galleryColumnWidthRange.upperBound && gallery.pinchAccumulated > 0.4,
-           let i = gallery.layout?.index(at: galleryPoint(event)) {
+        let fewest = settings.galleryColumns <= Settings.galleryColumnsRange.lowerBound
+        if fewest && gallery.pinchAccumulated > 0.4, let i = gallery.layout?.index(at: galleryPoint(event)) {
             gallery.pinchAccumulated = 0
             closeGallery(opening: i)
             return
         }
-        changeColumnWidth(by: 1 + event.magnification)
+        if gallery.pinchAccumulated >= Tuning.galleryPinchStep && !fewest {
+            gallery.pinchAccumulated = 0
+            changeColumns(by: -1)
+        } else if gallery.pinchAccumulated <= -Tuning.galleryPinchStep {
+            gallery.pinchAccumulated = 0
+            changeColumns(by: 1)
+        }
     }
 
     func galleryResized() {
@@ -437,7 +534,8 @@ extension ViewerController {
     private func showGalleryHeader(_ show: Bool) {
         if show && gallery.header == nil {
             let header = GalleryHeader(frame: .zero)
-            header.onSize = { [weak self] bigger in self?.changeColumnWidth(by: bigger ? 1.25 : 0.8) }
+            header.onSize = { [weak self] bigger in self?.changeColumns(by: bigger ? -1 : 1) }
+            header.onFilter = { [weak self] in self?.perform(.filter) }
             content.addSubview(header)
             gallery.header = header
         }
@@ -448,14 +546,79 @@ extension ViewerController {
     private func layoutGalleryHeader() {
         let b = content.bounds
         gallery.header?.frame = CGRect(x: 0, y: b.height - galleryHeaderHeight, width: b.width, height: galleryHeaderHeight)
+        // The field floats in the middle of the row kept for it under the bar.
+        let width = min(GalleryFilterField.maxWidth, b.width - 32)
+        let y = b.height - galleryHeaderHeight - (GalleryFilterField.rowHeight + GalleryFilterField.height) / 2
+        gallery.filterField?.frame = CGRect(x: ((b.width - width) / 2).rounded(), y: y.rounded(), width: width, height: GalleryFilterField.height)
+        gallery.emptyView?.frame = CGRect(x: 0, y: 0, width: b.width, height: max(0, b.height - galleryTopInset))
     }
 
     func updateGalleryHeader() {
         guard gallery.isOpen else { return }
         let folder = (nav.folder?.path as NSString?)?.abbreviatingWithTildeInPath ?? ""
-        let focus = gallery.hovered ?? gallery.selected
-        let name = nav.entries.indices.contains(focus) ? nav.entries[focus].name : ""
-        gallery.header?.text = "\(folder) · " + String(localized: "gallery.imageCount", defaultValue: "\(nav.entries.count) images") + " · \(name)"
+        let name = gallery.entries.indices.contains(gallery.selected) ? gallery.entries[gallery.selected].name : ""
+        let count = String(localized: "gallery.imageCount", defaultValue: "\(nav.all.count) images")
+        gallery.header?.text = ([folder, count] + (name.isEmpty ? [] : [name])).joined(separator: " · ")
+    }
+
+    // MARK: Filter
+
+    /// Shows or hides the filter field over the grid; the grid moves down to make room for it.
+    func showFilterField(_ show: Bool, focus: Bool = false, rebuild: Bool = true) {
+        if show && gallery.filterField == nil {
+            let field = GalleryFilterField(frame: .zero)
+            field.onChange = { [weak self] text in self?.setGalleryFilter(text) }
+            field.onKey = { [weak self] key in _ = self?.galleryKey(key, characters: "", modifiers: []) }
+            content.addSubview(field)
+            gallery.filterField = field
+        }
+        let changed = gallery.filterShown != show
+        gallery.filterShown = show
+        gallery.filterField?.isHidden = !show
+        if show, gallery.filterField?.text != gallery.filterText { gallery.filterField?.text = gallery.filterText }
+        layoutGalleryHeader()
+        if changed && rebuild { rebuildGalleryLayout(keepAnchor: gallery.selected) }
+        if show && focus { gallery.filterField?.focus() }
+        if !show { window.makeFirstResponder(content) }
+        updateGalleryFilterInfo()
+    }
+
+    /// The grid shows the files matching `text`; the selected image stays selected while it matches, else the
+    /// image the gallery came from, else the first match.
+    func setGalleryFilter(_ text: String) {
+        guard gallery.isOpen else { return }
+        gallery.filterText = text
+        if let field = gallery.filterField, field.text != text { field.text = text }
+        let keep = [gallery.entries.indices.contains(gallery.selected) ? gallery.entries[gallery.selected].url : nil, gallery.openedFromURL]
+        gallery.entries = NameFilter(text).apply(nav.all)
+        let kept = keep.lazy.compactMap { url in url.flatMap { u in self.gallery.entries.firstIndex { $0.url == u } } }.first
+        gallery.selected = kept ?? 0
+        gallery.hovered = nil
+        if kept == nil { gallery.scroll = 0 }
+        rebuildGalleryLayout()
+        if let layout = gallery.layout, layout.count > 0 {
+            gallery.scroll = layout.scrollToReveal(gallery.selected, scroll: gallery.scroll, height: galleryViewSize.height,
+                                                   topInset: galleryTopInset)
+        }
+        updateGalleryHeader()
+        updateGalleryFilterInfo()
+        requestGalleryThumbnails()
+        metalView.setNeedsRender()
+    }
+
+    /// Match count in the field, and the message over an empty grid.
+    func updateGalleryFilterInfo() {
+        let filtering = gallery.isOpen && NameFilter(gallery.filterText).isActive
+        gallery.filterField?.count = filtering ? "\(gallery.entries.count)/\(nav.all.count)" : ""
+        let empty = filtering && gallery.entries.isEmpty
+        if empty && gallery.emptyView == nil {
+            let view = MessageView(frame: .zero)
+            content.addSubview(view, positioned: .above, relativeTo: metalView)
+            gallery.emptyView = view
+        }
+        gallery.emptyView?.onLightBackground = settings.backgroundIsLight
+        gallery.emptyView?.message = empty ? String(localized: "gallery.filter.noMatch", defaultValue: "No images match “\(gallery.filterText)”") : ""
+        layoutGalleryHeader()
     }
 }
 
@@ -464,6 +627,7 @@ extension ViewerController {
 final class GalleryHeader: NSView {
     private let label = NSTextField(labelWithString: "")
     var onSize: ((Bool) -> Void)?
+    var onFilter: (() -> Void)?
 
     var text: String {
         get { label.stringValue }
@@ -491,7 +655,12 @@ final class GalleryHeader: NSView {
             b.toolTip = String(localized: "gallery.cellSizeHelp", defaultValue: "Cell size (⌘− / ⌘+, pinch)")
             b.widthAnchor.constraint(equalToConstant: 24).isActive = true
         }
-        let buttons = NSStackView(views: [smaller, bigger])
+        let filter = NSButton(image: symbol("magnifyingglass.circle"), target: self, action: #selector(filterPressed))
+        filter.isBordered = false
+        filter.contentTintColor = NSColor(white: 1, alpha: 0.85)
+        filter.toolTip = String(localized: "gallery.filterHelp", defaultValue: "Filter by name (/ or ⌘F)")
+        filter.widthAnchor.constraint(equalToConstant: 24).isActive = true
+        let buttons = NSStackView(views: [filter, smaller, bigger])
         buttons.spacing = 4
         buttons.translatesAutoresizingMaskIntoConstraints = false
         let holder = TextShadowHolder()
@@ -516,6 +685,7 @@ final class GalleryHeader: NSView {
 
     @objc private func smallerPressed() { onSize?(false) }
     @objc private func biggerPressed() { onSize?(true) }
+    @objc private func filterPressed() { onFilter?() }
 
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 2 { window?.performZoom(nil) } else { window?.performDrag(with: event) }

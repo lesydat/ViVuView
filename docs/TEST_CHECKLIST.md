@@ -27,7 +27,7 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 
 | # | Thao tác | Kỳ vọng | Ngày | Kết quả |
 |---|---|---|---|---|
-| 5.1 | Nhấn T | Một hàng thumbnail hiện sát đáy màn hình (ngay trên Dock), rộng hết màn hình, ngoài cửa sổ ảnh; ảnh hiện tại ở giữa có viền trắng | | |
+| 5.1 | Nhấn T | Một hàng thumbnail hiện sát đáy màn hình (ngay trên Dock), rộng hết màn hình, ngoài cửa sổ ảnh; ảnh hiện tại ở giữa có vòng màu nhấn | | |
 | 5.2 | Cửa sổ ảnh đang chồng lên vùng đáy, nhấn T | Cửa sổ được đẩy lên/thu lại, không bị filmstrip che | | |
 | 5.3 | Chuyển ảnh khi filmstrip đang hiện | Dải trượt mượt để ảnh mới vào giữa | | |
 | 5.4 | Click một thumbnail | Nhảy tới ảnh đó | | |
@@ -47,9 +47,9 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 6.1 | Nhấn G (hoặc Enter, hoặc pinch thu nhỏ quá mức vừa cửa sổ rồi thả) | Cửa sổ mở ra toàn vùng màn hình, ảnh đang xem bay về đúng ô của nó, các ô khác hiện dần | | |
 | 6.2 | Nhìn bố cục | Mọi cột cùng rộng, ô cao theo tỉ lệ ảnh, đáy các cột gần đều nhau | | |
 | 6.3 | Cuộn 2 ngón / lăn chuột | Cuộn mượt, thumbnail hiện dần, không nhảy ô | | |
-| 6.4 | ← → ↑ ↓, PageUp/PageDown, Home/End | Viền trắng di chuyển đúng; ↑↓ theo cột | | |
+| 6.4 | ← → ↑ ↓, PageUp/PageDown, Home/End | Vòng chọn xanh (bao cả tên) di chuyển đúng; ↑↓ theo cột; rê chuột lên ô khác không hiện thêm khung nào | | |
 | 6.5 | Gõ vài chữ đầu của tên file | Nhảy tới file đó | | |
-| 6.6 | Pinch hoặc ⌘+ / ⌘− hoặc nút −/+ | Cỡ cột đổi (120–480pt), ô đang chọn đứng yên | | |
+| 6.6 | Pinch hoặc ⌘+ / ⌘− hoặc nút −/+ | Mỗi nấc bớt/thêm một cột (2–10), ô đang chọn đứng yên; kéo rộng cửa sổ thì ô to ra, số cột giữ nguyên | | |
 | 6.7 | Click một ô / Enter | Ô phóng to thành chế độ xem, cửa sổ thu về cỡ ảnh | | |
 | 6.8 | Esc hoặc G | Về lại ảnh lúc mở gallery | | |
 | 6.9 | Thư mục vài nghìn ảnh mới mở | Lưới hiện ngay; phần chưa biết cỡ là ô xám 3:2 rồi thành ô thật, ô đã xếp không đổi cột | | |
@@ -138,10 +138,13 @@ Chạy app: `Scripts/bundle.sh && open build/ViVuView.app --args <ảnh>` hoặc
 | 11.30 | Cài đặt → Hiển thị → Kính lỏng (Mờ / Trong) / Độ tối; rê chuột lên ảnh | Thanh tiêu đề, status bar, thanh Gallery đổi ngay theo; 0% trong nhất, 80% gần như đặc | | |
 | 11.31 | Cài đặt → Nền = Xám, rồi Xám nhạt; chuyển ảnh, mở Gallery, đổi cỡ cửa sổ | Nền đổi ngay đúng màu, không nháy đen; trên Xám nhạt dòng chữ gợi ý/lỗi là chữ tối, đọc được | | |
 | 11.32 | Cài đặt → Nền = Kính mờ; đặt cửa sổ lên trên một app khác, chuyển ảnh, đổi cỡ, vào rồi ra fullscreen | Thấy app phía sau mờ tối qua nền, góc cửa sổ vẫn bo tròn; fullscreen nền màu đặc theo Độ sáng của nền (0% là đen); ra khỏi fullscreen lại trong suốt | | |
-| 11.33 | Cài đặt: kéo các thanh Độ tối, Thời lượng hiệu ứng, Độ rộng cột lưới ảnh qua giá trị mặc định | Có vạch nhỏ dưới rãnh đúng chỗ nút ở giá trị mặc định; kéo gần thì nút hít vào vạch | | |
+| 11.33 | Cài đặt: kéo các thanh Độ tối, Thời lượng hiệu ứng qua giá trị mặc định; kéo thanh Số cột lưới ảnh | Có vạch nhỏ dưới rãnh đúng chỗ nút ở giá trị mặc định; kéo gần thì nút hít vào vạch; Số cột nhảy từng nấc 2–10, Gallery đang mở đổi theo ngay | | |
 | 11.34 | Ảnh vừa cửa sổ: nhấn ↑ ↓; zoom vào bằng + rồi nhấn ↑ ↓ | Vừa cửa sổ: không có gì xảy ra; đang zoom: ảnh pan lên/xuống, không đổi mức zoom | | |
 | 11.35 | Nhấn `?`, rồi ⌘/, rồi chuột phải → Phím tắt, rồi Settings → Điều khiển → Xem phím tắt…; mỗi lần đóng bằng Esc hoặc click ra ngoài | Bảng mở/đóng đúng; đọc được trên ảnh sáng lẫn tối; kéo cửa sổ thì bảng đi theo; trong fullscreen vẫn hiện; mỗi phím ghi trong bảng làm đúng như ghi | | |
 | 11.36 | Cài đặt → Nền = Kính mờ; đặt cửa sổ trên một app khác, mở PNG trong suốt; kéo Độ đục của nền và Độ sáng của nền từ 0% tới 100%; vào rồi ra fullscreen | Hai thanh chỉ hiện khi chọn Kính mờ, tab cao/thấp theo, không có thanh cuộn; Độ sáng mặc định 25%; app phía sau thấy rõ dần mờ hẳn khi tăng độ đục; nền chuyển dần từ tối sang sáng không nhảy ở giữa; dòng chữ giữa cửa sổ đổi sang chữ tối từ 50% sáng; fullscreen nền là màu đặc theo độ sáng | | |
 | 11.37 | Cài đặt → Hiển thị → Thanh tiêu đề = Luôn hiện; để chuột yên, đưa chuột ra ngoài cửa sổ; mở Gallery rồi thoát; vào rồi ra fullscreen; đổi lại Khi rê chuột | Thanh tiêu đề và nút đèn giao thông luôn hiện ở chế độ cửa sổ, phủ lên ảnh (ảnh không bị đẩy xuống); trong Gallery chỉ có thanh của Gallery; fullscreen: thanh chỉ trượt xuống khi đưa chuột lên đỉnh; ra fullscreen lại hiện; Khi rê chuột thì ẩn sau 2s như cũ | | |
 | 11.38 | Giao diện tiếng Việt: xem Cài đặt (mọi tab), menu Xem/Đi tới/chuột phải, bảng phím tắt (⌘/), bảng thông tin của ảnh lớn; rồi đổi sang tiếng Pháp, Ý, Đức | Không còn từ tiếng Anh như status bar, filmstrip, thumbnail, gallery, zoom, click, copy (tiếng Việt: thanh trạng thái, dải ảnh, ảnh thu nhỏ, lưới ảnh, thu phóng, bấm, sao chép); ngôn ngữ khác cũng không sót chữ Gallery/Filmstrip; chữ không bị cắt | | |
 | 11.39 | Đổi ngôn ngữ sang English (rồi một ngôn ngữ khác); mở một file ảnh hỏng (ví dụ JPEG cắt đôi, đổi đuôi một file văn bản thành .png) và một TIFF/PSB cắt cụt | Dòng lỗi giữa cửa sổ và thanh trạng thái hiện lý do bằng ngôn ngữ đang chọn, không lẫn tiếng Việt | | |
+| 11.40 | Mở Gallery ở thư mục có tên file dài và tên tiếng Việt; đổi số cột từ ít nhất tới nhiều nhất; đổi Nền = Xám nhạt; tắt Cài đặt → Hiển thị → Hiện tên file trong lưới ảnh | Tên dưới mỗi ảnh nét, trắng, căn giữa, cắt ở giữa còn thấy đuôi file; vòng chọn bao cả ảnh và tên; cột hẹp (dưới 140pt) không có tên; nền Xám nhạt chữ tối đọc được; tắt tuỳ chọn thì tên biến mất, ô thấp lại | | |
+| 11.41 | Trong Gallery nhấn `/` (rồi thử ⌘F, nút kính lúp), gõ bằng Telex `ddaf lat` / `da lat`; dùng ↑↓←→, Enter; ⌘V một đoạn chữ; Esc ba lần | Ô lọc kiểu Spotlight hiện dưới thanh; gõ dấu được; lưới chỉ còn ảnh khớp, có số `x/y`; mũi tên chọn ô, Enter mở ảnh; dán được; Esc: xoá chữ → đóng ô → rời Gallery | | |
+| 11.42 | Mở một ảnh từ kết quả lọc; ←/→ tới hết; rê chuột lên ảnh; bấm chip lọc rồi ✕; thử ⇧⌘F và menu chuột phải → Bỏ lọc | Chỉ duyệt ảnh khớp; tới đầu/cuối hiện nhãn "Hết ảnh khớp · ⇧⌘F…"; status bar có `Lọc: “…”`, thanh tiêu đề có chip; chip mở lại Gallery với ô lọc; ✕ / ⇧⌘F / menu về cả thư mục, ảnh đang xem giữ nguyên | | |

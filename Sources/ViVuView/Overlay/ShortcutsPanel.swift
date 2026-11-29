@@ -51,6 +51,7 @@ enum ShortcutTable {
         return [
             Group(id: "browse", title: String(localized: "shortcuts.group.browse", defaultValue: "Browsing"), rows: [
                 row(.next, gestures: [swipe]), row(.previous, gestures: [swipe]), row(.first), row(.last),
+                row(.filter), row(.clearFilter),
             ]),
             Group(id: "zoom", title: String(localized: "shortcuts.group.zoom", defaultValue: "Zoom and move"), rows: [
                 row(.zoomIn, gestures: [String(localized: "shortcuts.gesture.pinchOut", defaultValue: "pinch out"), wheel]),
@@ -95,6 +96,7 @@ enum ShortcutTable {
                 fixed("gBack", String(localized: "shortcuts.gallery.back", defaultValue: "Back to the current image"), ["Esc", "G"]),
                 fixed("gSize", String(localized: "shortcuts.gallery.cellSize", defaultValue: "Cell size"), ["+", "−", "⌘+", "⌘−"], gestures: [String(localized: "shortcuts.gesture.pinch", defaultValue: "pinch")]),
                 fixed("gType", String(localized: "shortcuts.gallery.typeToJump", defaultValue: "Jump to file by name"), ["A…Z"]),
+                fixed("gFilterEsc", String(localized: "shortcuts.gallery.filterEsc", defaultValue: "In the filter field: clear it, then close it"), ["Esc"]),
             ]),
         ]
     }
