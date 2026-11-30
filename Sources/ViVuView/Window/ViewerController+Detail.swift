@@ -247,6 +247,44 @@ extension ViewerController {
         return nil
     }
 
+    // MARK: Loading spinner
+
+    /// The user is waiting for pixels (docs/UI_SPEC.md §11): the picture itself is loading, or the view is zoomed in
+    /// past what is sharp and the sharper version is still being made (the full-resolution pyramid, a full decode, the
+    /// tile under the middle of the view). Fit, a huge picture is already sharp while its full resolution builds.
+    var isWaitingForPixels: Bool {
+        guard !galleryOpen else { return false }
+        if isLoading { return true }
+        guard let meta, texture != nil else { return false }
+        let vp = effectiveViewport
+        let size = meta.orientedSize
+        var middle = vp.imagePoint(CGPoint(x: viewSize.width / 2, y: viewSize.height / 2), view: viewSize)
+        middle.x = min(max(middle.x, 0), Double(max(0, size.width - 1)))
+        middle.y = min(max(middle.y, 0), Double(max(0, size.height - 1)))
+        let vector = detail.vector
+        if vector.active {
+            // The page is being loaded and laid out by WebKit (a second or two for a big diagram).
+            guard let grid = vector.grid else { return !vector.unavailable && (vector.gridTicket != nil || vector.gridTask != nil) }
+            guard vector.isBusy else { return false }
+            let level = grid.level(scale: vp.scale)
+            let point = PixelRect(x: Int(middle.x), y: Int(middle.y), width: 1, height: 1)
+            guard let key = grid.keys(level: level, visible: grid.visible(point), center: .zero).first else { return false }
+            let kids = grid.children(key)
+            return !detail.tiles.contains(key) && !(!kids.isEmpty && kids.allSatisfy { detail.tiles.contains($0) })
+        }
+        guard needsDetail else { return false }
+        if detail.isBuilding { return true }
+        guard let source = detail.source, !detail.pending.isEmpty else { return false }
+        let level = TilePlanner.level(scale: vp.scale, maxLevel: source.maxLevel)
+        let span = Double(TilePlanner.tileSize << level)
+        return !detail.tiles.contains(TileKey(level: level, col: Int(middle.x / span), row: Int(middle.y / span)))
+    }
+
+    /// `restart`: another image just became current.
+    func updateLoadingSpinner(restart: Bool = false) {
+        loadingSpinner.update(waiting: isWaitingForPixels, restart: restart)
+    }
+
     /// The TIFF reader behind the current image, if any.
     var tiffSource: TIFFRegionSource? {
         let source = detail.source ?? currentURL.flatMap { nav.slots[$0]?.source }

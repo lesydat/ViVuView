@@ -80,8 +80,10 @@ public enum ImageTier: Equatable, Sendable {
 
     public static func classify(_ size: PixelSize, maxTextureSide: Int, physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory) -> ImageTier {
         if size.megapixels <= Tuning.singleTextureMegapixels && size.longSide <= maxTextureSide { return .single }
+        // The image's own BGRA bytes against the budget, as the spec says (≈500 MP on 16 GB); the coarser levels add
+        // a third on top. Counting them too capped the tier at 400 MP, and a 494 MP PNG was shown at half resolution.
         let budget = Double(physicalMemory) / Tuning.pyramidMemoryDivisor
-        let bytes = Double(size.area) * 4 * 4 / 3
+        let bytes = Double(size.area) * 4
         if bytes <= budget { return .ramPyramid }
         for f in [2, 4, 8, 16] where bytes / Double(f * f) <= budget { return .subsampled(factor: f) }
         return .subsampled(factor: 32)

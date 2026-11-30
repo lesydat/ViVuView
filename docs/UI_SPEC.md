@@ -349,8 +349,12 @@ Chọn những loại file mà bấm đúp trong Finder sẽ mở bằng ViVuVie
 ## 11. Trạng thái đặc biệt
 
 - **Chưa mở ảnh:** cửa sổ 480×320pt nền đen giữa màn hình, dòng chữ "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở". Nhấn đúp vào cửa sổ trống mở hộp chọn file (như ⌘O).
-- **Đang nạp, chưa có hình nào:** giữ ảnh cũ; status bar ghi tên file mới + `đang nạp…`. Nếu quá 300ms: vòng tiến độ nhỏ ở giữa.
-- **Ảnh khổng lồ đang dựng:** ảnh mờ hiện trước; vạch tiến độ 2pt ở mép dưới ảnh; vùng đang zoom nét dần từng mảng.
+- **Đang nạp, chưa có hình nào:** giữ ảnh cũ; status bar ghi tên file mới + `đang nạp…`. Nếu quá 300ms: vòng xoay ở giữa (dưới).
+- **Vòng xoay ở giữa** (giữa vùng ảnh, trên một ô kính bo góc 44pt như nhãn zoom, 8 nan trắng mờ dần quay từng nan; vòng xoay hệ thống màu xám nhạt, khó thấy trên ảnh sáng). Hiện khi người dùng đang chờ điểm ảnh quá 300ms:
+  - ảnh đang xem chưa nạp xong (`đang nạp…`), dù đang thấy ảnh cũ, thumbnail mờ hay cửa sổ trống. Đổi ảnh thì 300ms tính lại từ đầu, nên giữ phím lướt qua ảnh chưa nạp không làm vòng xoay nháy;
+  - đã zoom quá độ nét đang có mà bản nét hơn chưa xong: pyramid đủ độ phân giải (`đang nạp chi tiết…`), decode đầy đủ, ô ở giữa màn hình (ảnh khổng lồ, SVG). Đang vừa cửa sổ thì ảnh đã nét, không hiện dù chi tiết đang dựng ngầm. Kéo ảnh mà chỉ mép chưa nét thì không hiện.
+  - Không hiện khi mở Gallery. Hết chờ thì mờ đi.
+- **Ảnh khổng lồ đang dựng:** ảnh mờ hiện trước; vạch tiến độ 2pt ở mép dưới ảnh (chưa làm: ImageIO không báo tiến độ decode); zoom vào khi bản đủ độ phân giải chưa xong thì có vòng xoay ở giữa; vùng đang zoom nét dần từng mảng.
 - **File lỗi / không hỗ trợ:** biểu tượng cảnh báo + tên file + lý do ngắn; vẫn chuyển ảnh bình thường. Lý do (kể cả chi tiết trong "tệp hỏng (…)" từ bộ đọc TIFF/PSB/ImageIO) và hộp thoại không có GPU Metal đều được dịch như mọi chuỗi khác; chỉ thông báo lỗi hệ thống (`strerror`) giữ nguyên như hệ điều hành trả về.
 - **Thư mục chỉ có 1 ảnh:** vuốt/phím chuyển ảnh làm ảnh nhún nhẹ rồi về chỗ cũ.
 - **Hết thư mục** (khi không quay vòng): cùng hiệu ứng nhún.

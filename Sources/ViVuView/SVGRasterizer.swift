@@ -22,8 +22,15 @@ enum SVGRasterizer {
             // The whole document at the scale that makes `region` fill the pixels, placed so that only `region`
             // lands inside them (the bitmap clips the rest): still vectors, sharp at any zoom. y goes up here.
             let whole = NSSize(width: Double(size.width) / region.width, height: Double(size.height) / region.height)
-            image.draw(in: NSRect(x: -region.minX * whole.width, y: -(1 - region.maxY) * whole.height, width: whole.width, height: whole.height),
-                       from: .zero, operation: .sourceOver, fraction: 1)
+            let rect = NSRect(x: -region.minX * whole.width, y: -(1 - region.maxY) * whole.height, width: whole.width, height: whole.height)
+            // The SVG representation draws its vectors straight into the bitmap. NSImage itself first renders the whole
+            // document at the drawn size into a cache of its own, then cuts it: a 2048 px tile at 1550% of a small file
+            // took 1.2 s and the app grew to 7 GB; this way 14–19 ms (docs/TECH_SPEC.md §4.5).
+            if let rep = image.bestRepresentation(for: rect, context: graphics, hints: nil) {
+                rep.draw(in: rect)
+            } else {
+                image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+            }
             NSGraphicsContext.restoreGraphicsState()
             return pixels
         }))

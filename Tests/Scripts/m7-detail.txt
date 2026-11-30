@@ -6,12 +6,15 @@ open build/fixtures/m7/huge-72mp.jpg
 expect-loaded
 wait 3000
 expect detail=tiles(
+# Nothing left to wait for: no spinner (docs/UI_SPEC.md §11).
+expect spinner=false
 key 0
 wait 1500
 expect zoom=100%
 key right
 key down
 wait 1000
+expect spinner=false
 snapshot build/smoke/m7-tiles.png
 print
 open build/fixtures/m7b/mid-20mp.png

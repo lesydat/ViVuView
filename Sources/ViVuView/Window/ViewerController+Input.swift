@@ -200,6 +200,9 @@ extension ViewerController {
         metalView.frame = CGRect(x: 0, y: inset, width: b.width, height: b.height - inset)
         statusBar.frame = CGRect(x: 0, y: inset, width: b.width, height: StatusBar.height)
         zoomBadge.frame = CGRect(x: b.width - 12 - zoomBadge.width, y: inset + StatusBar.height + 8, width: zoomBadge.width, height: 26)
+        let side = LoadingSpinner.side
+        loadingSpinner.frame = CGRect(x: (metalView.frame.midX - side / 2).rounded(), y: (metalView.frame.midY - side / 2).rounded(),
+                                      width: side, height: side)
     }
 }
 

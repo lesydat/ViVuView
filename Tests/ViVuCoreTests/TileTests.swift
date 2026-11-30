@@ -65,5 +65,12 @@ import Testing
         #expect(ImageTier.classify(PixelSize(width: 17000, height: 3000), maxTextureSide: 16384, physicalMemory: 16 * gib) == .ramPyramid)
         #expect(ImageTier.classify(PixelSize(width: 60000, height: 40000), maxTextureSide: 16384, physicalMemory: 16 * gib)
                 == .subsampled(factor: 4))
+        // A 494 MP diagram: its 1.97 GB of BGRA fit 16 GB / 8 (the pyramid's coarser levels are not counted);
+        // on 8 GB it is decoded at half size.
+        let diagram = PixelSize(width: 18310, height: 26963)
+        #expect(ImageTier.classify(diagram, maxTextureSide: 16384, physicalMemory: 16 * gib) == .ramPyramid)
+        #expect(ImageTier.classify(diagram, maxTextureSide: 16384, physicalMemory: 8 * gib) == .subsampled(factor: 2))
+        #expect(ImageTier.classify(PixelSize(width: 24000, height: 24000), maxTextureSide: 16384, physicalMemory: 16 * gib)
+                == .subsampled(factor: 2))
     }
 }

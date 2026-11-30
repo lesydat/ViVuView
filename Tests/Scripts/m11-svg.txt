@@ -21,6 +21,7 @@ key +
 key +
 wait 2500
 expect +tiles(
+expect spinner=false
 snapshot build/smoke/m11-svg-zoom.png
 key cmd+left
 expect-loaded
@@ -58,4 +59,5 @@ key +
 key +
 wait 2500
 expect +tiles(
+expect spinner=false
 quit

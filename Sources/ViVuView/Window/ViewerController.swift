@@ -26,6 +26,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
     let titleBar: TitleBarOverlay
     let statusBar: StatusBar
     let zoomBadge: ZoomBadge
+    /// In the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11).
+    let loadingSpinner: LoadingSpinner
 
     // Current image
     var currentURL: URL? {
@@ -99,6 +101,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         titleBar = TitleBarOverlay(frame: NSRect(x: 0, y: 0, width: ViewerWindow.emptySize.width, height: TitleBarOverlay.minimumHeight))
         statusBar = StatusBar(frame: NSRect(x: 0, y: 0, width: ViewerWindow.emptySize.width, height: StatusBar.height))
         zoomBadge = ZoomBadge(frame: NSRect(x: 0, y: 0, width: 72, height: 26))
+        loadingSpinner = LoadingSpinner(frame: NSRect(x: 0, y: 0, width: LoadingSpinner.side, height: LoadingSpinner.side))
         thumbs = ThumbnailService(renderer: renderer, scheduler: scheduler, budgetMB: Settings.shared.effectiveThumbnailMemoryMB)
         super.init()
         thumbs.onThumbnail.append { [weak self] url in
@@ -112,6 +115,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         content.controller = self
         content.addFill(metalView)
         content.addFill(messageView)
+        content.addSubview(loadingSpinner)
         content.addSubview(titleBar)
         content.addSubview(statusBar)
         content.addSubview(zoomBadge)
@@ -122,7 +126,13 @@ final class ViewerController: NSObject, NSWindowDelegate {
         titleBar.onCommand = { [weak self] in self?.perform($0) }
         for view in [titleBar, statusBar] as [NSView] { view.alphaValue = 0; view.isHidden = true }
         messageView.message = String(localized: "viewer.emptyHint", defaultValue: "Drop an image here, double-click or press ⌘O to open")
-        metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
+        // Every frame may change what is sharp on screen (a tile arrived, the view moved): the spinner follows.
+        metalView.sceneProvider = { [weak self] size in
+            guard let self else { return [] }
+            let quads = scene(viewSize: size)
+            updateLoadingSpinner()
+            return quads
+        }
         observeSettings()
         observeGalleryColumns()
         observeBackdrop()
@@ -514,6 +524,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         if let frames = animationStatus { items.append(frames) }
         if let lastError, meta == nil { items.append(lastError) }
         statusBar.update(items: items)
+        updateLoadingSpinner()
         updateInfoModel()
     }
 
@@ -866,7 +877,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             + "names=\((gallery.layout?.caption ?? 0) > 0) chip=[\(titleBar.filter ?? "")] "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") stripCentered=\(filmstripVisible ? "\(strip.panel?.isCenteredOnCurrent == true)" : "-") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
-            + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] shortcuts=\(ShortcutsPanel.shared.isShown)"
+            + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] spinner=\(loadingSpinner.isShown) shortcuts=\(ShortcutsPanel.shared.isShown)"
     }
 
     /// The window is in the middle of the screen (scripts), within a point.

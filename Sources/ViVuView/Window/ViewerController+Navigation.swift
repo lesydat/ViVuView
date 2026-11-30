@@ -234,6 +234,8 @@ extension ViewerController {
         let slot = slot(for: url)
         if slot.screen == nil, slot.thumb == nil, let thumb = thumbs.texture(for: url) { slot.thumb = thumb }   // stage 0
         isLoading = !slot.isDone
+        // A new wait: the spinner's delay starts again (docs/UI_SPEC.md §11).
+        updateLoadingSpinner(restart: true)
         if let best = slot.best {
             nav.shownURL = url
             showDecoded(best, url: url, isNewImage: true)

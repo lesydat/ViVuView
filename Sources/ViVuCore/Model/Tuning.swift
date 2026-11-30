@@ -10,7 +10,8 @@ public enum Tuning {
 
     /// Up to this size (and the GPU's texture limit) an image is one texture (tier S).
     public static let singleTextureMegapixels = 64.0
-    /// A full-size RAM pyramid may use at most physical memory / this (tier M); beyond, subsample (tier L-B).
+    /// A full-size decode (BGRA, level 0) may use at most physical memory / this (tier M; the pyramid's coarser
+    /// levels add a third); beyond, subsample (tier L-B).
     public static let pyramidMemoryDivisor = 8.0
     /// Largest block (a tile, or a band of strips) the TIFF reader decodes per request; a file with bigger ones
     /// (typically the whole image in one strip) is not random access and goes to ImageIO.
@@ -106,6 +107,8 @@ public enum Tuning {
     public static let filmstripHideDelay = 2.0
     /// The zoom badge stays this long.
     public static let zoomBadgeDuration = 1.0
+    /// The spinner in the middle of the picture shows once a wait for pixels lasted this long (docs/UI_SPEC.md §11).
+    public static let loadingSpinnerDelay = 0.3
     /// Dark halo around the bars' white text (alpha, blur radius in points), readable over light pictures too:
     /// the first value with the bars' darkness at 0%, the second at 80%, in between linearly. Two shadows are
     /// stacked (a tight one on each text or symbol view, a wider one over all of them), both with this alpha.
