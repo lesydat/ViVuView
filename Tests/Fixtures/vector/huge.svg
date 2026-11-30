@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20000" height="30000" viewBox="0 0 200 300">
+  <!-- Declares more pixels than a GPU texture holds (like big Graphviz diagrams): still re-drawn at the zoomed
+       size, not sent down the huge-raster path (docs/TECH_SPEC.md §4.5). -->
+  <rect width="200" height="300" fill="#fdf6e3"/>
+  <circle cx="100" cy="150" r="80" fill="#268bd2"/>
+  <rect x="60" y="20" width="80" height="30" rx="6" fill="#dc322f"/>
+</svg>

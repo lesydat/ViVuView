@@ -10,7 +10,8 @@ public enum Tuning {
 
     /// Up to this size (and the GPU's texture limit) an image is one texture (tier S).
     public static let singleTextureMegapixels = 64.0
-    /// A full-size RAM pyramid may use at most physical memory / this (tier M); beyond, subsample (tier L-B).
+    /// A full-size decode (BGRA, level 0) may use at most physical memory / this (tier M; the pyramid's coarser
+    /// levels add a third); beyond, subsample (tier L-B).
     public static let pyramidMemoryDivisor = 8.0
     /// Largest block (a tile, or a band of strips) the TIFF reader decodes per request; a file with bigger ones
     /// (typically the whole image in one strip) is not random access and goes to ImageIO.
@@ -63,6 +64,37 @@ public enum Tuning {
     public static let galleryCornerRadius = 8.0
     /// Pinch in the gallery: this much magnification adds or removes one column.
     public static let galleryPinchStep = 0.2
+    /// SVG zoomed in past one drawing of the whole document (docs/TECH_SPEC.md §4.5): tiles at screen resolution
+    /// (`VectorTileGrid`). Virtual image = the renderer's page × 2^shift; the coarsest level spans this many output
+    /// px along the long side (the fit drawing's size).
+    public static let vectorMagnifyShift = 10
+    public static let vectorBaseLongSide = 5120
+    /// Tile side, output px. WebKit (6 MB diagram, 5K screen): 1024 px tiles drew a fresh 100% view in ~0.6 s (each
+    /// tile costs a few main-thread hops), 2048 px in ~0.15 s but left 0.3–0.4 s gaps while flinging fast, 1536 px
+    /// ~0.2 s with the view sharp 99–100% of a fling. CoreSVG parses the whole document for each tile, so bigger.
+    public static let vectorTileSide = 1536
+    public static let vectorTileSideCoreSVG = 2048
+    /// Tiles being drawn at once (WebKit draws one page at a time; more queued would only go stale while panning).
+    public static let vectorTilesInFlight = 2
+    /// Look-ahead while panning: tiles where the view will be this long from now come right after the visible ones.
+    /// Momentum slows with this time constant; no event for `vectorPanIdle` means the view stopped.
+    public static let vectorTileLookahead = 0.25
+    public static let vectorPanDecay = 0.3
+    public static let vectorPanIdle = 0.1
+    /// More visible tiles than this missing (a zoom or a long jump): tiles `vectorCoverLevels` levels coarser first.
+    public static let vectorCoarseFirst = 8
+    public static let vectorCoverLevels = 2
+    /// A tile that has not come back after this long is given up (drawn again only after a reset).
+    public static let vectorTileTimeout = 5.0
+    /// SVGs drawn with WebKit (docs/TECH_SPEC.md §4.5): longest wait for one picture before giving up (CoreSVG then
+    /// draws it; an 8192 px drawing of a 6 MB diagram took 18 s), and how long the web view is kept after the last
+    /// picture.
+    public static let svgWebKitTimeout = 60.0
+    public static let svgWebKitIdleRelease = 30.0
+    /// The page size (long side, CSS pixels) a WebKit-drawn SVG is laid out at once per load; every picture is then
+    /// a snapshot of part of that page at some scale. Its own size within these bounds: below, a zoomed-in region
+    /// would be a few page pixels blown up hundreds of times; above, the page gets needlessly big.
+    public static let svgLayoutSide = 4096.0...16384.0
     /// Zoom between a gallery cell and the viewer.
     public static let galleryAnimation = 0.22
     /// Animated images keep this many decoded frames ahead of the one shown.
@@ -75,6 +107,8 @@ public enum Tuning {
     public static let filmstripHideDelay = 2.0
     /// The zoom badge stays this long.
     public static let zoomBadgeDuration = 1.0
+    /// The spinner in the middle of the picture shows once a wait for pixels lasted this long (docs/UI_SPEC.md §11).
+    public static let loadingSpinnerDelay = 0.3
     /// Dark halo around the bars' white text (alpha, blur radius in points), readable over light pictures too:
     /// the first value with the bars' darkness at 0%, the second at 80%, in between linearly. Two shadows are
     /// stacked (a tight one on each text or symbol view, a wider one over all of them), both with this alpha.

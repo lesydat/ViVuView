@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let bench = BenchRunner(viewer: viewer)
             benchRunner = bench
             if let file = Self.value(after: "--bench-open", in: arguments) ?? Self.value(after: "--bench-idle", in: arguments)
-                ?? Self.value(after: "--bench-zoom", in: arguments) {
+                ?? Self.value(after: "--bench-zoom", in: arguments) ?? Self.value(after: "--bench-pan", in: arguments) {
                 viewer.open(URL(fileURLWithPath: file))
             }
             viewer.show()

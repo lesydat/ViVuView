@@ -1,8 +1,10 @@
-# SVG: drawn through NSImage, sharp at any zoom (docs/TECH_SPEC.md §4.5). The window opens centered.
+# SVG: drawn through NSImage, sharp at any zoom (docs/TECH_SPEC.md §4.5): zoomed in past one drawing of the whole
+# document (8192 px), the part on screen is drawn as tiles at screen resolution (+tiles). The window opens centered. SVGs with
+# a CSS sheet or HTML labels (styled.svg, like a Mermaid export with no declared size) are drawn by WebKit.
 open Tests/Fixtures/vector/shapes.svg
 expect-loaded
 expect size=300×200
-expect pos=2/2
+expect pos=3/4
 snapshot build/smoke/m11-svg-fit.png
 expect detail=vector(5120)
 key +
@@ -18,10 +20,44 @@ key +
 key +
 key +
 wait 2500
-expect detail=vector(8192)
+expect +tiles(
+expect spinner=false
 snapshot build/smoke/m11-svg-zoom.png
 key cmd+left
 expect-loaded
 expect image=logo.svg
 snapshot build/smoke/m11-svg-logo.png
+key end
+expect-loaded
+expect image=styled.svg
+expect size=240×160
+snapshot build/smoke/m11-svg-styled.png
+key +
+key +
+key +
+key +
+key +
+key +
+key +
+key +
+key +
+key +
+key +
+key +
+wait 3000
+expect +tiles(
+snapshot build/smoke/m11-svg-styled-zoom.png
+key home
+expect-loaded
+expect image=huge.svg
+expect size=20000×30000
+key +
+key +
+key +
+key +
+key +
+key +
+wait 2500
+expect +tiles(
+expect spinner=false
 quit

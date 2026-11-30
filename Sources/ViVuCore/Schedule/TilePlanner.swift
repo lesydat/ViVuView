@@ -26,7 +26,7 @@ public enum TilePlanner {
     }
 
     /// Level-0 rect covered by a tile (clipped to the image).
-    public static func rect(of tile: TileKey, imageSize: PixelSize) -> PixelRect {
+    public static func rect(of tile: TileKey, imageSize: PixelSize, tileSize: Int = tileSize) -> PixelRect {
         let span = tileSize << tile.level
         return PixelRect(x: tile.col * span, y: tile.row * span, width: span, height: span)
             .intersection(PixelRect(size: imageSize))
@@ -44,7 +44,8 @@ public enum TilePlanner {
     }
 
     /// Tiles at `level` covering `visible` (+ `ring` tiles around it), nearest to `center` first.
-    public static func tiles(level: Int, visible: PixelRect, imageSize: PixelSize, ring: Int = 0, center: CGPoint) -> [TileKey] {
+    public static func tiles(level: Int, visible: PixelRect, imageSize: PixelSize, ring: Int = 0, center: CGPoint,
+                             tileSize: Int = tileSize) -> [TileKey] {
         guard !visible.isEmpty else { return [] }
         let span = tileSize << level
         let cols = (imageSize.width + span - 1) / span, rows = (imageSize.height + span - 1) / span
@@ -63,8 +64,8 @@ public enum TilePlanner {
     /// Level-0 rect to read for a tile, grown by one level pixel on each side so neighbouring tiles share
     /// their edge pixels and linear filtering shows no seams. Returns the read rect and the uv rect (0…1)
     /// of the tile itself inside it.
-    public static func paddedRead(of tile: TileKey, imageSize: PixelSize) -> (read: PixelRect, uv: CGRect) {
-        let core = rect(of: tile, imageSize: imageSize)
+    public static func paddedRead(of tile: TileKey, imageSize: PixelSize, tileSize: Int = tileSize) -> (read: PixelRect, uv: CGRect) {
+        let core = rect(of: tile, imageSize: imageSize, tileSize: tileSize)
         let pad = 1 << tile.level
         let read = PixelRect(x: core.x - pad, y: core.y - pad, width: core.width + 2 * pad, height: core.height + 2 * pad)
             .intersection(PixelRect(size: imageSize))

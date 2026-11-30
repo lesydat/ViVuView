@@ -26,9 +26,14 @@ final class ViewerController: NSObject, NSWindowDelegate {
     let titleBar: TitleBarOverlay
     let statusBar: StatusBar
     let zoomBadge: ZoomBadge
+    /// In the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11).
+    let loadingSpinner: LoadingSpinner
 
     // Current image
-    var currentURL: URL?
+    var currentURL: URL? {
+        // An SVG drawn by WebKit keeps its document open while it is on screen (zooming redraws parts of it).
+        didSet { if currentURL != oldValue { WebSVGRenderer.show(currentURL) } }
+    }
     var meta: ImageMeta?
     var texture: DecodedTexture?
     var viewport = Viewport(scale: 1, center: .zero, isFit: true)
@@ -96,6 +101,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         titleBar = TitleBarOverlay(frame: NSRect(x: 0, y: 0, width: ViewerWindow.emptySize.width, height: TitleBarOverlay.minimumHeight))
         statusBar = StatusBar(frame: NSRect(x: 0, y: 0, width: ViewerWindow.emptySize.width, height: StatusBar.height))
         zoomBadge = ZoomBadge(frame: NSRect(x: 0, y: 0, width: 72, height: 26))
+        loadingSpinner = LoadingSpinner(frame: NSRect(x: 0, y: 0, width: LoadingSpinner.side, height: LoadingSpinner.side))
         thumbs = ThumbnailService(renderer: renderer, scheduler: scheduler, budgetMB: Settings.shared.effectiveThumbnailMemoryMB)
         super.init()
         thumbs.onThumbnail.append { [weak self] url in
@@ -109,6 +115,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         content.controller = self
         content.addFill(metalView)
         content.addFill(messageView)
+        content.addSubview(loadingSpinner)
         content.addSubview(titleBar)
         content.addSubview(statusBar)
         content.addSubview(zoomBadge)
@@ -119,7 +126,13 @@ final class ViewerController: NSObject, NSWindowDelegate {
         titleBar.onCommand = { [weak self] in self?.perform($0) }
         for view in [titleBar, statusBar] as [NSView] { view.alphaValue = 0; view.isHidden = true }
         messageView.message = String(localized: "viewer.emptyHint", defaultValue: "Drop an image here, double-click or press ⌘O to open")
-        metalView.sceneProvider = { [weak self] size in self?.scene(viewSize: size) ?? [] }
+        // Every frame may change what is sharp on screen (a tile arrived, the view moved): the spinner follows.
+        metalView.sceneProvider = { [weak self] size in
+            guard let self else { return [] }
+            let quads = scene(viewSize: size)
+            updateLoadingSpinner()
+            return quads
+        }
         observeSettings()
         observeGalleryColumns()
         observeBackdrop()
@@ -332,7 +345,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
         viewportChanged()
     }
 
-    func pan(by delta: CGVector) {
+    /// `momentum`: a trackpad pan after the finger lifted (it slows down on its own; SVG tiles look ahead less).
+    func pan(by delta: CGVector, momentum: Bool = false) {
+        detail.vector.momentum = momentum
         guard meta != nil, !viewport.isFit else { return }
         viewport = viewport.panned(by: delta)
         clampViewport()
@@ -509,6 +524,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         if let frames = animationStatus { items.append(frames) }
         if let lastError, meta == nil { items.append(lastError) }
         statusBar.update(items: items)
+        updateLoadingSpinner()
         updateInfoModel()
     }
 
@@ -646,6 +662,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         if infoShown { layoutInfoPanel() }
         clampViewport()
         metalView.setNeedsRender()
+        // More (or less) of the picture is on screen: tiles for it.
+        viewportChanged()
     }
 
     func windowDidEndLiveResize(_ notification: Notification) {
@@ -737,7 +755,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let size = CGSize(width: Double(meta.orientedSize.width) * vp.scale, height: Double(meta.orientedSize.height) * vp.scale)
         var center = vp.viewPoint(CGPoint(x: Double(meta.orientedSize.width) / 2, y: Double(meta.orientedSize.height) / 2), view: viewSize)
         center.x += bounceOffset
-        let nearest = vp.scale / max(texture.coverage, 0.0001) >= 4 && detail.source == nil
+        // Magnified pixels stay crisp squares for photos; a vector being re-drawn is smoothed instead.
+        let nearest = vp.scale / max(texture.coverage, 0.0001) >= 4 && detail.source == nil && !meta.isVector
         let rotation = Double(vp.quarterTurns) * .pi / 2 + fx.liveRotation
         let base = Quad.placed(texture: texture.texture, center: center, size: size, rotation: rotation, viewSize: viewSize,
                                nearest: nearest)
@@ -747,7 +766,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             checker.checker = true
             quads.append(checker)
         }
-        return quads + [base] + detailQuads(viewport: vp, viewSize: viewSize)
+        return quads + [base] + detailQuads(viewport: vp, viewSize: viewSize) + vectorTileQuads(viewport: vp, viewSize: viewSize)
     }
 
     // MARK: Script support
@@ -858,7 +877,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             + "names=\((gallery.layout?.caption ?? 0) > 0) chip=[\(titleBar.filter ?? "")] "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") stripCentered=\(filmstripVisible ? "\(strip.panel?.isCenteredOnCurrent == true)" : "-") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
-            + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] shortcuts=\(ShortcutsPanel.shared.isShown)"
+            + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] spinner=\(loadingSpinner.isShown) shortcuts=\(ShortcutsPanel.shared.isShown)"
     }
 
     /// The window is in the middle of the screen (scripts), within a point.
@@ -877,7 +896,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
     var detailDescription: String {
         if detail.source != nil { return "tiles(\(detail.tiles.count))" }
         if detail.isBuilding { return "building" }
-        if let texture, meta?.isVector == true { return "vector(\(max(texture.texture.width, texture.texture.height)))" }
+        if let texture, meta?.isVector == true {
+            return "vector(\(max(texture.texture.width, texture.texture.height)))" + (detail.vector.active ? "+tiles(\(vectorTilesShown))" : "")
+        }
         if let texture, texture.coverage >= 0.999 { return "full" }
         return "screen"
     }

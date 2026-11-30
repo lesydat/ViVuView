@@ -19,6 +19,8 @@ final class DetailState {
     var dwellTask: Task<Void, Never>?
     /// The user stayed on this image long enough: build detail as soon as its pixels are in.
     var dwelled = false
+    /// SVG zoomed in past the whole-document drawing: tiles at screen resolution (kept in `tiles`).
+    let vector = VectorTileState()
 
     init(budgetMB: Int) { tiles = TileCache(budgetBytes: budgetMB << 20) }
 
@@ -30,6 +32,7 @@ final class DetailState {
         pending.values.forEach { $0.cancel() }
         pending = [:]
         dwellTask?.cancel()
+        vector.reset()
         fullTicket = nil
         sourceTicket = nil
         source = nil
@@ -75,7 +78,9 @@ extension ViewerController {
             detail.source = own
             detail.tier = .region
         }
-        let tier = detail.tier ?? ImageTier.classify(meta.orientedSize, maxTextureSide: renderer.maxTextureSide)
+        // A vector is re-drawn at the zoomed size whatever size it declares: a diagram declaring 18880×27088 was
+        // sent down the huge-raster path (tiles from a full decode), which failed.
+        let tier = detail.tier ?? (meta.isVector ? .single : ImageTier.classify(meta.orientedSize, maxTextureSide: renderer.maxTextureSide))
         detail.tier = tier
         let needs = needsDetail
         switch tier {
@@ -98,11 +103,21 @@ extension ViewerController {
         updateStatus()
     }
 
-    /// SVG: re-drawn at the zoomed size (up to `VectorImage.maxSide`) instead of a fixed "full" decode.
+    /// SVG: re-drawn at the zoomed size (up to `VectorImage.maxSide`) instead of a fixed "full" decode; zoomed in
+    /// further, the part on screen is drawn again at screen resolution (`updateVectorTiles`, ViewerController+VectorTiles.swift).
     private func updateVectorDetail(_ url: URL, meta: ImageMeta, texture: DecodedTexture) {
         let shown = effectiveViewport.scale * Double(meta.orientedSize.longSide)
         let have = Double(max(texture.texture.width, texture.texture.height))
-        guard shown > have * Tuning.detailTrigger, have < Double(VectorImage.maxSide), detail.fullTicket == nil else { return }
+        guard shown > have * Tuning.detailTrigger else { stopVectorTiles(); return }
+        // Past what one whole drawing holds (or already there), or a big file (drawn by WebKit): tiles of what is on
+        // screen at screen resolution (ViewerController+VectorTiles.swift). A 6 MB diagram drawn whole at 8192 px
+        // took 2 s in WebKit; one 1024 px tile ~7 ms.
+        if have >= Double(VectorImage.maxSide) || shown > Double(VectorImage.maxSide) || meta.fileSize > VectorImage.largeFileBytes {
+            updateVectorTiles(url, meta: meta)
+            return
+        }
+        stopVectorTiles()
+        guard detail.fullTicket == nil else { return }
         let side = min(VectorImage.maxSide, Int(shown * 1.25))
         startFullDecode(url) {
             let (pixels, meta) = try VectorImage.render(url, longSide: side)
@@ -232,6 +247,44 @@ extension ViewerController {
         return nil
     }
 
+    // MARK: Loading spinner
+
+    /// The user is waiting for pixels (docs/UI_SPEC.md §11): the picture itself is loading, or the view is zoomed in
+    /// past what is sharp and the sharper version is still being made (the full-resolution pyramid, a full decode, the
+    /// tile under the middle of the view). Fit, a huge picture is already sharp while its full resolution builds.
+    var isWaitingForPixels: Bool {
+        guard !galleryOpen else { return false }
+        if isLoading { return true }
+        guard let meta, texture != nil else { return false }
+        let vp = effectiveViewport
+        let size = meta.orientedSize
+        var middle = vp.imagePoint(CGPoint(x: viewSize.width / 2, y: viewSize.height / 2), view: viewSize)
+        middle.x = min(max(middle.x, 0), Double(max(0, size.width - 1)))
+        middle.y = min(max(middle.y, 0), Double(max(0, size.height - 1)))
+        let vector = detail.vector
+        if vector.active {
+            // The page is being loaded and laid out by WebKit (a second or two for a big diagram).
+            guard let grid = vector.grid else { return !vector.unavailable && (vector.gridTicket != nil || vector.gridTask != nil) }
+            guard vector.isBusy else { return false }
+            let level = grid.level(scale: vp.scale)
+            let point = PixelRect(x: Int(middle.x), y: Int(middle.y), width: 1, height: 1)
+            guard let key = grid.keys(level: level, visible: grid.visible(point), center: .zero).first else { return false }
+            let kids = grid.children(key)
+            return !detail.tiles.contains(key) && !(!kids.isEmpty && kids.allSatisfy { detail.tiles.contains($0) })
+        }
+        guard needsDetail else { return false }
+        if detail.isBuilding { return true }
+        guard let source = detail.source, !detail.pending.isEmpty else { return false }
+        let level = TilePlanner.level(scale: vp.scale, maxLevel: source.maxLevel)
+        let span = Double(TilePlanner.tileSize << level)
+        return !detail.tiles.contains(TileKey(level: level, col: Int(middle.x / span), row: Int(middle.y / span)))
+    }
+
+    /// `restart`: another image just became current.
+    func updateLoadingSpinner(restart: Bool = false) {
+        loadingSpinner.update(waiting: isWaitingForPixels, restart: restart)
+    }
+
     /// The TIFF reader behind the current image, if any.
     var tiffSource: TIFFRegionSource? {
         let source = detail.source ?? currentURL.flatMap { nav.slots[$0]?.source }
@@ -259,4 +312,52 @@ extension ViewerController {
 /// Region sources are Sendable; boxing keeps the generic `submit` happy with an existential.
 struct SourceBox: Sendable {
     let source: RegionSource
+}
+
+// MARK: Measuring (bench-pan)
+
+extension ViewerController {
+    /// Share of the view (inside the picture) drawn at screen resolution or better, sampled on a 64×36 grid.
+    func vectorSharpCoverage(viewSize: CGSize) -> Double {
+        guard let meta, meta.isVector, let texture else { return 0 }
+        let vp = effectiveViewport
+        let doc = meta.orientedSize
+        if Double(max(texture.texture.width, texture.texture.height)) >= vp.scale * Double(doc.longSide) / Tuning.detailTrigger { return 1 }
+        let sharp = vectorSharpRects()
+        var inside = 0, covered = 0
+        for j in 0..<36 {
+            for i in 0..<64 {
+                let p = vp.imagePoint(CGPoint(x: (Double(i) + 0.5) / 64 * viewSize.width, y: (Double(j) + 0.5) / 36 * viewSize.height), view: viewSize)
+                guard p.x >= 0, p.y >= 0, p.x < Double(doc.width), p.y < Double(doc.height) else { continue }
+                inside += 1
+                if sharp.contains(where: { $0.contains(p) }) { covered += 1 }
+            }
+        }
+        return inside == 0 ? 1 : Double(covered) / Double(inside)
+    }
+
+    /// Document rects drawn at screen resolution for the current zoom: tiles of the wanted level (or finer).
+    func vectorSharpRects() -> [CGRect] {
+        let vector = detail.vector
+        guard vector.active, let grid = vector.grid, let meta else { return [] }
+        let vp = effectiveViewport
+        let visible = grid.visible(TilePlanner.visibleRect(viewport: vp, view: viewSize, imageSize: meta.orientedSize))
+        var rects: [CGRect] = []
+        for key in grid.keys(level: grid.level(scale: vp.scale), visible: visible, center: .zero) {
+            if detail.tiles.contains(key) { rects.append(grid.docRect(key)); continue }
+            rects += grid.children(key).filter { detail.tiles.contains($0) }.map { grid.docRect($0) }
+        }
+        return rects
+    }
+
+    /// A pan as a trackpad sends it (`momentum`: after the finger lifted).
+    func benchPan(by delta: CGVector, momentum: Bool) {
+        pan(by: delta, momentum: momentum)
+    }
+
+    var vectorBenchCounters: String {
+        let v = detail.vector
+        let copies = v.copyTimes.withLock { $0 }
+        return "tiles started \(v.started) skipped \(v.skipped) failed \(v.failedCount), draw \(BenchRunner.stats(v.drawMs)); snap \(BenchRunner.stats(v.snapMs)); place \(BenchRunner.stats(copies.map(\.place))); texture \(BenchRunner.stats(copies.map(\.texture)))"
+    }
 }

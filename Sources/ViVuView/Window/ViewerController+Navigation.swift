@@ -113,6 +113,8 @@ extension ViewerController {
                 all.append(FolderEntry(url: keep, fileSize: 0, modified: .distantPast, created: .distantPast))
             }
             guard !all.isEmpty else { folderBecameEmpty(); return }
+            // SVGs here: WebKit starts now rather than on the first one shown (docs/TECH_SPEC.md §4.5).
+            if all.contains(where: { VectorImage.isVector($0.url) }) { WebSVGRenderer.prewarm() }
             // The filter stays while files come and go; when no file matches it any more, it goes.
             var entries = nav.filter.apply(all)
             if entries.isEmpty {
@@ -232,6 +234,8 @@ extension ViewerController {
         let slot = slot(for: url)
         if slot.screen == nil, slot.thumb == nil, let thumb = thumbs.texture(for: url) { slot.thumb = thumb }   // stage 0
         isLoading = !slot.isDone
+        // A new wait: the spinner's delay starts again (docs/UI_SPEC.md §11).
+        updateLoadingSpinner(restart: true)
         if let best = slot.best {
             nav.shownURL = url
             showDecoded(best, url: url, isNewImage: true)

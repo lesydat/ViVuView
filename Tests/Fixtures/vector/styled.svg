@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <!-- Like a Mermaid export: no size, styled by a CSS sheet, an HTML label. CoreSVG fills the curve black and drops
+       the label; WebKit draws it as a browser does (docs/TECH_SPEC.md §4.5). -->
+  <style>.box{fill:#2a9d8f;stroke:none}.line{fill:none;stroke:#264653;stroke-width:6}</style>
+  <g transform="translate(20,10)">
+    <rect class="box" width="240" height="160" rx="12"/>
+    <path class="line" d="M20 140 C 80 20, 160 20, 220 140"/>
+    <foreignObject x="20" y="60" width="200" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="font: bold 24px Helvetica; color: white; text-align: center">HTML label</div></foreignObject>
+  </g>
+</svg>

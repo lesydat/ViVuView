@@ -16,11 +16,12 @@ public enum VectorImage {
     public struct Renderer: Sendable {
         /// The document's size in CSS pixels.
         public var size: @Sendable (URL) throws -> CGSize
-        /// Draws the whole document into `size` pixels (Display P3, premultiplied, transparent background).
-        public var draw: @Sendable (URL, PixelSize) throws -> PixelBuffer
+        /// Draws `region` of the document (a unit rect, origin top-left: `VectorImage.whole` is all of it) into
+        /// `size` pixels (Display P3, premultiplied, transparent background).
+        public var draw: @Sendable (URL, CGRect, PixelSize) throws -> PixelBuffer
 
         public init(size: @escaping @Sendable (URL) throws -> CGSize,
-                    draw: @escaping @Sendable (URL, PixelSize) throws -> PixelBuffer) {
+                    draw: @escaping @Sendable (URL, CGRect, PixelSize) throws -> PixelBuffer) {
             self.size = size
             self.draw = draw
         }
@@ -31,6 +32,9 @@ public enum VectorImage {
     public static func install(_ renderer: Renderer) { installed.withLock { $0 = renderer } }
 
     public static func isVector(_ url: URL) -> Bool { url.pathExtension.lowercased() == "svg" }
+
+    /// The whole document as a region.
+    public static let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
 
     private static func renderer() throws -> Renderer {
         guard let renderer = installed.withLock({ $0 }) else { throw DecodeError.unsupported }
@@ -100,7 +104,18 @@ public enum VectorImage {
         let scale = Double(min(max(longSide, 1), maxSide)) / Double(size.longSide)
         let target = PixelSize(width: max(1, Int((Double(size.width) * scale).rounded())),
                                height: max(1, Int((Double(size.height) * scale).rounded())))
-        return (try renderer().draw(url, target), meta)
+        return (try renderer().draw(url, whole, target), meta)
+    }
+
+    /// Draws part of the document, `region` as a unit rect (origin top-left), into `size` pixels: zoomed in past
+    /// what one drawing of the whole document holds, only what is on screen is drawn, at screen resolution
+    /// (docs/TECH_SPEC.md §4.5).
+    public static func renderRegion(_ url: URL, region: CGRect, size: PixelSize) throws -> PixelBuffer {
+        let region = region.intersection(whole)
+        guard !region.isEmpty, size.width > 0, size.height > 0, size.longSide <= maxSide else {
+            throw DecodeError.corrupt(String(localized: "error.emptyRegion", defaultValue: "empty read region"))
+        }
+        return try renderer().draw(url, region, size)
     }
 }
 
