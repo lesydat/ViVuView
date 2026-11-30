@@ -2,26 +2,34 @@ import AppKit
 import QuartzCore
 import ViVuCore
 
-/// Spokes fading around a circle, turning a spoke at a time like the system spinner, but white like the overlays'
-/// text: the system one is pale grey and hard to see over a light picture. Runs in Core Animation, no timer; standing
-/// still it still looks like a spinner.
+/// A white arc that turns steadily while it grows and shrinks (it lengthens at the head, then the tail catches up),
+/// with a dark halo like the overlays' text, so it shows over any picture with nothing behind it: the system
+/// spinner is pale grey and hard to see over a light picture. Runs in Core Animation, no timer; standing still it is
+/// an open ring.
 @MainActor
 final class Spinner: NSView {
-    private static let spokes = 8
-    private static let period: CFTimeInterval = 0.8
-    private let replicator = CAReplicatorLayer()
-    private let spoke = CALayer()
+    private static let turnPeriod: CFTimeInterval = 1.6
+    private static let stretchPeriod: CFTimeInterval = 1.4
+    private let halo = CALayer()
+    private let arc = CAShapeLayer()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        // Each next spoke counter-clockwise (y-up) and fainter: the trail behind the brightest as it turns clockwise.
-        replicator.instanceCount = Self.spokes
-        replicator.instanceTransform = CATransform3DMakeRotation(2 * .pi / CGFloat(Self.spokes), 0, 0, 1)
-        replicator.instanceAlphaOffset = -0.75 / Float(Self.spokes)
-        spoke.backgroundColor = NSColor(white: 1, alpha: 0.95).cgColor
-        replicator.addSublayer(spoke)
-        layer?.addSublayer(replicator)
+        // Two shadows like the bars' text at 0% darkness: a tight one on the arc and a wider one around it, which
+        // darkens the edge twice (one alone was too faint over white).
+        for (shadowed, radius) in [(halo as CALayer, Tuning.barTextShadowRadiusLight), (arc, Tuning.barTextShadowInnerRadius)] {
+            shadowed.shadowColor = NSColor.black.cgColor
+            shadowed.shadowOpacity = Float(Tuning.barTextShadowOpacityLight)
+            shadowed.shadowRadius = radius
+            shadowed.shadowOffset = .zero
+        }
+        arc.fillColor = nil
+        arc.strokeColor = NSColor(white: 1, alpha: 0.95).cgColor
+        arc.lineCap = .round
+        arc.strokeEnd = 0.75
+        halo.addSublayer(arc)
+        layer?.addSublayer(halo)
     }
 
     @available(*, unavailable)
@@ -30,39 +38,59 @@ final class Spinner: NSView {
     override func layout() {
         super.layout()
         let side = min(bounds.width, bounds.height)
-        let width = max(1.5, side / 8), length = side * 0.3
-        // Sublayers of a view animate geometry changes by default: the spokes would grow in on first show.
+        let width = max(1.5, side * 0.1)
+        // Sublayers of a view animate geometry changes by default: the arc would grow in on first show.
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
-        replicator.frame = bounds
-        spoke.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY + side / 2 - length, width: width, height: length)
-        spoke.cornerRadius = width / 2
+        halo.frame = bounds
+        arc.frame = bounds
+        arc.lineWidth = width
+        // From the top, clockwise (y goes up here), the way it turns.
+        let path = CGMutablePath()
+        path.addArc(center: CGPoint(x: bounds.width / 2, y: bounds.height / 2), radius: (side - width) / 2 - 0.5,
+                    startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi, clockwise: true)
+        arc.path = path
     }
 
     func start() {
-        guard replicator.animation(forKey: "turn") == nil else { return }
-        let n = Self.spokes
-        let turn = CAKeyframeAnimation(keyPath: "transform.rotation.z")
-        turn.values = (0..<n).map { -2 * Double.pi * Double($0) / Double(n) }
-        turn.keyTimes = (0...n).map { NSNumber(value: Double($0) / Double(n)) }
-        turn.calculationMode = .discrete
-        turn.duration = Self.period
+        guard arc.animation(forKey: "turn") == nil else { return }
+        let turn = CABasicAnimation(keyPath: "transform.rotation.z")
+        turn.fromValue = 0
+        turn.toValue = -2 * Double.pi
+        turn.duration = Self.turnPeriod
         turn.repeatCount = .infinity
-        replicator.add(turn, forKey: "turn")
+        arc.add(turn, forKey: "turn")
+        // First half the head runs ahead to almost a full ring, second half the tail catches up; the cycle ends where
+        // it began (a dot at the top of the path), so it repeats without a jump.
+        let ease = CAMediaTimingFunction(name: .easeInEaseOut)
+        let times: [NSNumber] = [0, 0.5, 1]
+        let head = CAKeyframeAnimation(keyPath: "strokeEnd")
+        head.values = [0.02, 1, 1]
+        let tail = CAKeyframeAnimation(keyPath: "strokeStart")
+        tail.values = [0, 0.28, 0.99]
+        for part in [head, tail] {
+            part.keyTimes = times
+            part.timingFunctions = [ease, ease]
+        }
+        let stretch = CAAnimationGroup()
+        stretch.animations = [head, tail]
+        stretch.duration = Self.stretchPeriod
+        stretch.repeatCount = .infinity
+        arc.add(stretch, forKey: "stretch")
     }
 
     func stop() {
-        replicator.removeAnimation(forKey: "turn")
+        arc.removeAllAnimations()
     }
 }
 
-/// The spinner in the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11): on a small glass
-/// tile like the zoom badge, so it shows over any picture. It appears only once the wait lasted
+/// The spinner in the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11): the arc alone, its
+/// halo keeps it visible over any picture. It appears only once the wait lasted
 /// `Tuning.loadingSpinnerDelay`, so quick decodes do not flash it.
 @MainActor
 final class LoadingSpinner: NSView {
-    static let side: CGFloat = 44
+    static let side: CGFloat = 40
     private let spinner = Spinner()
     private var showTask: Task<Void, Never>?
     private(set) var waiting = false
@@ -71,13 +99,9 @@ final class LoadingSpinner: NSView {
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        let holder = TextShadowHolder()
+        // Room around the arc for its halo.
         spinner.frame = CGRect(x: (Self.side - 22) / 2, y: (Self.side - 22) / 2, width: 22, height: 22)
-        holder.addSubview(spinner)
-        let background = OverlayBackground.make(content: holder, cornerRadius: 12)
-        background.frame = bounds
-        background.autoresizingMask = [.width, .height]
-        addSubview(background)
+        addSubview(spinner)
         setAccessibilityElement(true)
         setAccessibilityRole(.progressIndicator)
         setAccessibilityLabel(String(localized: "status.loading", defaultValue: "loading…"))
