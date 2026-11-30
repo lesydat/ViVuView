@@ -94,7 +94,7 @@ extension ViewerController {
             if handleTrackpadScroll(event) { return }
             guard isZoomed else { return }
             let scale = metalView.backingScale
-            pan(by: CGVector(dx: event.scrollingDeltaX * scale, dy: event.scrollingDeltaY * scale))
+            pan(by: CGVector(dx: event.scrollingDeltaX * scale, dy: event.scrollingDeltaY * scale), momentum: event.momentumPhase != [])
         } else if isZoomed {
             // Mouse wheel: scrolls the picture (⇧ for sideways); ⌘ + wheel zooms (above). At fit there is
             // nothing to scroll (docs/UI_SPEC.md §5).

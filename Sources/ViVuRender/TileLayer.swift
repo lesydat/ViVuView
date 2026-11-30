@@ -24,11 +24,13 @@ public struct TileCache {
     public func peek(_ key: TileKey) -> TileTexture? { lru.peek(key) }
     public func contains(_ key: TileKey) -> Bool { lru.contains(key) }
     public mutating func put(_ tile: TileTexture, for key: TileKey) {
-        lru.insert(tile, for: key, cost: tile.texture.width * tile.texture.height * 4)
+        // Mipmapped tiles (SVG) cost a third more.
+        lru.insert(tile, for: key, cost: tile.texture.estimatedBytes)
     }
     public mutating func removeAll() { lru.removeAll() }
     public mutating func setBudget(_ bytes: Int) { lru.setBudget(bytes) }
     public var bytes: Int { lru.totalCost }
+    public var budget: Int { lru.budget }
     public var count: Int { lru.count }
 }
 

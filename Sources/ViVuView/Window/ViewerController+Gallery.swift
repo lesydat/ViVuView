@@ -31,6 +31,8 @@ final class GalleryState {
     var animation: (start: CFTimeInterval, entering: Bool, index: Int, from: CGRect, to: CGRect, done: () -> Void)?
     var pinchAccumulated = 0.0
     var header: GalleryHeader?
+    /// Content size the window is about to grow to while the gallery opens (the grid is laid out for it first).
+    var upcomingViewSize: CGSize?
 }
 
 extension ViewerController {
@@ -40,7 +42,7 @@ extension ViewerController {
     var galleryOpen: Bool { gallery.isOpen }
 
     /// Content area width/height in points.
-    private var galleryViewSize: CGSize { content.bounds.size }
+    private var galleryViewSize: CGSize { gallery.upcomingViewSize ?? content.bounds.size }
 
     /// The grid starts under the bar, and under the filter field while it is shown.
     var galleryTopInset: Double { galleryHeaderHeight + (gallery.filterShown ? GalleryFilterField.rowHeight : 0) }
@@ -122,19 +124,28 @@ extension ViewerController {
         // The panel steps aside for the grid; I shows it over the grid (docs/UI_SPEC.md §9).
         infoPanelState.shownInGallery = false
         defer { layoutInfoPanel() }
-        if !isFullScreen {
-            gallery.savedFrame = window.frame
-            let full = (window.screen ?? NSScreen.main)?.visibleFrame ?? window.frame
-            window.setFrame(full, display: true, animate: false)
-        }
+        // The grid and the zoom are set up for the size the window grows to before it grows: the frame drawn with
+        // the resize is then the zoom's first one (the picture where it was), not a black frame or the last grid.
+        let full = isFullScreen ? nil : ((window.screen ?? NSScreen.main)?.visibleFrame ?? window.frame)
+        let content = full.map { window.contentRect(forFrameRect: $0) }
+        gallery.upcomingViewSize = content?.size
+        defer { gallery.upcomingViewSize = nil }
         // A filtered viewer opens the gallery with its filter in the field (docs/UI_SPEC.md §8).
         showFilterField(nav.filter.isActive, rebuild: false)
         rebuildGalleryLayout()
         guard let layout = gallery.layout else { return }
         gallery.scroll = layout.clampScroll(Double(layout.frames[index].midY) - galleryViewSize.height / 2, height: galleryViewSize.height)
         updateGalleryHeader()
-        let from = fromScreen.map(viewRect(fromScreen:)) ?? cellRectInView(index)
+        // Where the picture is on screen, in the grown window's coordinates (y down).
+        let from = fromScreen.map { screen in
+            content.map { CGRect(x: screen.minX - $0.minX, y: $0.maxY - screen.maxY, width: screen.width, height: screen.height) }
+                ?? viewRect(fromScreen: screen)
+        } ?? cellRectInView(index)
         startGalleryAnimation(entering: true, index: index, from: from, to: cellRectInView(index)) {}
+        if let full {
+            gallery.savedFrame = window.frame
+            window.setFrame(full, display: true, animate: false)
+        }
     }
 
     /// Leaves the gallery showing image `index` (the selected cell zooms up into the viewer).
@@ -228,8 +239,14 @@ extension ViewerController {
         metalView.animationStep = { [weak self] now in
             guard let self, let a = gallery.animation else { return false }
             if now - a.start >= Tuning.galleryAnimation {
-                gallery.animation = nil
-                DispatchQueue.main.async { [weak self] in a.done(); self?.runPendingEscape() }
+                // The animation stays (drawn at its end) until `done` runs: cleared here, the frame drawn in between
+                // showed the whole grid again for a moment at the end of closing.
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    if gallery.animation?.start == a.start { gallery.animation = nil }
+                    a.done()
+                    runPendingEscape()
+                }
                 return false
             }
             return true

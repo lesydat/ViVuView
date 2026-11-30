@@ -113,6 +113,8 @@ extension ViewerController {
                 all.append(FolderEntry(url: keep, fileSize: 0, modified: .distantPast, created: .distantPast))
             }
             guard !all.isEmpty else { folderBecameEmpty(); return }
+            // SVGs here: WebKit starts now rather than on the first one shown (docs/TECH_SPEC.md §4.5).
+            if all.contains(where: { VectorImage.isVector($0.url) }) { WebSVGRenderer.prewarm() }
             // The filter stays while files come and go; when no file matches it any more, it goes.
             var entries = nav.filter.apply(all)
             if entries.isEmpty {

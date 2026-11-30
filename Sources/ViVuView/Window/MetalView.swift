@@ -21,6 +21,8 @@ final class MetalView: NSView {
 
     private var metalLayer: CAMetalLayer { layer as! CAMetalLayer }
     private var renderScheduled = false
+    /// When the last frame was rendered: requests within one display refresh of it wait for the next one.
+    private var lastRender: CFTimeInterval = 0
     private var animationTimer: Timer?
 
     /// Transparent views (the transition overlay, the main view on the translucent background) clear to
@@ -94,13 +96,24 @@ final class MetalView: NSView {
         if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
     }
 
+    /// At most one frame per display refresh: a request right after a frame waits for the next refresh. Rendering
+    /// faster than the screen shows frames makes `nextDrawable` block the main thread until one is free (panning a
+    /// tiled SVG, a frame per scroll event plus one per arriving tile, kept the main thread waiting there 44% of the
+    /// time, which delayed everything else on it by a frame).
     func setNeedsRender() {
         guard !renderScheduled else { return }
         renderScheduled = true
-        DispatchQueue.main.async { [weak self] in
+        let refresh = 1.0 / Double(max(60, window?.screen?.maximumFramesPerSecond ?? 60))
+        let wait = lastRender + refresh * 0.9 - CACurrentMediaTime()
+        let render: @MainActor () -> Void = { [weak self] in
             guard let self else { return }
             renderScheduled = false
             renderNow(synchronously: false)
+        }
+        if wait > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { MainActor.assumeIsolated(render) }
+        } else {
+            DispatchQueue.main.async { MainActor.assumeIsolated(render) }
         }
     }
 
@@ -111,6 +124,7 @@ final class MetalView: NSView {
         guard size.width >= 1, size.height >= 1 else { return }
         metalLayer.presentsWithTransaction = synchronously
         guard let drawable = metalLayer.nextDrawable() else { return }
+        lastRender = CACurrentMediaTime()
         frameNumber += 1
         let frame = frameNumber
         renderer.encode(provider(size), into: buffer, target: drawable.texture, clear: clearColor)

@@ -29,6 +29,7 @@ Scripts/strings.sh               # cập nhật Resources/Localizable.xcstrings 
 swift run vivu-bench <lệnh>      # đo decode không cần cửa sổ
 build/ViVuView.app/Contents/MacOS/ViVuView --bench-navigate <thư mục> [--count N]   # đo chuyển ảnh trong app thật
 build/ViVuView.app/Contents/MacOS/ViVuView --bench-open <file> | --bench-idle <file> | --bench-zoom <ảnh lớn>
+build/ViVuView.app/Contents/MacOS/ViVuView --bench-pan <file svg> [--zoom pct] [--speed pt/s] [--repeat N]   # SVG phóng to: kéo có quán tính, phần nét lúc di chuyển, thời gian tới khi nét
 ```
 
 Mỗi mốc phải qua `Scripts/check.sh` (test + bundle universal + mọi kịch bản trong `Tests/Scripts/` trên cả arm64 và x86_64 qua Rosetta, chạy với giao diện tiếng Việt; thêm `Tests/Scripts/lang/` kiểm ngôn ngữ); xem lại ảnh snapshot trong `build/smoke/`; ghi số đo vào `docs/BENCH.md`.

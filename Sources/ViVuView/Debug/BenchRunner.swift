@@ -8,6 +8,9 @@ import ViVuCore
 ///   --bench-navigate <folder> [--count N]   browse the folder in three rhythms, print p50/p95/max
 ///   --bench-open <file>                     time from process start to first and to sharp frame
 ///   --bench-idle <file>                     CPU use while showing a still image for 10 s
+///   --bench-pan <file> [--zoom pct] [--speed pt/s] [--repeat N]
+///                                           SVG zoomed in: trackpad-like pans with momentum, how much of the view is
+///                                           sharp during the motion and how long until all of it is after it
 @MainActor
 final class BenchRunner {
     private let viewer: ViewerController
@@ -16,6 +19,8 @@ final class BenchRunner {
     private var results: [UUID: CFTimeInterval] = [:]
     /// First presentation of each image (any stage, sharp), for --bench-open.
     private var firstSeen: [URL: (any: CFTimeInterval?, sharp: CFTimeInterval?)] = [:]
+    /// --bench-pan: share of the view drawn sharp in each rendered frame, with its time.
+    private var coverageProbe: [(time: CFTimeInterval, coverage: Double)]?
 
     init(viewer: ViewerController) {
         self.viewer = viewer
@@ -25,7 +30,11 @@ final class BenchRunner {
             let url = viewer.nav.shownURL
             let sharp = url.flatMap { viewer.nav.slots[$0]?.screen?.texture } === viewer.texture?.texture && viewer.texture != nil
             self?.frames[viewer.metalView.frameNumber] = (url, sharp)
-            return original?(size) ?? []
+            let quads = original?(size) ?? []
+            if self?.coverageProbe != nil {
+                self?.coverageProbe?.append((CACurrentMediaTime(), viewer.vectorSharpCoverage(viewSize: size)))
+            }
+            return quads
         }
         viewer.metalView.onPresented = { [weak self] frame, time in self?.presented(frame: frame, time: time) }
     }
@@ -87,6 +96,11 @@ final class BenchRunner {
             await zoomTiming(URL(fileURLWithPath: file))
         } else if let file = AppDelegate.value(after: "--bench-idle", in: arguments) {
             await idle(URL(fileURLWithPath: file))
+        } else if let file = AppDelegate.value(after: "--bench-pan", in: arguments) {
+            await panTiming(URL(fileURLWithPath: file),
+                            zoomPercent: AppDelegate.value(after: "--zoom", in: arguments).flatMap(Double.init) ?? 100,
+                            speed: AppDelegate.value(after: "--speed", in: arguments).flatMap(Double.init) ?? 1200,
+                            repeats: AppDelegate.value(after: "--repeat", in: arguments).flatMap(Int.init) ?? 3)
         }
         NSApp.terminate(nil)
     }
@@ -187,6 +201,76 @@ final class BenchRunner {
               + "footprint \(MemoryFootprint.megabytes(MemoryFootprint.current()))")
     }
 
+    /// SVG panned like a trackpad fling: 15 events at `speed` points/s, then momentum events shrinking by 8% each,
+    /// all at 60 Hz. Prints how much of the view was sharp while it moved and how long until all of it was.
+    private func panTiming(_ url: URL, zoomPercent: Double, speed: Double, repeats: Int) async {
+        await viewer.waitForLoad()
+        guard viewer.meta?.isVector == true else { print("bench-pan: not an SVG"); return }
+        let probe = { [weak self] () -> [(time: CFTimeInterval, coverage: Double)] in self?.coverageProbe ?? [] }
+        func coverageNow() -> Double { viewer.vectorSharpCoverage(viewSize: viewer.viewSize) }
+        /// Waits until the view is fully sharp; returns when, or nil after `timeout` s.
+        func settle(timeout: Double = 15) async -> CFTimeInterval? {
+            let deadline = CACurrentMediaTime() + timeout
+            while CACurrentMediaTime() < deadline {
+                try? await Task.sleep(for: .milliseconds(4))
+                if coverageNow() >= 0.999 { return CACurrentMediaTime() }
+            }
+            return nil
+        }
+        try? await Task.sleep(for: .milliseconds(300))
+        let z0 = CACurrentMediaTime()
+        viewer.zoom(to: viewer.unitScale * zoomPercent / 100, flash: false)
+        let zoomed = await settle()
+        print(String(format: "bench-pan: %@ zoom %.0f%%: sharp after %@", url.lastPathComponent, zoomPercent,
+                     zoomed.map { String(format: "%.0f ms", ($0 - z0) * 1000) } ?? "timeout"))
+        let backing = viewer.metalView.backingScale
+        for run in 0..<repeats {
+            // Somewhere not drawn yet: 2.5 views away, a different direction each run.
+            let angle = Double(run) * .pi / 2 + 0.6
+            let jump = CGVector(dx: cos(angle) * viewer.viewSize.width * 2.5, dy: sin(angle) * viewer.viewSize.height * 2.5)
+            viewer.pan(by: jump)
+            _ = await settle()
+            try? await Task.sleep(for: .milliseconds(300))
+            let direction = CGVector(dx: -cos(angle + .pi / 3), dy: -sin(angle + .pi / 3))
+            var deltas: [(Double, Bool)] = Array(repeating: (speed / 60, false), count: 15)
+            var d = speed / 60
+            while d * 0.92 >= 0.5 { d *= 0.92; deltas.append((d, true)) }
+            coverageProbe = []
+            let t0 = CACurrentMediaTime()
+            var fingerUp = t0
+            var late: [Double] = []
+            for (k, (step, momentum)) in deltas.enumerated() {
+                let due = t0 + Double(k) / 60
+                let wait = due - CACurrentMediaTime()
+                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                late.append(max(0, CACurrentMediaTime() - due) * 1000)
+                if momentum && fingerUp == t0 { fingerUp = CACurrentMediaTime() }
+                viewer.benchPan(by: CGVector(dx: direction.dx * step * backing, dy: direction.dy * step * backing), momentum: momentum)
+            }
+            let lastEvent = CACurrentMediaTime()
+            let sharpAt = await settle(timeout: 10)
+            let samples = probe().filter { $0.time >= t0 && $0.time <= lastEvent }
+            coverageProbe = nil
+            var weighted = 0.0, span = 0.0, worst = 0.0, unsharpSince: CFTimeInterval?
+            for (i, sample) in samples.enumerated() {
+                let next = i + 1 < samples.count ? samples[i + 1].time : lastEvent
+                weighted += sample.coverage * (next - sample.time)
+                span += next - sample.time
+                if sample.coverage < 0.999 {
+                    if unsharpSince == nil { unsharpSince = sample.time }
+                    worst = max(worst, next - unsharpSince!)
+                } else { unsharpSince = nil }
+            }
+            let sharpFrames = samples.filter { $0.coverage >= 0.999 }.count
+            func ms(_ t: CFTimeInterval?, from: CFTimeInterval) -> String { t.map { String(format: "%.0f ms", ($0 - from) * 1000) } ?? "timeout" }
+            print(String(format: "bench-pan run %d: %d events (%d momentum) over %.2f s | moving: sharp frames %d/%d, view sharp %.0f%% of the time, longest blur %.0f ms | last event→sharp %@, finger up→sharp %@ | events late p95 %.1f ms | %@ | footprint %@",
+                         run + 1, deltas.count, deltas.filter(\.1).count, lastEvent - t0, sharpFrames, samples.count,
+                         span > 0 ? weighted / span * 100 : 0, worst * 1000, ms(sharpAt, from: lastEvent), ms(sharpAt, from: fingerUp),
+                         late.sorted()[min(late.count - 1, late.count * 95 / 100)], viewer.vectorBenchCounters,
+                         MemoryFootprint.megabytes(MemoryFootprint.current())))
+        }
+    }
+
     /// Large image: time until full-resolution detail is ready, then until a 100% view is fully tiled,
     /// then after a pan. Peak footprint over the whole run.
     private func zoomTiming(_ url: URL) async {
@@ -200,7 +284,11 @@ final class BenchRunner {
             try? await Task.sleep(for: .milliseconds(5))
         }
         let ready = CACurrentMediaTime()
-        func tilesDone() -> Bool { viewer.detail.pending.isEmpty }
+        // SVG: sharp on screen (its own tiles, or a whole-document drawing big enough) and nothing being drawn.
+        func tilesDone() -> Bool {
+            guard viewer.meta?.isVector == true else { return viewer.detail.pending.isEmpty }
+            return viewer.vectorSharpCoverage(viewSize: viewer.viewSize) >= 0.999 && !viewer.detail.vector.isBusy && viewer.detail.fullTicket == nil
+        }
         viewer.perform(.actualSize)
         let z0 = CACurrentMediaTime()
         try? await Task.sleep(for: .milliseconds(20))
