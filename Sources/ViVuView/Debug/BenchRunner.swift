@@ -8,9 +8,12 @@ import ViVuCore
 ///   --bench-navigate <folder> [--count N]   browse the folder in three rhythms, print p50/p95/max
 ///   --bench-open <file>                     time from process start to first and to sharp frame
 ///   --bench-idle <file>                     CPU use while showing a still image for 10 s
-///   --bench-pan <file> [--zoom pct] [--speed pt/s] [--repeat N]
-///                                           SVG zoomed in: trackpad-like pans with momentum, how much of the view is
-///                                           sharp during the motion and how long until all of it is after it
+///   --bench-zoom <file> [--wait s]          large image: detail ready, 100% sharp and fully tiled (after `wait` s
+///                                           at fit), the same after a pan
+///   --bench-pan <file> [--zoom pct] [--speed pt/s] [--hold s] [--repeat N]
+///                                           SVG zoomed in: trackpad-like pans (finger down for `hold` seconds, then
+///                                           momentum), how much of the view is sharp during the motion and how long
+///                                           until all of it is after it
 @MainActor
 final class BenchRunner {
     private let viewer: ViewerController
@@ -93,13 +96,14 @@ final class BenchRunner {
         } else if let file = AppDelegate.value(after: "--bench-open", in: arguments) {
             await openTiming(URL(fileURLWithPath: file))
         } else if let file = AppDelegate.value(after: "--bench-zoom", in: arguments) {
-            await zoomTiming(URL(fileURLWithPath: file))
+            await zoomTiming(URL(fileURLWithPath: file), wait: AppDelegate.value(after: "--wait", in: arguments).flatMap(Double.init) ?? 0)
         } else if let file = AppDelegate.value(after: "--bench-idle", in: arguments) {
             await idle(URL(fileURLWithPath: file))
         } else if let file = AppDelegate.value(after: "--bench-pan", in: arguments) {
             await panTiming(URL(fileURLWithPath: file),
                             zoomPercent: AppDelegate.value(after: "--zoom", in: arguments).flatMap(Double.init) ?? 100,
                             speed: AppDelegate.value(after: "--speed", in: arguments).flatMap(Double.init) ?? 1200,
+                            hold: AppDelegate.value(after: "--hold", in: arguments).flatMap(Double.init) ?? 0.25,
                             repeats: AppDelegate.value(after: "--repeat", in: arguments).flatMap(Int.init) ?? 3)
         }
         NSApp.terminate(nil)
@@ -201,9 +205,10 @@ final class BenchRunner {
               + "footprint \(MemoryFootprint.megabytes(MemoryFootprint.current()))")
     }
 
-    /// SVG panned like a trackpad fling: 15 events at `speed` points/s, then momentum events shrinking by 8% each,
-    /// all at 60 Hz. Prints how much of the view was sharp while it moved and how long until all of it was.
-    private func panTiming(_ url: URL, zoomPercent: Double, speed: Double, repeats: Int) async {
+    /// SVG panned like a trackpad fling: events at `speed` points/s for `hold` seconds (finger down), then momentum
+    /// events shrinking by 8% each, all at 60 Hz. Prints how much of the view was sharp while it moved and how long
+    /// until all of it was.
+    private func panTiming(_ url: URL, zoomPercent: Double, speed: Double, hold: Double, repeats: Int) async {
         await viewer.waitForLoad()
         guard viewer.meta?.isVector == true else { print("bench-pan: not an SVG"); return }
         let probe = { [weak self] () -> [(time: CFTimeInterval, coverage: Double)] in self?.coverageProbe ?? [] }
@@ -232,7 +237,7 @@ final class BenchRunner {
             _ = await settle()
             try? await Task.sleep(for: .milliseconds(300))
             let direction = CGVector(dx: -cos(angle + .pi / 3), dy: -sin(angle + .pi / 3))
-            var deltas: [(Double, Bool)] = Array(repeating: (speed / 60, false), count: 15)
+            var deltas: [(Double, Bool)] = Array(repeating: (speed / 60, false), count: max(1, Int((hold * 60).rounded())))
             var d = speed / 60
             while d * 0.92 >= 0.5 { d *= 0.92; deltas.append((d, true)) }
             coverageProbe = []
@@ -271,9 +276,9 @@ final class BenchRunner {
         }
     }
 
-    /// Large image: time until full-resolution detail is ready, then until a 100% view is fully tiled,
-    /// then after a pan. Peak footprint over the whole run.
-    private func zoomTiming(_ url: URL) async {
+    /// Large image: time until full-resolution detail is ready, then until a 100% view is fully tiled (after looking
+    /// at the fitted picture for `wait` seconds), then after a pan. Peak footprint over the whole run.
+    private func zoomTiming(_ url: URL, wait: Double) async {
         let t0 = CACurrentMediaTime()
         var peak = MemoryFootprint.current()
         func sample() { peak = max(peak, MemoryFootprint.current()) }
@@ -284,25 +289,39 @@ final class BenchRunner {
             try? await Task.sleep(for: .milliseconds(5))
         }
         let ready = CACurrentMediaTime()
-        // SVG: sharp on screen (its own tiles, or a whole-document drawing big enough) and nothing being drawn.
+        // SVG: sharp on screen (its own tiles, or a whole-document drawing big enough) and nothing being drawn. The view
+        // is sharp before the tiles around it (drawn ahead for panning) are done: both times are printed.
+        func vectorSharp() -> Bool { viewer.vectorSharpCoverage(viewSize: viewer.viewSize) >= 0.999 }
         func tilesDone() -> Bool {
             guard viewer.meta?.isVector == true else { return viewer.detail.pending.isEmpty }
-            return viewer.vectorSharpCoverage(viewSize: viewer.viewSize) >= 0.999 && !viewer.detail.vector.isBusy && viewer.detail.fullTicket == nil
+            return vectorSharp() && !viewer.detail.vector.isBusy && viewer.detail.fullTicket == nil
         }
+        func sharp() -> Bool { viewer.meta?.isVector == true ? vectorSharp() : tilesDone() }
+        /// Waits until done (first look after `first` ms); returns when the view was first sharp and when everything
+        /// was drawn.
+        func settle(first: Int) async -> (sharp: CFTimeInterval, done: CFTimeInterval) {
+            let start = CACurrentMediaTime()
+            var sharpAt: CFTimeInterval?
+            try? await Task.sleep(for: .milliseconds(first))
+            while !tilesDone() && CACurrentMediaTime() - start < 20 {
+                sample()
+                if sharpAt == nil && sharp() { sharpAt = CACurrentMediaTime() }
+                try? await Task.sleep(for: .milliseconds(2))
+            }
+            let done = CACurrentMediaTime()
+            return (sharpAt ?? done, done)
+        }
+        if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
         viewer.perform(.actualSize)
         let z0 = CACurrentMediaTime()
-        try? await Task.sleep(for: .milliseconds(20))
-        while !tilesDone() && CACurrentMediaTime() - z0 < 20 { sample(); try? await Task.sleep(for: .milliseconds(2)) }
-        let zoomed = CACurrentMediaTime()
+        let zoomed = await settle(first: 20)
         viewer.pan(by: CGVector(dx: -viewer.viewSize.width * 0.8, dy: -viewer.viewSize.height * 0.5))
         let p0 = CACurrentMediaTime()
-        try? await Task.sleep(for: .milliseconds(5))
-        while !tilesDone() && CACurrentMediaTime() - p0 < 20 { sample(); try? await Task.sleep(for: .milliseconds(2)) }
-        let panned = CACurrentMediaTime()
+        let panned = await settle(first: 5)
         sample()
-        print(String(format: "bench-zoom: %@ first picture %.0f ms, detail ready %.0f ms, 100%% tiled %.0f ms, pan tiled %.0f ms, %d tiles, peak footprint %@",
-                     url.lastPathComponent, (shown - t0) * 1000, (ready - t0) * 1000, (zoomed - z0) * 1000, (panned - p0) * 1000,
-                     viewer.detail.tiles.count, MemoryFootprint.megabytes(peak)))
+        print(String(format: "bench-zoom: %@ first picture %.0f ms, detail ready %.0f ms, 100%% tiled %.0f ms (sharp %.0f ms), pan tiled %.0f ms (sharp %.0f ms), %d tiles, peak footprint %@",
+                     url.lastPathComponent, (shown - t0) * 1000, (ready - t0) * 1000, (zoomed.done - z0) * 1000, (zoomed.sharp - z0) * 1000,
+                     (panned.done - p0) * 1000, (panned.sharp - p0) * 1000, viewer.detail.tiles.count, MemoryFootprint.megabytes(peak)))
     }
 
     private func idle(_ url: URL) async {
