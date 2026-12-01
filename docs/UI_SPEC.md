@@ -250,7 +250,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 
 ## 10. Cửa sổ cấu hình (⌘,)
 
-Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.toolbar` (hàng biểu tượng trên thanh công cụ, `toolbarStyle = .preference`), mỗi tab là một SwiftUI `Form` kiểu grouped (các nhóm bo góc như System Settings), công tắc dạng switch. 5 tab (Chung, Hiển thị, Điều khiển, Định dạng, Hiệu năng), rộng 520pt; cửa sổ đổi chiều cao theo tab, giữ mép trên; tiêu đề cửa sổ là tên tab. Mọi thay đổi có hiệu lực ngay, không có nút Lưu. Chỉ gồm các tham số cần thiết:
+Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.toolbar` (hàng biểu tượng trên thanh công cụ, `toolbarStyle = .preference`), mỗi tab là một SwiftUI `Form` kiểu grouped (các nhóm bo góc như System Settings), công tắc dạng switch. 5 tab (Chung, Hiển thị, Điều khiển, Định dạng, Hiệu năng), rộng 520pt; cửa sổ cao đúng bằng nội dung của tab (đo chiều cao tài liệu của `Form`, không gán số cố định: chữ dịch dài hay hàng hiện/ẩn như chú thích, hai thanh trượt của Kính mờ đều làm tab cao/thấp theo), không quá màn hình; riêng tab Định dạng (danh sách dài) cao tối đa 560pt rồi cuộn, thanh cuộn luôn hiện (kiểu `.legacy` cho riêng tab này; thanh cuộn nổi tự ẩn làm hàng cuối bị cắt trông như hết nội dung, còn `.scrollIndicators(.visible)` trên macOS vẫn tự ẩn theo kiểu nổi); giữ mép trên, chỉ đẩy lên khi mép dưới sẽ ra ngoài màn hình; đổi tab chỉ chạy một hiệu ứng đổi cỡ (sau khi tab mới đã vào chỗ; trong lúc chuyển, form tạm được dàn theo cỡ tab cũ và AppKit trả khung cửa sổ lại, chỉnh theo lúc đó chỉ thêm hiệu ứng thừa), và chỉ chỉnh lại khi chiều cao form thật sự đổi; tiêu đề cửa sổ là tên tab. Mọi thay đổi có hiệu lực ngay, không có nút Lưu. Chỉ gồm các tham số cần thiết:
 
 ```
 ┌───────────────────────────────────────────────────────┐
@@ -273,7 +273,8 @@ Cửa sổ Settings kiểu chuẩn của macOS: `NSTabViewController` kiểu `.t
 | Tab | Tham số | Giá trị (mặc định in đậm) |
 |---|---|---|
 | **Chung** | Ngôn ngữ | **Theo hệ thống** / từng ngôn ngữ ở mục 12 (tên viết bằng chính ngôn ngữ đó); có hiệu lực khi mở lại app |
-| | Sắp xếp ảnh trong thư mục | **Tên (như Finder)** / Ngày sửa / Ngày chụp / Dung lượng; tăng/giảm |
+| | Sắp xếp từng thư mục như Finder đang hiện | **Bật** / Tắt. Bật: mỗi thư mục theo cách sắp xếp đặt trong Tùy chọn xem của Finder (⌘J) cho thư mục đó (TECH_SPEC §5.1): danh sách theo cột đang sắp xếp và chiều của cột; biểu tượng, bộ sưu tập, cột theo "Sắp xếp theo" (tên, loại A→Z; ngày mới nhất trước; dung lượng lớn nhất trước); nhóm theo loại hoặc ngày (Today, Yesterday…) thì theo nhóm, trong nhóm theo cách sắp xếp. Finder không có cách sắp xếp mà ViVuView theo được (biểu tượng xếp tay, sắp theo thẻ, ngày mở gần nhất…) thì dùng hai dòng dưới. Đổi cách sắp xếp trong Finder rồi quay lại ViVuView thì danh sách theo ngay (ảnh đang xem giữ nguyên). Công tắc nằm riêng một nhóm |
+| | Sắp xếp ảnh trong thư mục | **Tên** (so số như Finder: 2 trước 10) / Ngày sửa / Ngày chụp / Dung lượng; tăng/giảm. Nhóm riêng dưới công tắc trên. Khi công tắc bật, nhóm có tiêu đề "Khi Finder không có thứ tự để theo" và chú thích ví dụ (biểu tượng xếp tay, sắp theo thẻ hay ngày mở gần nhất): đây là thứ tự dự phòng. Khi tắt, không tiêu đề, không chú thích: đây là thứ tự duy nhất. (Bản đầu để ba dòng chung một nhóm, chú thích "dùng thứ tự ở trên", nhìn như hai dòng dưới vẫn có hiệu lực; mục "Tên (như Finder)" cũng dễ lẫn với công tắc nên bỏ "như Finder".) |
 | | Khi tới ảnh cuối | **Dừng lại** / Quay vòng về đầu |
 | | Hỏi trước khi chuyển vào Thùng rác | **Bật** / Tắt |
 | | Thoát ứng dụng khi đóng cửa sổ | **Bật** / Tắt |

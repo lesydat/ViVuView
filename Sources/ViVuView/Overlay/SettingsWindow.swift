@@ -11,10 +11,11 @@ final class SettingsWindowController: NSWindowController {
 
     init(settings: Settings) {
         associations = FileAssociations()
-        tabs = SettingsTabController(settings: settings)
+        tabs = SettingsTabController()
         for tab in SettingsTab.allCases {
             let host = NSHostingController(rootView: SettingsPane(tab: tab, settings: settings, associations: associations))
-            host.sizingOptions = [.preferredContentSize]
+            // The window takes each tab's size from its form's height (`SettingsTabController.fitWindow`).
+            host.sizingOptions = []
             host.title = tab.title
             let item = NSTabViewItem(viewController: host)
             item.identifier = tab.rawValue
@@ -31,18 +32,6 @@ final class SettingsWindowController: NSWindowController {
         super.init(window: window)
         tabs.fitWindow(animated: false)
         window.center()
-        observeTabHeight(settings)
-    }
-
-    /// The display tab's height depends on the background (`SettingsTab.size(for:)`).
-    private func observeTabHeight(_ settings: Settings) {
-        withObservationTracking({ _ = settings.background }, onChange: { [weak self] in
-            Task { @MainActor in
-                guard let self else { return }
-                self.tabs.fitWindow(animated: self.window?.isVisible == true)
-                self.observeTabHeight(settings)
-            }
-        })
     }
 
     @available(*, unavailable)
@@ -56,34 +45,121 @@ final class SettingsWindowController: NSWindowController {
     }
 }
 
-/// Resizes the window to the selected tab's size, keeping its top edge where it is.
+/// Resizes the window to the selected tab's form, keeping its top edge where it is.
 @MainActor
 final class SettingsTabController: NSTabViewController {
-    private let settings: Settings
-
-    init(settings: Settings) {
-        self.settings = settings
+    init() {
         super.init(nibName: nil, bundle: nil)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+    override func tabView(_ tabView: NSTabView, willSelect tabViewItem: NSTabViewItem?) {
+        switching = true
+        super.tabView(tabView, willSelect: tabViewItem)
+    }
+
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
+        switching = false
         fitWindow(animated: view.window?.isVisible == true)
     }
 
+    /// A tab is being swapped in. Its form is first laid out in the previous tab's window, a few points off its own
+    /// height, and AppKit puts the window frame back once the swap is done: a fit then only adds a resize animation
+    /// (three in a row made every switch drag). The window is fitted once, after the swap.
+    private var switching = false
+    /// The form height each tab was last fitted to: a form's frame also "changes" when its tab is put back in the
+    /// window, at the same height, and that must not resize the window again.
+    private var fittedHeights: [SettingsTab: CGFloat] = [:]
+    /// `setFrame(_:display:animate:)` runs its animation before it returns; a form that changes height meanwhile is
+    /// fitted once the animation is over, not in a second animation nested in the first.
+    private var resizing = false
+    private var refitPending = false
+
+    private var selectedTab: SettingsTab? {
+        (tabViewItems[safe: selectedTabViewItemIndex]?.identifier as? String).flatMap(SettingsTab.init(rawValue:))
+    }
+
     func fitWindow(animated: Bool) {
-        guard let window = view.window, let item = tabViewItems[safe: selectedTabViewItemIndex],
-              let tab = (item.identifier as? String).flatMap(SettingsTab.init(rawValue:)) else { return }
+        guard !resizing else {
+            refitPending = true
+            return
+        }
+        resizing = true
+        defer { resizing = false }
+        resize(animated: animated)
+        if refitPending {
+            refitPending = false
+            resize(animated: animated)
+        }
+    }
+
+    private func resize(animated: Bool) {
+        guard let window = view.window, let item = tabViewItems[safe: selectedTabViewItemIndex], let tab = selectedTab else { return }
         window.title = item.label
-        let size = tab.size(for: settings)
+        let chrome = window.frame.height - window.contentLayoutRect.height
+        let visible = (window.screen ?? NSScreen.main)?.visibleFrame
+        let available = (visible?.height ?? 800) - chrome
+        let limit = min(available, tab.maxHeight ?? .infinity)
+        let measured = contentHeight(of: item, tab: tab)
+        if let measured { fittedHeights[tab] = measured }
+        let height = min((measured ?? SettingsTab.fallbackHeight).rounded(.up), limit.rounded(.down))
+        // A tab cut short shows its scroll bar for good: an overlay scroll bar hides at rest, and a row cut at the
+        // window's edge then looks like the end of the list. `.scrollIndicators(.visible)` still follows the
+        // overlay style on macOS.
+        if let view = item.viewController?.view, let scroll = Self.scrollView(in: view) {
+            let style: NSScroller.Style = tab.maxHeight != nil ? .legacy : NSScroller.preferredScrollerStyle
+            if scroll.scrollerStyle != style { scroll.scrollerStyle = style }
+            scroll.autohidesScrollers = tab.maxHeight == nil
+        }
+        let size = CGSize(width: SettingsTab.width, height: height)
+        item.viewController?.preferredContentSize = size
         let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        guard abs(content.height - window.frame.height) >= 1 || abs(content.width - window.frame.width) >= 1 else { return }
         var frame = window.frame
         frame.origin.y += frame.height - content.height
         frame.size = content.size
+        // A taller tab keeps its top edge; it moves up only as far as it would leave the screen.
+        if let visible, frame.minY < visible.minY { frame.origin.y = min(visible.minY, visible.maxY - frame.height) }
         window.setFrame(frame, display: true, animate: animated)
+    }
+
+    /// The height of the tab's form content: the grouped form scrolls, and its document view is as tall as its rows
+    /// (shorter than the window too). Nil before the form exists.
+    private func contentHeight(of item: NSTabViewItem, tab: SettingsTab) -> CGFloat? {
+        guard let view = item.viewController?.view else { return nil }
+        view.layoutSubtreeIfNeeded()
+        guard let document = Self.scrollView(in: view)?.documentView, document.frame.height > 0 else { return nil }
+        watch(document, tab: tab)
+        return document.frame.height
+    }
+
+    static func scrollView(in view: NSView) -> NSScrollView? {
+        if let scroll = view as? NSScrollView { return scroll }
+        for subview in view.subviews {
+            if let scroll = scrollView(in: subview) { return scroll }
+        }
+        return nil
+    }
+
+    /// Rows that come and go (the language note, the sort fallback heading, the translucent background's sliders)
+    /// change the form's height: refit then, while that tab is showing and only if its height really changed.
+    private var watched: [ObjectIdentifier: NSObjectProtocol] = [:]
+
+    private func watch(_ document: NSView, tab: SettingsTab) {
+        let id = ObjectIdentifier(document)
+        guard watched[id] == nil else { return }
+        document.postsFrameChangedNotifications = true
+        watched[id] = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: document,
+                                                             queue: .main) { [weak self, weak document] _ in
+            MainActor.assumeIsolated {
+                guard let self, let document, !self.switching, self.selectedTab == tab,
+                      abs(document.frame.height - (self.fittedHeights[tab] ?? -1)) >= 0.5 else { return }
+                self.fitWindow(animated: self.view.window?.isVisible == true)
+            }
+        }
     }
 }
 
@@ -115,18 +191,13 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Content size of each tab, points. The forms are grouped (scrolling) lists, which have no natural height
-    /// (nor do they report one for rows that appear later): the display tab grows by the translucent
-    /// background's two slider rows while it is chosen.
-    @MainActor func size(for settings: Settings) -> CGSize {
-        switch self {
-        case .general: CGSize(width: 520, height: 292)
-        case .display: CGSize(width: 520, height: settings.background == .translucent ? 704 : 624)
-        case .controls: CGSize(width: 520, height: 180)
-        case .formats: CGSize(width: 520, height: 560)
-        case .performance: CGSize(width: 520, height: 252)
-        }
-    }
+    /// Every tab is as wide; each is as tall as its form (`SettingsTabController.fitWindow`), within the screen.
+    static let width: CGFloat = 520
+    /// Before the form has a height.
+    static let fallbackHeight: CGFloat = 400
+
+    /// The formats list is long by nature: it scrolls, with its scroll bar always shown, rather than fill the screen.
+    var maxHeight: CGFloat? { self == .formats ? 560 : nil }
 }
 
 struct SettingsPane: View {
@@ -145,7 +216,8 @@ struct SettingsPane: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: tab.size(for: settings).width, height: tab.size(for: settings).height)
+        .frame(width: SettingsTab.width)
+        .frame(maxHeight: .infinity)
     }
 }
 
@@ -170,19 +242,34 @@ private struct GeneralPane: View {
                 }
             }
             Section {
+                Toggle(String(localized: "settings.sort.followFinder", defaultValue: "Sort each folder the way Finder shows it"),
+                       isOn: $settings.sortFollowsFinder)
+            }
+            // The app's own order: the only one when the toggle is off, the fallback when it is on.
+            Section {
                 Picker(String(localized: "settings.sort", defaultValue: "Sort images in a folder by"), selection: $settings.sortKey) {
-                    Text(String(localized: "settings.sort.name", defaultValue: "Name (like Finder)")).tag(Settings.SortKey.name)
+                    Text(String(localized: "settings.sort.name", defaultValue: "Name")).tag(Settings.SortKey.name)
                     Text(String(localized: "settings.sort.modified", defaultValue: "Date modified")).tag(Settings.SortKey.modified)
                     Text(String(localized: "settings.sort.captured", defaultValue: "Date taken")).tag(Settings.SortKey.captured)
                     Text(String(localized: "settings.sort.size", defaultValue: "File size")).tag(Settings.SortKey.size)
                 }
                 Toggle(String(localized: "settings.sort.ascending", defaultValue: "Ascending order"), isOn: $settings.sortAscending)
+            } header: {
+                if settings.sortFollowsFinder {
+                    Text(String(localized: "settings.sort.fallback", defaultValue: "When Finder has no order to follow"))
+                }
+            } footer: {
+                if settings.sortFollowsFinder {
+                    Text(String(localized: "settings.sort.fallback.note",
+                                defaultValue: "For example icons arranged by hand, or a folder sorted by tags or by date last opened."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Section {
                 Picker(String(localized: "settings.atLastImage", defaultValue: "At the last image"), selection: $settings.wrapAround) {
                     Text(String(localized: "settings.atLastImage.stop", defaultValue: "Stop")).tag(false)
                     Text(String(localized: "settings.atLastImage.wrap", defaultValue: "Wrap around to the first")).tag(true)
                 }
-            }
-            Section {
                 Toggle(String(localized: "settings.confirmTrash", defaultValue: "Ask before moving to Trash"), isOn: $settings.confirmTrash)
                 Toggle(String(localized: "settings.quitOnLastWindow", defaultValue: "Quit when the window closes"), isOn: $settings.quitOnLastWindow)
             }
@@ -215,7 +302,7 @@ private struct DisplayPane: View {
                     Text(String(localized: "settings.background.frostedGlass", defaultValue: "Frosted glass")).tag(Settings.Background.translucent)
                     Text(String(localized: "settings.background.checkerboard", defaultValue: "Checkerboard")).tag(Settings.Background.checkerboard)
                 }
-                // Only for the translucent background; the tab's height follows (`SettingsTab.size(for:)`).
+                // Only for the translucent background; the window grows with the form (`SettingsTabController`).
                 if settings.background == .translucent {
                     PercentSlider(title: String(localized: "settings.backdropOpacity", defaultValue: "Background opacity"), value: $settings.backdropOpacity,
                                   range: Settings.backdropRange, mark: Settings.defaultBackdropOpacity)
@@ -364,6 +451,8 @@ private struct FormatsPane: View {
             }
             ForEach(ImageFormat.Group.allCases, id: \.self) { group in
                 Section {
+                    // The rows and buttons are off while associating is not possible, never the form: a disabled
+                    // form does not scroll either.
                     ForEach(associations.rows.filter { $0.format.group == group }) { row in
                         Toggle(isOn: Binding(get: { row.ours }, set: { on in
                             Task { await associations.set([row.format], on: on) }
@@ -375,6 +464,7 @@ private struct FormatsPane: View {
                                     .lineLimit(1).truncationMode(.middle)
                             }
                         }
+                        .disabled(locked)
                     }
                 } header: {
                     HStack {
@@ -385,6 +475,7 @@ private struct FormatsPane: View {
                         }
                         .buttonStyle(.link)
                         .font(.caption)
+                        .disabled(locked)
                     }
                 }
             }
@@ -393,6 +484,7 @@ private struct FormatsPane: View {
                     Button(String(localized: "formats.selectAll", defaultValue: "Select All")) { Task { await associations.set(FormatCatalog.all, on: true) } }
                     Button(String(localized: "formats.deselectAll", defaultValue: "Deselect All")) { Task { await associations.set(FormatCatalog.all, on: false) } }
                 }
+                .disabled(locked)
             } footer: {
                 Text(String(localized: "formats.finderHint", defaultValue: "You can also change this in Finder: select a file → Get Info → Open with → Change All."))
                     .font(.caption).foregroundStyle(.secondary)
@@ -400,8 +492,9 @@ private struct FormatsPane: View {
         }
         .toggleStyle(.switch)
         .controlSize(.small)
-        .disabled(!associations.canAssociate || associations.busy)
     }
+
+    private var locked: Bool { !associations.canAssociate || associations.busy }
 
     private func detail(_ row: FileAssociations.Row) -> String {
         let extensions = row.format.extensions.map { "." + $0 }.joined(separator: " ")

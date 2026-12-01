@@ -53,6 +53,12 @@ action settings:display
 snapshot-window settings build/smoke/m9-settings-display.png
 action settings:formats
 snapshot-window settings build/smoke/m9-settings-formats.png
+# The formats list is taller than its tab and must scroll, also while associating is off (the app is not in
+# /Applications here): only the switches are disabled, never the form.
+action settings-scroll:300
+wait 400
+action settings-scrolled
+snapshot-window settings build/smoke/m9-settings-formats-scrolled.png
 action settings:performance
 snapshot-window settings build/smoke/m9-settings-performance.png
 quit
