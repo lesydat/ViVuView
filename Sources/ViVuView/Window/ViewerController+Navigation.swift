@@ -38,6 +38,9 @@ final class NavigationState {
     var direction = 1
     var slots: [URL: ImageSlot] = [:]
     var watcher: FolderWatcher?
+    /// The order `all` is in, and whether it is Finder's (scripts).
+    var order: FolderOrder?
+    var orderFromFinder = false
     var scanTicket: DecodeTicket?
     var scanning = false
     /// Steps requested while the folder was still being scanned.
@@ -95,18 +98,22 @@ extension ViewerController {
         guard let folder = nav.folder else { return }
         nav.scanTicket?.cancel()
         nav.scanning = true
-        let sort = FolderSort(rawValue: settings.sortKey.rawValue) ?? .name
-        let ascending = settings.sortAscending
+        let own = appOrder
+        let followFinder = settings.sortFollowsFinder
         let asked = nav.currentURL ?? url
         nav.scanTicket = scheduler.submit(.background, priority: .veryHigh, work: { _ in
-            let entries = try FolderIndex.scan(folder, sort: sort, ascending: ascending)
+            let finder = followFinder ? FinderOrder.order(for: folder) : nil
+            let order = finder ?? own
+            let entries = try FolderIndex.scan(folder, order: order)
             // A file opened by hand may not be one the scan lists (unknown extension): it stays while it exists.
             let listed = entries.contains { $0.url.path == asked.path }
-            return (entries, listed || FileManager.default.fileExists(atPath: asked.path))
+            return (entries, listed || FileManager.default.fileExists(atPath: asked.path), order, finder != nil)
         }, completion: { [weak self] result in
             guard let self, nav.folder == folder else { return }
             nav.scanning = false
             guard case .success(let scanned) = result else { return }
+            nav.order = scanned.2
+            nav.orderFromFinder = scanned.3
             var all = scanned.0
             let keep = nav.currentURL ?? url
             if !all.contains(where: { $0.url.path == keep.path }), keep.path == asked.path, scanned.1 {
@@ -185,6 +192,25 @@ extension ViewerController {
     func rescanFolder() {
         guard let url = nav.currentURL else { return }
         scanFolder(keeping: url)
+    }
+
+    /// The order from the Sort settings, used when Finder's is off or gives none.
+    var appOrder: FolderOrder {
+        FolderOrder(key: FolderSort(rawValue: settings.sortKey.rawValue) ?? .name, ascending: settings.sortAscending)
+    }
+
+    /// Back from another app (often Finder, where the folder's sort may have changed): rescans only when the order
+    /// to use is no longer the one the list is in.
+    func recheckFinderOrder() {
+        guard settings.sortFollowsFinder, let folder = nav.folder, !nav.scanning, let current = nav.order else { return }
+        let own = appOrder
+        Task.detached(priority: .utility) {
+            let order = FinderOrder.order(for: folder) ?? own
+            await MainActor.run { [weak self] in
+                guard let self, self.nav.folder == folder, !self.nav.scanning, self.nav.order == current, order != current else { return }
+                self.rescanFolder()
+            }
+        }
     }
 
     /// The file list changed: filmstrip and gallery follow.

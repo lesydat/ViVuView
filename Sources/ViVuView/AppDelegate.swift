@@ -62,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let viewer { viewer.open(url) } else { pendingOpen = url }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        viewer?.recheckFinderOrder()
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         Settings.shared.quitOnLastWindow
     }

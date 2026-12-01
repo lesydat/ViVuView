@@ -62,7 +62,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// Set by `open(_:)`: the next window resize centers the window on the screen.
     var centerOnNextResize = true
     /// Sort order the folder was last scanned with.
-    var appliedSort = "\(Settings.shared.sortKey.rawValue)/\(Settings.shared.sortAscending)"
+    var appliedSort = "\(Settings.shared.sortFollowsFinder)/\(Settings.shared.sortKey.rawValue)/\(Settings.shared.sortAscending)"
     private var lastFitKey: TimeInterval = 0
     private var resizingProgrammatically = false
     /// Entering or leaving full screen: the system's own resize must not count as the user fixing the frame.
@@ -549,6 +549,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
             _ = settings.filmstripThumb
             _ = settings.thumbnailMemoryMB
             _ = settings.tileMemoryMB
+            _ = settings.sortFollowsFinder
             _ = settings.sortKey
             _ = settings.sortAscending
         }, onChange: { [weak self] in
@@ -590,7 +591,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     func applySettings() {
-        let sort = "\(settings.sortKey.rawValue)/\(settings.sortAscending)"
+        let sort = "\(settings.sortFollowsFinder)/\(settings.sortKey.rawValue)/\(settings.sortAscending)"
         if sort != appliedSort {
             appliedSort = sort
             rescanFolder()
@@ -852,6 +853,27 @@ final class ViewerController: NSObject, NSWindowDelegate {
             let enabled = content.validateMenuItem(item)
             let state = !enabled ? "disabled" : item.state == .on ? "on" : "off"
             guard state == parts[2] else { throw ScriptError.message("menu \(parts[1]) is \(state), expected \(parts[2])") }
+        case let name where name.hasPrefix("settings-scroll:"):
+            // settings-scroll:<points> — a scroll-wheel event over the middle of the settings window, sent through
+            // the window like a real one (positive = toward the end). `settings-scrolled` then checks the form moved.
+            guard let points = Int32(name.dropFirst("settings-scroll:".count)),
+                  let settingsWindow = (NSApp.delegate as? AppDelegate)?.settingsController.window,
+                  let cg = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -points, wheel2: 0, wheel3: 0) else {
+                throw ScriptError.message("bad settings scroll \(name)")
+            }
+            // An event made from a CGEvent has no window: its location in the window is the point on screen. Place
+            // it so that point is the middle of the form.
+            let content = settingsWindow.contentLayoutRect
+            cg.location = CGPoint(x: content.midX, y: (NSScreen.screens.first?.frame.height ?? 0) - content.midY)
+            guard let event = NSEvent(cgEvent: cg) else { throw ScriptError.message("no scroll event") }
+            settingsWindow.sendEvent(event)
+        case "settings-scrolled":
+            guard let settingsWindow = (NSApp.delegate as? AppDelegate)?.settingsController.window,
+                  let clip = SettingsTabController.scrollView(in: settingsWindow.contentView ?? NSView())?.contentView else {
+                throw ScriptError.message("no settings form")
+            }
+            print("settings form scrolled to \(clip.bounds.origin.y)")
+            guard clip.bounds.origin.y >= 1 else { throw ScriptError.message("settings form did not scroll") }
         case let name where name.hasPrefix("settings"):
             let tab = SettingsTab(rawValue: String(name.dropFirst("settings".count).drop { $0 == ":" })) ?? .general
             (NSApp.delegate as? AppDelegate)?.showSettings(tab: tab)
@@ -877,7 +899,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
             + "names=\((gallery.layout?.caption ?? 0) > 0) chip=[\(titleBar.filter ?? "")] "
             + "filmstrip=\(filmstripVisible ? "shown" : "hidden") stripCentered=\(filmstripVisible ? "\(strip.panel?.isCenteredOnCurrent == true)" : "-") transition=\(isTransitioning ? "running" : "idle") alpha=\(window.alphaValue) "
             + "error=\(lastError ?? "-") fullscreen=\(isFullScreen) "
-            + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] spinner=\(loadingSpinner.isShown) shortcuts=\(ShortcutsPanel.shared.isShown)"
+            + "title=[\(window.titleVisibility == .visible ? window.title : "")] statusbar=[\(statusBar.items.joined(separator: " · "))] spinner=\(loadingSpinner.isShown) shortcuts=\(ShortcutsPanel.shared.isShown) "
+            + "order=\(nav.order.map { "\(nav.orderFromFinder ? "finder" : "app"):\($0)" } ?? "-")"
     }
 
     /// The window is in the middle of the screen (scripts), within a point.

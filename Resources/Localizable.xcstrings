@@ -231,6 +231,7 @@
       }
     },
     "%lld pt": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14062,6 +14063,237 @@
         }
       }
     },
+    "settings.sort.fallback": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn der Finder keine Reihenfolge vorgibt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "When Finder has no order to follow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando el Finder no tiene un orden que seguir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand le Finder n’a pas d’ordre à suivre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando il Finder non ha un ordine da seguire"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finderに従える並び順がないとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "따를 Finder 정렬 순서가 없을 때"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando o Finder não tem uma ordem a seguir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если в Finder нет порядка, которому можно следовать"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi Finder không có thứ tự để theo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "访达没有可遵循的顺序时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder 沒有可依循的順序時"
+          }
+        }
+      }
+    },
+    "settings.sort.fallback.note": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa von Hand angeordnete Symbole oder ein Ordner, der nach Tags oder nach dem Datum des letzten Öffnens sortiert ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "For example icons arranged by hand, or a folder sorted by tags or by date last opened."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo, iconos colocados a mano o una carpeta ordenada por etiquetas o por fecha de última apertura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple des icônes placées à la main, ou un dossier trié par tags ou par date de dernière ouverture."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad esempio icone disposte a mano, o una cartella ordinata per tag o per data di ultima apertura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "たとえば手動で並べたアイコンや、タグ順・最後に開いた日順で並べたフォルダ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: 직접 배치한 아이콘, 태그나 마지막으로 열어본 날짜로 정렬된 폴더."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por exemplo, ícones organizados à mão ou uma pasta ordenada por etiquetas ou pela data da última abertura."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Например, значки, расставленные вручную, или папка, отсортированная по тегам или по дате последнего открытия."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ví dụ biểu tượng xếp tay, hoặc thư mục sắp theo thẻ hay theo ngày mở gần nhất."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如手动排列的图标，或按标签、按上次打开日期排序的文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如手動排列的圖像，或依標籤、依上次打開日期排序的檔案夾。"
+          }
+        }
+      }
+    },
+    "settings.sort.followFinder": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Ordner wie im Finder sortieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Sort each folder the way Finder shows it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar cada carpeta como en el Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier chaque dossier comme dans le Finder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordina ogni cartella come nel Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各フォルダを Finder の表示どおりに並べる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 폴더를 Finder에 보이는 순서대로 정렬"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar cada pasta como no Finder"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сортировать каждую папку как в Finder"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp xếp từng thư mục như Finder đang hiện"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按访达中的显示方式排列每个文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依 Finder 中的顯示方式排列每個檔案夾"
+          }
+        }
+      }
+    },
     "settings.sort.modified": {
       "localizations": {
         "de": {
@@ -14143,73 +14375,73 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name (wie im Finder)"
+            "value": "Name"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name (like Finder)"
+            "value": "Name"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nombre (como Finder)"
+            "value": "Nombre"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nom (comme le Finder)"
+            "value": "Nom"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nome (come nel Finder)"
+            "value": "Nome"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "名前（Finderと同じ）"
+            "value": "名前"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이름(Finder와 동일)"
+            "value": "이름"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nome (como no Finder)"
+            "value": "Nome"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Имя (как в Finder)"
+            "value": "Имя"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tên (như Finder)"
+            "value": "Tên"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "名称（同访达）"
+            "value": "名称"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "名稱（同 Finder）"
+            "value": "名稱"
           }
         }
       }

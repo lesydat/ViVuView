@@ -1,0 +1,38 @@
+# M18: each folder in the order Finder shows it. The parent's .DS_Store says "pics" is a list sorted by size, largest
+# first (and holds a stale name sort that must lose); the app's own order is name A–Z.
+remove-file build/smoke/m18
+copy-file Tests/Fixtures/finder-order.DS_Store build/smoke/m18/.DS_Store
+copy-file Tests/Fixtures/zz-animated.gif build/smoke/m18/pics/a.gif
+copy-file Tests/Fixtures/orientation-1.jpg build/smoke/m18/pics/b.jpg
+copy-file Tests/Fixtures/pattern.png build/smoke/m18/pics/c.png
+setting sortFollowsFinder true
+open build/smoke/m18/pics/a.gif
+expect-loaded
+wait 400
+expect order=finder:size/desc
+expect pos=3/3
+key home
+expect image=c.png
+# Off: back to the app's order, the image on screen stays.
+setting sortFollowsFinder false
+wait 400
+expect order=app:name/asc
+expect image=c.png
+expect pos=3/3
+key home
+expect image=a.gif
+# On again: Finder's order comes back.
+setting sortFollowsFinder true
+wait 400
+expect order=finder:size/desc
+expect pos=3/3
+# Settings → General with the option on: the app's order sits under a "when Finder has no order" heading.
+action settings:general
+snapshot-window settings build/smoke/m18-settings-general.png
+# Off: the heading and its note go, and the window shrinks to the form.
+setting sortFollowsFinder false
+wait 600
+snapshot-window settings build/smoke/m18-settings-general-off.png
+action settings:controls
+snapshot-window settings build/smoke/m18-settings-controls.png
+quit

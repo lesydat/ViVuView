@@ -6,13 +6,16 @@ import ViVuCore
 /// Changes take effect immediately: views observe this object.
 @MainActor @Observable
 final class Settings {
-    /// Scripts and benchmarks run with a throwaway defaults domain so they never change the user's settings.
+    /// Scripts and benchmarks run with a throwaway defaults domain so they never change the user's settings, and
+    /// sort by the app's own order unless a script asks for Finder's (that one depends on the Mac's Finder settings).
     static let shared: Settings = {
         let automated = CommandLine.arguments.contains { $0 == "--script" || $0.hasPrefix("--bench-") }
         guard automated else { return Settings(defaults: .standard) }
         let suite = "app.vivuview.ViVuView.automation"
         UserDefaults.standard.removePersistentDomain(forName: suite)
-        return Settings(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let settings = Settings(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        settings.sortFollowsFinder = false
+        return settings
     }()
 
     /// Sets an option by name (scripts): `setting transition fade`. Not clamped: scripts may go past the controls'
@@ -37,6 +40,9 @@ final class Settings {
         case "barTint": barTint = Double(value) ?? barTint
         case "galleryColumns": galleryColumns = Int(value) ?? galleryColumns
         case "galleryShowNames": galleryShowNames = value == "true"
+        case "sortFollowsFinder": sortFollowsFinder = value == "true"
+        case "sortKey": sortKey = try parse(value)
+        case "sortAscending": sortAscending = value == "true"
         default: throw ScriptError.message("unknown setting \(key)")
         }
     }
@@ -79,6 +85,9 @@ final class Settings {
     @ObservationIgnored private let defaults: UserDefaults
 
     // General
+    /// Each folder in the order Finder shows it, when Finder's view options give one ViVuView can follow
+    /// (docs/UI_SPEC.md §10); `sortKey` and `sortAscending` otherwise.
+    var sortFollowsFinder: Bool { didSet { store(sortFollowsFinder, "sortFollowsFinder") } }
     var sortKey: SortKey { didSet { store(sortKey.rawValue, "sortKey") } }
     var sortAscending: Bool { didSet { store(sortAscending, "sortAscending") } }
     var wrapAround: Bool { didSet { store(wrapAround, "wrapAround") } }
@@ -161,6 +170,7 @@ final class Settings {
             guard let stored = defaults.object(forKey: key) as? Int else { return fallback }
             return Self.nearest(stored, in: choices)
         }
+        sortFollowsFinder = bool("sortFollowsFinder", true)
         sortKey = value("sortKey", SortKey.name)
         sortAscending = bool("sortAscending", true)
         wrapAround = bool("wrapAround", false)
