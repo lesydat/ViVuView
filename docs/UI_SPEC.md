@@ -37,7 +37,7 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
 - **Kích thước theo ảnh:** ảnh nhỏ hơn vùng khả dụng → cửa sổ đúng 100% (theo chế độ Point/Pixel, mục 3); lớn hơn → thu vừa vùng khả dụng. Vùng khả dụng = `visibleFrame` của màn hình trừ chiều cao filmstrip nếu đang hiện. Tối thiểu 320×240pt (ảnh nhỏ hơn thì canh giữa trên nền đen).
 - Chuyển ảnh: tâm cửa sổ giữ nguyên, kẹp trong vùng khả dụng.
 - Zoom ở chế độ cửa sổ: cửa sổ lớn dần theo ảnh tới khi chạm vùng khả dụng, sau đó ảnh pan bên trong.
-- Người dùng tự kéo giãn cửa sổ → "khung cố định": các ảnh sau fit trong khung đó. Trở về tự co theo ảnh bằng mục menu **Cửa sổ → Theo kích thước ảnh** (có dấu tích, cũng có trong menu chuột phải); nhấn `\` hai lần liên tiếp là lối tắt cho cùng việc đó.
+- Người dùng tự kéo giãn cửa sổ → "khung cố định": các ảnh sau fit trong khung đó. Trở về tự co theo ảnh bằng mục menu **Cửa sổ → Theo kích thước ảnh** (có dấu tích; trong menu chuột phải là **Cửa sổ theo cỡ ảnh**, vì ở đó không có menu Cửa sổ làm ngữ cảnh); nhấn `\` hai lần liên tiếp là lối tắt cho cùng việc đó.
 - Kéo chuột: đang fit → di chuyển cửa sổ; đang zoom → pan ảnh.
 - Fullscreen (`F`): nền đen, ảnh fit; mọi thao tác như cũ.
 
@@ -147,7 +147,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 - Mở bằng `?`, ⌘/ (menu Trợ giúp → Phím tắt), mục "Phím tắt" cuối menu chuột phải, hoặc nút "Xem phím tắt…" ở tab Điều khiển của Settings. Đóng bằng Esc, `?`, ⌘/ hoặc click ra ngoài.
 - Panel làm mờ (lớp làm mờ `.behindWindow` `.hudWindow` như info panel, cùng Độ tối với các thanh, thêm lớp tối 40% cho dễ đọc): cửa sổ **đục**, thanh tiêu đề ẩn và trong suốt, bo góc và bóng theo hệ thống (cùng lý do như info panel §9: kính trong cửa sổ đục thành đen đặc, cửa sổ không đục có bóng tốn GPU của WindowServer), nằm giữa cửa sổ xem ảnh và đi theo nó (cửa sổ con, cả khi fullscreen). Màn hình nhỏ thì cuộn được.
 - Hai cột, theo nhóm: Chuyển ảnh · Thu phóng và di chuyển · Xoay và hiển thị · Ảnh động | Cửa sổ · Tệp · Lưới ảnh. Mỗi dòng: tên lệnh (lấy từ `MenuCommand`, giống menu) bên trái; bên phải là các phím dạng nút phím, rồi cử chỉ (chữ mờ, có biểu tượng bàn tay). Phím chỉ dùng được trong một tình huống có ghi chú nhỏ bên cạnh: "khi chưa phóng to", "khi đang phóng to", "ảnh tĩnh", "ảnh động"; cả dòng cùng một ghi chú thì ghi một lần dưới tên lệnh.
-- Phím của chế độ xem ảnh không viết tay: bảng hỏi `KeyBindings` với từng phím và tổ hợp ⇧/⌘ ở ba tình huống (ảnh tĩnh chưa zoom, đang zoom, ảnh động), rồi thêm phím ⌘ của menu. Tổ hợp làm đúng như phím gốc (⇧→ = →) không được liệt kê. Đổi phím trong `KeyBindings` thì bảng tự đổi theo. Phần Gallery và cử chỉ (mục 5, 8) ghi tay.
+- Phím của chế độ xem ảnh không viết tay: bảng hỏi `KeyBindings` với từng phím và tổ hợp ⇧/⌘ ở ba tình huống (ảnh tĩnh chưa zoom, đang zoom, ảnh động), rồi thêm phím ⌘ của menu. Tổ hợp làm đúng như phím gốc (⇧→ = →) không được liệt kê. Đổi phím trong `KeyBindings` thì bảng tự đổi theo. Phần Gallery và cử chỉ (mục 5, 8) ghi tay, cùng dòng "Theo kích thước ảnh: `\` (bấm hai lần)" ở nhóm Cửa sổ (§2: nhấn đúp không phải một phím trong `KeyBindings`, trước đây vì thế mà không có trong bảng).
 
 ## 7. Dải ảnh — filmstrip (hàng ảnh thu nhỏ sát đáy màn hình)
 

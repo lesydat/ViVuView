@@ -77,6 +77,10 @@ enum ShortcutTable {
                 row(.toggleFilmstrip, gestures: [String(localized: "shortcuts.gesture.swipeUpDown", defaultValue: "two-finger swipe up / down")]),
                 row(.toggleGallery, gestures: [String(localized: "shortcuts.gesture.pinchPastFit", defaultValue: "pinch in past fit")]),
                 row(.toggleFullScreen), row(.escape),
+                // Not a KeyBindings key: fitToWindow() counts two `\` within 0.6 s (docs/UI_SPEC.md §2).
+                Row(id: "followImageSize", title: MenuCommand.of(.followImageSize).title, entries: [
+                    Entry(label: "\\", note: String(localized: "shortcuts.note.pressTwice", defaultValue: "press twice")),
+                ]),
             ]),
             Group(id: "file", title: String(localized: "shortcuts.group.file", defaultValue: "File"), rows: [
                 fixed("open", String(localized: "shortcuts.open", defaultValue: "Open…"), ["⌘O"]),

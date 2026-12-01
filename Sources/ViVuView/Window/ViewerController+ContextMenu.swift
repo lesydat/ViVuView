@@ -22,7 +22,11 @@ extension ViewerController {
         menu.addItem(.separator())
         // Ticks come from `menuState(for:)`, like the main menu's.
         menu.addCommands([.toggleInfo, .toggleFilmstrip, .toggleGallery, .toggleFullScreen], target: content)
-        if !isFullScreen { menu.addCommand(.followImageSize, target: content) }
+        if !isFullScreen {
+            // The main menu's title is short because it sits under Window; here it has to name the window.
+            menu.addCommand(.followImageSize, target: content).title =
+                String(localized: "contextMenu.followImageSize", defaultValue: "Window Follows Image Size")
+        }
         if nav.filter.isActive { menu.addCommand(.clearFilter, target: content) }
         menu.addItem(.separator())
         menu.addCommand(.moveToTrash, target: content)
