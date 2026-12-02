@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 APP_NAME="ViVuView"
 BUNDLE_ID="app.vivuview.ViVuView"
-VERSION="0.7.0"
+VERSION="0.8.0"
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 MIN_MACOS="14.0"
 ARCH_FLAGS=(--arch arm64 --arch x86_64)
