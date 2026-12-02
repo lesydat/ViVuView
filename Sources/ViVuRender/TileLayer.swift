@@ -36,8 +36,11 @@ public struct TileCache {
 
 public enum TileLayer {
     /// Quads for `tiles` (level-0 image space = oriented space of the region source) under `viewport`.
+    /// `pixelGrid`: the viewport is on the device pixel grid (`Viewport.onPixelGrid`); tiles whose level lands on a
+    /// whole number of device pixels per tile pixel are then copied with nearest sampling.
     public static func quads(_ tiles: [(TileKey, TileTexture)], imageSize: PixelSize, viewport: Viewport,
-                             viewSize: CGSize, extraRotation: Double = 0, offsetX: Double = 0) -> [Quad] {
+                             viewSize: CGSize, extraRotation: Double = 0, offsetX: Double = 0,
+                             pixelGrid: Bool = false) -> [Quad] {
         let rotation = Double(viewport.quarterTurns) * .pi / 2 + extraRotation
         return tiles.map { key, tile in
             let r = TilePlanner.rect(of: key, imageSize: imageSize)
@@ -47,7 +50,16 @@ public enum TileLayer {
             // Neighbouring tiles share exact edge coordinates; the GPU's fill rule leaves no gap between them.
             let size = CGSize(width: Double(r.width) * viewport.scale, height: Double(r.height) * viewport.scale)
             return Quad.placed(texture: tile.texture, center: center, size: size, rotation: rotation, viewSize: viewSize,
-                               uvRect: tile.uv, nearest: viewport.scale / Double(1 << key.level) >= 4)
+                               uvRect: tile.uv, nearest: nearest(viewport.scale / Double(1 << key.level), pixelGrid: pixelGrid))
         }
+    }
+
+    /// Device pixels per texture pixel `ratio`: square pixels from 4× (pixel-peeping), and on the pixel grid at any
+    /// whole ratio (1:1 copies the pixels).
+    public static func nearest(_ ratio: Double, pixelGrid: Bool) -> Bool {
+        if ratio >= 4 { return true }
+        guard pixelGrid else { return false }
+        let whole = ratio.rounded()
+        return whole >= 1 && abs(ratio - whole) <= whole * 0.001
     }
 }

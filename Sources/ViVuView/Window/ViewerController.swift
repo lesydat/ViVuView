@@ -819,17 +819,30 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     // MARK: Scene
 
+    /// At a whole number of device pixels per image pixel (100% Pixel on a screen drawn at its own resolution, 100%
+    /// Point on Retina) the picture is drawn on the pixel grid (docs/UI_SPEC.md §3). Not a vector (re-drawn smooth at
+    /// every size), nor while a rotation gesture tilts it.
+    func pixelGrid(_ vp: Viewport, viewSize: CGSize) -> Viewport? {
+        guard let meta, !meta.isVector, fx.liveRotation == 0 else { return nil }
+        return vp.onPixelGrid(image: meta.orientedSize, view: viewSize)
+    }
+
     func scene(viewSize: CGSize) -> [Quad] {
         if gallery.isOpen { return galleryScene(viewSize: viewSize) }
         if let transition = fx.transition, transition.inMainView { return transition.quads(viewSize: viewSize) }
         guard let texture, let meta else { return [] }
         var vp = viewport
         if vp.isFit { vp = fitted(meta.orientedSize, view: viewSize, turns: vp.quarterTurns) }
+        let grid = pixelGrid(vp, viewSize: viewSize)
+        if let grid { vp = grid }
         let size = CGSize(width: Double(meta.orientedSize.width) * vp.scale, height: Double(meta.orientedSize.height) * vp.scale)
         var center = vp.viewPoint(CGPoint(x: Double(meta.orientedSize.width) / 2, y: Double(meta.orientedSize.height) / 2), view: viewSize)
         center.x += bounceOffset
-        // Magnified pixels stay crisp squares for photos; a vector being re-drawn is smoothed instead.
-        let nearest = vp.scale / max(texture.coverage, 0.0001) >= 4 && detail.source == nil && !meta.isVector
+        // Magnified pixels stay crisp squares for photos; a vector being re-drawn is smoothed instead. On the pixel
+        // grid a full-resolution texture is copied pixel for pixel.
+        let nearest = !meta.isVector && (
+            (vp.scale / max(texture.coverage, 0.0001) >= 4 && detail.source == nil)
+            || (grid != nil && texture.coverage >= 0.9999))
         let rotation = Double(vp.quarterTurns) * .pi / 2 + fx.liveRotation
         let base = Quad.placed(texture: texture.texture, center: center, size: size, rotation: rotation, viewSize: viewSize,
                                nearest: nearest)
@@ -839,7 +852,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
             checker.checker = true
             quads.append(checker)
         }
-        return quads + [base] + detailQuads(viewport: vp, viewSize: viewSize) + vectorTileQuads(viewport: vp, viewSize: viewSize)
+        return quads + [base] + detailQuads(viewport: vp, viewSize: viewSize, pixelGrid: grid != nil)
+            + vectorTileQuads(viewport: vp, viewSize: viewSize)
     }
 
     // MARK: Script support
@@ -975,7 +989,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let f = window.frame
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
-            + "statusZoom=\(statusBar.items.contains(zoomText) ? "current" : "stale") badge=\(!zoomBadge.isHidden && zoomBadge.alphaValue > 0) "
+            + "grid=\(pixelGrid(effectiveViewport, viewSize: viewSize) != nil) statusZoom=\(statusBar.items.contains(zoomText) ? "current" : "stale") badge=\(!zoomBadge.isHidden && zoomBadge.alphaValue > 0) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
             + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cols=\(settings.galleryColumns) "
             + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "

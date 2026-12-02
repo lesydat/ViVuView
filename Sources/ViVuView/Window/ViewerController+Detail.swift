@@ -216,7 +216,7 @@ extension ViewerController {
     }
 
     /// Tile quads to draw over the base picture: coarser cached ancestors first, then the wanted level.
-    func detailQuads(viewport vp: Viewport, viewSize: CGSize) -> [Quad] {
+    func detailQuads(viewport vp: Viewport, viewSize: CGSize, pixelGrid: Bool = false) -> [Quad] {
         guard let source = detail.source, !galleryOpen, needsDetail else { return [] }
         let size = source.fullSize
         let level = TilePlanner.level(scale: vp.scale, maxLevel: source.maxLevel)
@@ -233,7 +233,7 @@ extension ViewerController {
         }
         let ordered = coarse.sorted { $0.key.level > $1.key.level }.map { ($0.key, $0.value) } + fine
         return TileLayer.quads(ordered, imageSize: size, viewport: vp, viewSize: viewSize,
-                               extraRotation: fx.liveRotation, offsetX: bounceOffset)
+                               extraRotation: fx.liveRotation, offsetX: bounceOffset, pixelGrid: pixelGrid)
     }
 
     /// Status bar note for large images.

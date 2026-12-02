@@ -71,6 +71,23 @@ public struct Viewport: Equatable, Sendable {
         return result
     }
 
+    /// The viewport as drawn on the device pixel grid (docs/UI_SPEC.md §3), or nil when the scale is not a whole number
+    /// of device pixels per image pixel: the scale made exactly whole and the picture moved by under a pixel so its
+    /// top-left corner sits on a pixel edge. Every image pixel then covers whole device pixels, and nearest sampling
+    /// copies it unchanged (1:1) or as a sharp block (2×, 3×); bilinear filtering at a half-pixel offset blurred it.
+    public func onPixelGrid(image: PixelSize, view: CGSize) -> Viewport? {
+        let whole = scale.rounded()
+        guard whole >= 1, abs(scale - whole) <= whole * 0.001 else { return nil }
+        var result = self
+        result.scale = whole
+        let shown = Self.rotatedSize(image, quarterTurns: quarterTurns)
+        let middle = result.viewPoint(CGPoint(x: Double(image.width) / 2, y: Double(image.height) / 2), view: view)
+        let corner = CGPoint(x: middle.x - shown.width * whole / 2, y: middle.y - shown.height * whole / 2)
+        result = result.panned(by: CGVector(dx: corner.x.rounded() - corner.x, dy: corner.y.rounded() - corner.y))
+        result.isFit = isFit
+        return result
+    }
+
     /// Keeps the image from leaving the view: an axis smaller than the view is centered, a larger one
     /// cannot show empty space beyond its edges.
     public func clamped(image: PixelSize, view: CGSize) -> Viewport {

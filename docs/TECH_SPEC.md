@@ -99,7 +99,7 @@ struct Viewport: Sendable {
 - Ảnh decode qua API thumbnail của ImageIO với `kCGImageSourceCreateThumbnailWithTransform: true` đã ở oriented space; dữ liệu từ `RegionSource` ở stored space.
 - `MetalView.isFlipped = true`; tính toán view theo device pixel, gốc trên-trái.
 
-**Chế độ Point / Pixel:** `unitScale = backingScaleFactor` ở chế độ Point (mặc định), `= 1 / panelRatio` ở chế độ Pixel. `panelRatio` = pixel tấm nền / pixel bộ đệm của màn đang chứa cửa sổ (`PanelPixels`: bề rộng chế độ gốc, cờ `kDisplayModeNativeFlag` trong `CGDisplayCopyAllDisplayModes`, chia bề rộng chế độ hiện tại; 0,75 cho màn 4K ở "trông như 2560×1440"; 1 khi không biết hoặc hai chiều lệch nhau), nhớ theo màn, xoá khi `didChangeScreenParameters` hay cửa sổ đổi màn. Kịch bản đặt `panelRatio = 1` (`action panel-ratio:`) để kết quả không theo màn chạy thử. "100%" nghĩa là `viewport.scale == unitScale`; phần trăm hiển thị = `scale / unitScale × 100`. Quy tắc co cửa sổ theo ảnh, phím `0`, chạm đúp đều đi qua `unitScale`. Đổi tuỳ chọn có hiệu lực ngay; khi cửa sổ sang màn hình có hệ số khác thì tính lại.
+**Chế độ Point / Pixel:** `unitScale = backingScaleFactor` ở chế độ Point (mặc định), `= 1 / panelRatio` ở chế độ Pixel. `panelRatio` = pixel tấm nền / pixel bộ đệm của màn đang chứa cửa sổ (`PanelPixels`: bề rộng chế độ gốc, cờ `kDisplayModeNativeFlag` trong `CGDisplayCopyAllDisplayModes`, chia bề rộng chế độ hiện tại; 0,75 cho màn 4K ở "trông như 2560×1440"; 1 khi không biết hoặc hai chiều lệch nhau), nhớ theo màn, xoá khi `didChangeScreenParameters` hay cửa sổ đổi màn. Kịch bản đặt `panelRatio = 1` (`action panel-ratio:`) để kết quả không theo màn chạy thử. **Lưới pixel:** app vẽ vào drawable tính bằng pixel bộ đệm, nên ở tỉ lệ nguyên (1, 2, 3… pixel bộ đệm mỗi pixel ảnh, sai số 0,1%) cảnh được vẽ qua `Viewport.onPixelGrid`: tỉ lệ làm tròn đúng số nguyên, ảnh dịch dưới 1 pixel để góc trên trái nằm trên mép pixel, ảnh độ phân giải đầy đủ và tile ở bậc có tỉ lệ nguyên lấy mẫu nearest. Mỗi pixel ảnh vì thế ra nguyên vẹn (1:1) hoặc thành khối vuông (2×, 3×). Trước đây lấy mẫu bilinear ở vị trí lẻ: lệch nửa pixel thì mỗi pixel trộn với hàng xóm (thử trên ảnh nhiễu: lệch tới 116/255 mỗi kênh; trên lưới: 0). Không áp cho SVG và khi cử chỉ xoay đang nghiêng ảnh. Bước macOS co bộ đệm xuống tấm nền (màn đặt độ phân giải co giãn) nằm ngoài app, không tránh được. "100%" nghĩa là `viewport.scale == unitScale`; phần trăm hiển thị = `scale / unitScale × 100`. Quy tắc co cửa sổ theo ảnh, phím `0`, chạm đúp đều đi qua `unitScale`. Đổi tuỳ chọn có hiệu lực ngay; khi cửa sổ sang màn hình có hệ số khác thì tính lại.
 
 **Màu:** mọi decode ra BGRA8 premultipliedFirst/byteOrder32Little trong colorspace Display P3; `CAMetalLayer.pixelFormat = .bgra8Unorm`, `colorspace = displayP3`, hệ thống tự khớp ra màn hình. HDR/EDR ngoài phạm vi.
 
@@ -118,7 +118,7 @@ struct Quad {
   var color: SIMD4<Float>           // nhân với texel (alpha dùng cho fade)
   var sizePx: SIMD2<Float>; var cornerRadius: Float      // bo góc bằng SDF trong fragment shader
   var borderWidth: Float; var borderColor: SIMD4<Float>
-  var nearest: Bool                 // lọc nearest khi phóng ≥ 400%
+  var nearest: Bool                 // lọc nearest khi phóng ≥ 400%, hoặc trên lưới pixel ở tỉ lệ nguyên (Viewport.onPixelGrid)
 }
 ```
   Mỗi quad: `setVertexBytes` + `setFragmentTexture` + `drawPrimitives(.triangleStrip, 4)`. Không cần atlas hay instancing.
