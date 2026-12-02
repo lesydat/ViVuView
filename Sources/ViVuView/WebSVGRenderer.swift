@@ -33,7 +33,9 @@ final class WebSVGRenderer {
     /// `region` of the document (unit rect, origin top-left) drawn into `size` pixels.
     nonisolated static func draw(_ url: URL, region: CGRect, _ size: PixelSize) throws -> PixelBuffer {
         let version = fileVersion(url)
-        let shot = try wait { try await shared.page(for: url).snapshot(url, version: version, region: region, size: size) }
+        let shot = try wait {
+            try await shared.page(for: url).snapshot(url, version: version, region: region, size: size, urgent: url == shared.shownURL)
+        }
         return try place(shot, size)
     }
 
@@ -266,13 +268,13 @@ private final class WebSVGPage: NSObject, WKNavigationDelegate {
         }
     }
 
-    func snapshot(_ url: URL, version: Date?, region: CGRect, size: PixelSize) async throws -> Shot {
+    func snapshot(_ url: URL, version: Date?, region: CGRect, size: PixelSize, urgent: Bool) async throws -> Shot {
         try await serial {
             let web = try await self.load(url, version: version)
             let page = try await self.layOut(web)
             let exact = CGRect(x: region.minX * page.width, y: region.minY * page.height,
                                width: region.width * page.width, height: region.height * page.height)
-            return try await self.snap(web, page: page, exact: exact, scale: Double(size.width) / exact.width)
+            return try await self.snap(web, page: page, exact: exact, scale: Double(size.width) / exact.width, urgent: urgent)
         }
     }
 
@@ -289,7 +291,7 @@ private final class WebSVGPage: NSObject, WKNavigationDelegate {
             guard page == expectedPage else { throw WebSVGRenderer.PageChanged() }
             // The page was laid out (and drawn) before the first tile: no need to wait for a screen update, which a
             // web view outside any window gets late.
-            return try await self.snap(web, page: page, exact: pageRect, scale: scale, afterScreenUpdates: false)
+            return try await self.snap(web, page: page, exact: pageRect, scale: scale, urgent: true, afterScreenUpdates: false)
         }
     }
 
@@ -297,7 +299,9 @@ private final class WebSVGPage: NSObject, WKNavigationDelegate {
     /// laid-out page skips what lies outside it; laying the page out again for each picture cost 0.2–0.4 s for a
     /// 50,000-element diagram. Snapshots take whole page pixels: the ones covering `exact` (edges within a millionth
     /// of a pixel count as on it: tile edges are exact binary fractions), and `place` cuts `exact` out.
-    private func snap(_ web: WKWebView, page: CGSize, exact: CGRect, scale: Double, afterScreenUpdates: Bool = true) async throws -> Shot {
+    /// `urgent`: for the image on screen, painted at full priority; neighbours and thumbnails stay in the background.
+    private func snap(_ web: WKWebView, page: CGSize, exact: CGRect, scale: Double, urgent: Bool,
+                      afterScreenUpdates: Bool = true) async throws -> Shot {
         let x0 = (exact.minX + 1e-6).rounded(.down), y0 = (exact.minY + 1e-6).rounded(.down)
         let x1 = (exact.maxX - 1e-6).rounded(.up), y1 = (exact.maxY - 1e-6).rounded(.up)
         let covers = CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0).intersection(CGRect(origin: .zero, size: page))
@@ -308,7 +312,17 @@ private final class WebSVGPage: NSObject, WKNavigationDelegate {
         configuration.rect = covers
         configuration.snapshotWidth = NSNumber(value: covers.width * scale / device)
         configuration.afterScreenUpdates = afterScreenUpdates
-        let image = try await web.takeSnapshot(configuration: configuration)
+        let image: NSImage = try await withCheckedThrowingContinuation { continuation in
+            // A web view outside any window has its WebKit process at background priority a few seconds after the
+            // last load (a 1536 px tile took 45–60 ms instead of 7–8 ms). A script of the app lifts that while it
+            // runs, so the picture of the image on screen gets a no-op script just before and just after it: the
+            // process handles messages in order, the snapshot is painted between the two (docs/TECH_SPEC.md §4.5).
+            if urgent { web.evaluateJavaScript("0", completionHandler: nil) }
+            web.takeSnapshot(with: configuration) { image, error in
+                if let image { continuation.resume(returning: image) } else { continuation.resume(throwing: error ?? DecodeError.unsupported) }
+            }
+            if urgent { web.evaluateJavaScript("0", completionHandler: nil) }
+        }
         if let rep = image.representations.first, image.size.width > 0, rep.pixelsWide > 0 {
             deviceScale = Double(rep.pixelsWide) / image.size.width
         }

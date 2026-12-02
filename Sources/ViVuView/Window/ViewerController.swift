@@ -26,6 +26,12 @@ final class ViewerController: NSObject, NSWindowDelegate {
     let titleBar: TitleBarOverlay
     let statusBar: StatusBar
     let zoomBadge: ZoomBadge
+    /// The zoom the status bar last showed: the badge shows it again whenever it changes (`noteZoomShown`).
+    var shownZoom: String?
+    /// A new image or a quiet zoom is being set up: its zoom is recorded without the badge.
+    var quietZoom = false
+    /// Scripts set the panel ratio themselves (`action panel-ratio:`), so their zoom steps do not depend on the screen.
+    var panelRatioOverride: Double?
     /// In the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11).
     let loadingSpinner: LoadingSpinner
 
@@ -135,6 +141,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
         }
         observeSettings()
         observeGalleryColumns()
+        _ = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                                   object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.unitMayHaveChanged() }
+        }
         observeBackdrop()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
@@ -169,6 +179,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
             return
         }
         defer { animationImageShown() }
+        // Another image, so another zoom: that is not news the badge should bring (its window resizes too).
+        quietZoom = true
+        defer { quietZoom = false }
         let keep = settings.keepZoom && !viewport.isFit
         if !keep { viewport = fitted(decoded.meta.orientedSize, view: viewSize, turns: 0) }
         if settings.openSize == .always100 {
@@ -220,7 +233,13 @@ final class ViewerController: NSObject, NSWindowDelegate {
     // MARK: Geometry
 
     /// Device pixels per image pixel at 100% (docs/UI_SPEC.md §3).
-    var unitScale: Double { settings.renderUnit.unitScale(backingScale: metalView.backingScale) }
+    var unitScale: Double { settings.renderUnit.unitScale(backingScale: metalView.backingScale, panelRatio: panelRatio) }
+    /// 100% of the other render unit: a zoom stop, and the status bar names it (docs/UI_SPEC.md §6).
+    var otherUnitScale: Double {
+        settings.renderUnit.other.unitScale(backingScale: metalView.backingScale, panelRatio: panelRatio)
+    }
+    /// Panel pixels per device pixel of the window's screen (PanelPixels).
+    var panelRatio: Double { panelRatioOverride ?? PanelPixels.ratio(for: window.screen ?? NSScreen.main) }
     /// Points one image pixel takes at 100%.
     var pointsPerPixel: Double { unitScale / metalView.backingScale }
     var viewSize: CGSize { metalView.drawableSize }
@@ -238,6 +257,20 @@ final class ViewerController: NSObject, NSWindowDelegate {
         // Vectors have no native resolution: they always fill the window.
         if settings.openSize != .alwaysFit && meta?.isVector != true { vp.scale = min(vp.scale, unitScale) }
         return vp
+    }
+
+    /// The fit `\` gives: with the window following the image, fit in the window `\` would size, not in the current
+    /// one, which has followed the zoom down to its minimum size and would move the fit with every step (the zoom
+    /// key stops and the floor come from this). Full screen or a frame the user set: the current window.
+    var fitKeyScale: Double {
+        guard let meta else { return 1 }
+        guard !isFullScreen, !fixedFrame, !galleryOpen else { return fitScale }
+        let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
+        let size = WindowSizing.contentSize(image: image, pointsPerPixel: pointsPerPixel, available: availableFrame.size,
+                                            minimum: ViewerWindow.minimumSize)
+        let backing = metalView.backingScale
+        let view = CGSize(width: size.width * backing, height: size.height * backing)
+        return fitted(meta.orientedSize, view: view, turns: viewport.quarterTurns).scale
     }
 
     /// Viewport with fit resolved for the current view size.
@@ -310,25 +343,31 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// Zooms to `scale` keeping `anchor` (view point, device pixels) still; grows the window with the zoom.
     func zoom(to scale: Double, anchor: CGPoint? = nil, flash: Bool = true, allowBelowFit: Bool = false) {
         guard let meta else { return }
-        let range = ZoomSteps.limits(fitScale: fitScale, unitScale: unitScale)
+        let wasQuiet = quietZoom
+        quietZoom = wasQuiet || !flash
+        defer { quietZoom = wasQuiet }
+        let range = ZoomSteps.limits(fitScale: fitKeyScale, unitScale: unitScale)
         let target = min(max(scale, range.lowerBound), range.upperBound)
         let anchor = anchor ?? CGPoint(x: viewSize.width / 2, y: viewSize.height / 2)
         viewport = effectiveViewport.zoomed(to: target, anchor: anchor, view: viewSize)
         let shrinkingBelowFit = allowBelowFit && target < fitScale
         if !isFullScreen && !fixedFrame && !shrinkingBelowFit { resizeWindowToImage(zoom: target / unitScale) }
-        if abs(target - fitScale) < fitScale * 0.001 {
+        // Fit only at the fit `\` gives: a window that followed the zoom also holds the image exactly, but calling that
+        // fit showed "Fit 50%" for a small image whose fit is 100%, and lost the zoom when the filmstrip resized it.
+        let fitKey = fitKeyScale
+        if abs(target - fitKey) < fitKey * 0.001 && abs(target - fitScale) < fitScale * 0.001 {
             viewport = fitted(meta.orientedSize, view: viewSize, turns: viewport.quarterTurns)
         }
         clampViewport()
         metalView.setNeedsRender()
         updateStatus()
-        if flash && !statusBarShown { zoomBadge.flash(zoomText) }
+        if flash && !wasQuiet && !statusBarHoldsZoom { zoomBadge.flash(zoomText) }
         viewportChanged()
     }
 
     func zoomStep(in zoomIn: Bool, anchor: CGPoint? = nil) {
         let next = ZoomSteps.step(from: effectiveViewport.scale, factor: settings.zoomStep, zoomIn: zoomIn,
-                                  fitScale: fitScale, unitScale: unitScale)
+                                  fitScale: fitKeyScale, unitScale: unitScale, otherUnitScale: otherUnitScale)
         zoom(to: next, anchor: anchor)
     }
 
@@ -341,7 +380,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         resizeWindowToImage()
         metalView.setNeedsRender()
         updateStatus()
-        if !statusBarShown { zoomBadge.flash(zoomText) }
+        if !statusBarHoldsZoom { zoomBadge.flash(zoomText) }
         viewportChanged()
     }
 
@@ -371,8 +410,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     var zoomText: String {
-        viewport.isFit ? String(localized: "status.fit", defaultValue: "Fit") + " \(Format.percent(effectiveViewport.scale / unitScale * 100))"
-                       : Format.percent(viewport.scale / unitScale * 100)
+        let scale = viewport.isFit ? effectiveViewport.scale : viewport.scale
+        var text = Format.percent(scale / unitScale * 100)
+        if viewport.isFit { text = String(localized: "status.fit", defaultValue: "Fit") + " " + text }
+        // At the other unit's 100% (unless it is this one's, on a screen drawn at 1×): "67% (100% Pixel)". Point and
+        // Pixel stay untranslated, as in Settings.
+        let other = otherUnitScale
+        if abs(scale - other) < other * 0.001 && abs(other - unitScale) > unitScale * 0.001 {
+            text += " (\(Format.percent(100)) " + (settings.renderUnit.other == .pixel ? "Pixel" : "Point") + ")"
+        }
+        return text
     }
 
     // MARK: Commands
@@ -524,8 +571,18 @@ final class ViewerController: NSObject, NSWindowDelegate {
         if let frames = animationStatus { items.append(frames) }
         if let lastError, meta == nil { items.append(lastError) }
         statusBar.update(items: items)
+        noteZoomShown()
         updateLoadingSpinner()
         updateInfoModel()
+    }
+
+    /// Whatever changed the zoom shown for this image (a key, the filmstrip, full screen, the window resized at fit),
+    /// the badge says so unless the status bar is kept on screen (docs/UI_SPEC.md §2.3).
+    private func noteZoomShown() {
+        let text = meta == nil ? nil : zoomText
+        defer { shownZoom = text }
+        guard let text, let shownZoom, text != shownZoom, !quietZoom, !galleryOpen, !statusBarHoldsZoom else { return }
+        zoomBadge.flash(text)
     }
 
     /// "12/384".
@@ -662,6 +719,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         galleryResized()
         if infoShown { layoutInfoPanel() }
         clampViewport()
+        // At fit the zoom follows the window (the filmstrip pushing it up, full screen, the info panel).
+        if viewport.isFit { updateStatus() }
         metalView.setNeedsRender()
         // More (or less) of the picture is on screen: tiles for it.
         viewportChanged()
@@ -745,7 +804,28 @@ final class ViewerController: NSObject, NSWindowDelegate {
         resizeWindowToImage()
     }
 
+    /// Another screen, or another "looks like" size on this one: Pixel mode's 100% follows the panel (§3).
+    func windowDidChangeScreen(_ notification: Notification) {
+        unitMayHaveChanged()
+    }
+
+    func unitMayHaveChanged() {
+        PanelPixels.invalidate()
+        guard meta != nil else { return }
+        resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
+        updateStatus()
+        metalView.setNeedsRender()
+    }
+
     // MARK: Scene
+
+    /// At a whole number of device pixels per image pixel (100% Pixel on a screen drawn at its own resolution, 100%
+    /// Point on Retina) the picture is drawn on the pixel grid (docs/UI_SPEC.md §3). Not a vector (re-drawn smooth at
+    /// every size), nor while a rotation gesture tilts it.
+    func pixelGrid(_ vp: Viewport, viewSize: CGSize) -> Viewport? {
+        guard let meta, !meta.isVector, fx.liveRotation == 0 else { return nil }
+        return vp.onPixelGrid(image: meta.orientedSize, view: viewSize)
+    }
 
     func scene(viewSize: CGSize) -> [Quad] {
         if gallery.isOpen { return galleryScene(viewSize: viewSize) }
@@ -753,11 +833,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
         guard let texture, let meta else { return [] }
         var vp = viewport
         if vp.isFit { vp = fitted(meta.orientedSize, view: viewSize, turns: vp.quarterTurns) }
+        let grid = pixelGrid(vp, viewSize: viewSize)
+        if let grid { vp = grid }
         let size = CGSize(width: Double(meta.orientedSize.width) * vp.scale, height: Double(meta.orientedSize.height) * vp.scale)
         var center = vp.viewPoint(CGPoint(x: Double(meta.orientedSize.width) / 2, y: Double(meta.orientedSize.height) / 2), view: viewSize)
         center.x += bounceOffset
-        // Magnified pixels stay crisp squares for photos; a vector being re-drawn is smoothed instead.
-        let nearest = vp.scale / max(texture.coverage, 0.0001) >= 4 && detail.source == nil && !meta.isVector
+        // Magnified pixels stay crisp squares for photos; a vector being re-drawn is smoothed instead. On the pixel
+        // grid a full-resolution texture is copied pixel for pixel.
+        let nearest = !meta.isVector && (
+            (vp.scale / max(texture.coverage, 0.0001) >= 4 && detail.source == nil)
+            || (grid != nil && texture.coverage >= 0.9999))
         let rotation = Double(vp.quarterTurns) * .pi / 2 + fx.liveRotation
         let base = Quad.placed(texture: texture.texture, center: center, size: size, rotation: rotation, viewSize: viewSize,
                                nearest: nearest)
@@ -767,7 +852,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
             checker.checker = true
             quads.append(checker)
         }
-        return quads + [base] + detailQuads(viewport: vp, viewSize: viewSize) + vectorTileQuads(viewport: vp, viewSize: viewSize)
+        return quads + [base] + detailQuads(viewport: vp, viewSize: viewSize, pixelGrid: grid != nil)
+            + vectorTileQuads(viewport: vp, viewSize: viewSize)
     }
 
     // MARK: Script support
@@ -787,6 +873,17 @@ final class ViewerController: NSObject, NSWindowDelegate {
     func performScriptAction(_ name: String) throws {
         switch name {
         case "hover": mouseMoved()
+        case let name where name.hasPrefix("panel-ratio:"):
+            // panel-ratio:<r> — panel pixels per device pixel (0.75: a 4K panel at "looks like 2560×1440");
+            // panel-ratio:screen — the real screen's.
+            let value = name.dropFirst("panel-ratio:".count)
+            if value == "screen" {
+                panelRatioOverride = nil
+            } else {
+                guard let ratio = Double(value), ratio > 0 else { throw ScriptError.message("bad \(name)") }
+                panelRatioOverride = ratio
+            }
+            unitMayHaveChanged()
         case "unhover": mouseExited()
         case "click": toggleStatusPin()
         case "thumbs":
@@ -892,6 +989,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let f = window.frame
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
+            + "grid=\(pixelGrid(effectiveViewport, viewSize: viewSize) != nil) statusZoom=\(statusBar.items.contains(zoomText) ? "current" : "stale") badge=\(!zoomBadge.isHidden && zoomBadge.alphaValue > 0) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
             + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cols=\(settings.galleryColumns) "
             + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "

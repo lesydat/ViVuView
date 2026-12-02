@@ -1,0 +1,45 @@
+# M21: Pixel mode is one image pixel per panel pixel; the other unit's 100% is a zoom stop and the status bar names
+# it (docs/UI_SPEC.md §3, §6). Panel ratio 0.75: a 4K panel at "looks like 2560×1440" (5120 drawn, 3840 shown).
+# Numbers below assume a 2× screen (every Mac this is checked on).
+make-fixture build/fixtures/m21/small.png 900x600
+action panel-ratio:0.75
+open build/fixtures/m21/small.png
+expect-loaded
+expect fit=true
+# Point 100% on a 2× screen: two device pixels per image pixel, drawn on the pixel grid (sharp 2×2 blocks).
+expect grid=true
+# Point mode: 100% Pixel is 2 / (4/3) = 67%; 64% would be close to it.
+key -
+expect zoom=80% fit=false
+expect grid=false
+key -
+expect zoom=67% (100% Pixel)
+expect statusZoom=current
+# 4/3 device pixels per image pixel: no whole number, so no grid (macOS shrinks it all to the panel anyway).
+expect grid=false
+key -
+expect zoom=53% fit=false
+key -
+expect zoom=50% fit=false
+# Pixel mode: 100% Point is 150%.
+setting renderUnit pixel
+key 0
+expect zoom=Vừa 100%
+key +
+expect zoom=125% fit=false
+key +
+expect zoom=150% (100% Point)
+key +
+expect zoom=188% fit=false
+key +
+expect zoom=200% fit=false
+# A panel drawn at its own resolution: 100% Pixel is one device pixel per image pixel, on the grid; 100% Point is
+# 200% Pixel, no extra stop or note at 150%.
+action panel-ratio:1
+key 0
+expect grid=true
+key +
+key +
+key +
+expect zoom=200% (100% Point)
+quit

@@ -58,6 +58,14 @@ import Testing
     @Test func renderUnits() {
         #expect(RenderUnit.point.unitScale(backingScale: 2) == 2)
         #expect(RenderUnit.pixel.unitScale(backingScale: 2) == 1)
+        // 4K panel at "looks like 2560×1440": 5120 drawn, 3840 on the panel. One image pixel per panel pixel.
+        let ratio = RenderUnit.panelRatio(drawn: CGSize(width: 5120, height: 2880), panel: CGSize(width: 3840, height: 2160))
+        #expect(ratio == 0.75)
+        #expect(abs(RenderUnit.pixel.unitScale(backingScale: 2, panelRatio: ratio) - 4.0 / 3) < 1e-12)
+        #expect(RenderUnit.point.unitScale(backingScale: 2, panelRatio: ratio) == 2)
+        // Unknown panel, or one the mode does not fill both ways alike: device pixels.
+        #expect(RenderUnit.panelRatio(drawn: CGSize(width: 5120, height: 2880), panel: nil) == 1)
+        #expect(RenderUnit.panelRatio(drawn: CGSize(width: 2560, height: 1600), panel: CGSize(width: 3840, height: 2160)) == 1)
     }
 
     @Test func windowSizingKeepsSmallImagesAt100AndFitsLargeOnes() {
@@ -90,5 +98,69 @@ import Testing
         #expect(ZoomSteps.step(from: 2.2, factor: 1.25, zoomIn: false, fitScale: 0.5, unitScale: 2) == 2)
         #expect(ZoomSteps.step(from: 2, factor: 1.25, zoomIn: true, fitScale: 0.5, unitScale: 2) == 2.5)
         #expect(ZoomSteps.step(from: 64, factor: 1.25, zoomIn: true, fitScale: 0.5, unitScale: 2) == 64)
+    }
+
+    @Test func zoomStepsStopAt50And200() {
+        // ×2 from 100% with fit 40%: 50, fit, then halves down to the floor (fit / 4).
+        var scale = 1.0
+        var out: [Double] = []
+        for _ in 0..<5 {
+            scale = ZoomSteps.step(from: scale, factor: 2, zoomIn: false, fitScale: 0.4, unitScale: 1)
+            out.append(scale)
+        }
+        #expect(out == [0.5, 0.4, 0.2, 0.1, 0.1])
+        // Back in: fit, 50%, 100%, 200%, then doubles.
+        var back: [Double] = []
+        for _ in 0..<6 {
+            scale = ZoomSteps.step(from: scale, factor: 2, zoomIn: true, fitScale: 0.4, unitScale: 1)
+            back.append(scale)
+        }
+        #expect(back == [0.2, 0.4, 0.5, 1, 2, 4])
+        // ×1.25 lands on 200% on the way up and on 50% on the way down.
+        #expect(ZoomSteps.step(from: 1.6, factor: 1.25, zoomIn: true, fitScale: 0.4, unitScale: 1) == 2)
+        #expect(ZoomSteps.step(from: 0.6, factor: 1.25, zoomIn: false, fitScale: 0.4, unitScale: 1) == 0.5)
+    }
+
+    @Test func zoomStepsSnapToCloseStops() {
+        // ×1.25 down from 100%: 80, 64, then 51.2 is close to 50: 50.
+        var scale = 1.0
+        var out: [Double] = []
+        for _ in 0..<3 {
+            scale = ZoomSteps.step(from: scale, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1)
+            out.append(scale)
+        }
+        #expect(out == [0.8, 0.64, 0.5])
+        // ×1.1: 51.3 is 2.6% from 50, within a third of a step (3.2%).
+        #expect(ZoomSteps.step(from: 0.5645, factor: 1.1, zoomIn: false, fitScale: 0.3, unitScale: 1) == 0.5)
+        // Up: 97.7 is close to 100.
+        #expect(ZoomSteps.step(from: 0.78125, factor: 1.25, zoomIn: true, fitScale: 0.3, unitScale: 1) == 1)
+        // Not close: 55 stays 55.
+        #expect(abs(ZoomSteps.step(from: 0.6875, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) - 0.55) < 1e-9)
+        // Started close to a stop (a pinch left it at 50.5%): a full step, not a 1% one.
+        #expect(abs(ZoomSteps.step(from: 0.505, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) - 0.404) < 1e-9)
+        // 50% next to a 51% fit gives way to fit, both ways.
+        #expect(ZoomSteps.step(from: 0.64, factor: 1.25, zoomIn: false, fitScale: 0.51, unitScale: 1) == 0.51)
+        #expect(abs(ZoomSteps.step(from: 0.51, factor: 1.25, zoomIn: false, fitScale: 0.51, unitScale: 1) - 0.408) < 1e-9)
+        #expect(ZoomSteps.step(from: 0.408, factor: 1.25, zoomIn: true, fitScale: 0.51, unitScale: 1) == 0.51)
+        // The floor (fit / 4 = 0.075) is a stop too: 7.7% lands on it, not 7.7% then 7.5%.
+        #expect(ZoomSteps.step(from: 0.096, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) == 0.075)
+    }
+
+    @Test func zoomStepsStopAtTheOtherUnit() {
+        // Point mode on a 4K panel at "looks like 2560×1440": 100% Point = 2, 100% Pixel = 4/3 (66.7%).
+        let pixel = 4.0 / 3
+        var scale = 2.0
+        var out: [Double] = []
+        for _ in 0..<3 {
+            scale = ZoomSteps.step(from: scale, factor: 1.25, zoomIn: false, fitScale: 0.5, unitScale: 2, otherUnitScale: pixel)
+            out.append(scale)
+        }
+        // 80%, 67% (64% is close to it), 53%.
+        #expect(zip(out, [1.6, pixel, pixel / 1.25]).allSatisfy { abs($0 - $1) < 1e-9 })
+        // Pixel mode there: 100% Pixel = 4/3, 100% Point = 2 (150%); 125% then 156% is close to 150%.
+        #expect(ZoomSteps.step(from: 5.0 / 3, factor: 1.25, zoomIn: true, fitScale: 0.5, unitScale: pixel, otherUnitScale: 2) == 2)
+        // On a 5K panel the other unit is 50% or 200% already: one stop, not two.
+        #expect(ZoomSteps.step(from: 2, factor: 2, zoomIn: false, fitScale: 0.5, unitScale: 2, otherUnitScale: 1) == 1)
+        #expect(ZoomSteps.step(from: 1, factor: 2, zoomIn: false, fitScale: 0.5, unitScale: 2, otherUnitScale: 1) == 0.5)
     }
 }

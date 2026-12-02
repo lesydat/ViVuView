@@ -37,7 +37,7 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
 - **Kích thước theo ảnh:** ảnh nhỏ hơn vùng khả dụng → cửa sổ đúng 100% (theo chế độ Point/Pixel, mục 3); lớn hơn → thu vừa vùng khả dụng. Vùng khả dụng = `visibleFrame` của màn hình trừ chiều cao filmstrip nếu đang hiện. Tối thiểu 320×240pt (ảnh nhỏ hơn thì canh giữa trên nền đen).
 - Chuyển ảnh: tâm cửa sổ giữ nguyên, kẹp trong vùng khả dụng.
 - Zoom ở chế độ cửa sổ: cửa sổ lớn dần theo ảnh tới khi chạm vùng khả dụng, sau đó ảnh pan bên trong.
-- Người dùng tự kéo giãn cửa sổ → "khung cố định": các ảnh sau fit trong khung đó. Trở về tự co theo ảnh bằng mục menu **Cửa sổ → Theo kích thước ảnh** (có dấu tích, cũng có trong menu chuột phải); nhấn `\` hai lần liên tiếp là lối tắt cho cùng việc đó.
+- Người dùng tự kéo giãn cửa sổ → "khung cố định": các ảnh sau fit trong khung đó. Trở về tự co theo ảnh bằng mục menu **Cửa sổ → Theo kích thước ảnh** (có dấu tích; trong menu chuột phải là **Cửa sổ theo cỡ ảnh**, vì ở đó không có menu Cửa sổ làm ngữ cảnh); nhấn `\` hai lần liên tiếp là lối tắt cho cùng việc đó.
 - Kéo chuột: đang fit → di chuyển cửa sổ; đang zoom → pan ảnh.
 - Fullscreen (`F`): nền đen, ảnh fit; mọi thao tác như cũ.
 
@@ -68,12 +68,13 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
   7. Máy ảnh: `Canon EOS R5`
   8. Trạng thái đặc biệt: `đang nạp…`, `tối đa 1/2` (ảnh bị giới hạn độ phân giải), `kéo giãn` (ảnh 16-bit), `khung 3/24` (ảnh động)
 - Tên file không lặp ở status bar (đã có ở thanh tiêu đề); ở fullscreen, nơi thanh tiêu đề chỉ hiện khi đưa chuột lên đỉnh màn hình, tên file đứng đầu status bar.
-- Khi zoom thay đổi mà status bar đang ẩn: hiện một nhãn nhỏ mức zoom ở góc dưới phải trong 1s. Cùng nhãn đó (rộng theo chữ) báo khi ←/→ dừng ở ảnh khớp đầu/cuối lúc đang lọc: "Hết ảnh khớp · ⇧⌘F để xem cả thư mục".
+- Khi mức zoom đang hiện thay đổi mà status bar không được giữ trên màn hình (Settings là "Không bao giờ", hoặc "Khi rê chuột" mà chưa ghim bằng click): hiện một nhãn nhỏ mức zoom ở góc dưới phải trong 1s, nằm trên status bar. Áp dụng cho mọi nguyên nhân với cùng một ảnh: phím, chuột, pinch, và khi đang fit mà vùng ảnh đổi cỡ (dải ảnh đẩy cửa sổ lên, toàn màn hình, info panel, kéo cỡ cửa sổ); status bar cũng cập nhật theo. Đúng ở 100% của chế độ kia (§3) thì status bar và nhãn ghi thêm, ví dụ "67% (100% Pixel)", "Vừa 150% (100% Point)" (Point/Pixel giữ nguyên như ở Settings); màn vẽ ở 1× thì hai chế độ trùng nhau, không ghi. Không hiện khi chuyển sang ảnh khác (ảnh khác có fit khác, không phải tin cần báo) và khi Gallery mở. Kể cả khi status bar đang hiện vì vừa rê chuột: nó ẩn 2s sau lần di chuột cuối, có khi ngay sau lúc zoom, và trước đây khi đó mức zoom không hiện ở đâu cả. Cùng nhãn đó (rộng theo chữ) báo khi ←/→ dừng ở ảnh khớp đầu/cuối lúc đang lọc: "Hết ảnh khớp · ⇧⌘F để xem cả thư mục".
 
 ## 3. Chế độ render Point / Pixel
 
 - **Point (mặc định):** 100% = 1 pixel ảnh ứng với 1 point. Trên màn Retina 2×, ảnh 1200×800 hiển thị 1200×800pt (2400×1600 pixel màn hình), cùng cỡ với Preview và trình duyệt.
-- **Pixel:** 100% = 1 pixel ảnh ứng với 1 pixel màn hình. Ảnh 1200×800 hiển thị 600×400pt trên Retina, nét từng pixel.
+- **Pixel:** 100% = 1 pixel ảnh ứng với 1 pixel thật của tấm nền. Ảnh 1200×800 hiển thị 600×400pt trên màn Retina vẽ đúng độ phân giải gốc (5K ở "trông như 2560×1440", MacBook để mặc định), nét từng pixel. Màn đặt độ phân giải co giãn thì macOS vẽ ra bộ đệm rồi co xuống tấm nền: màn 4K ở "trông như 2560×1440" vẽ 5120×2880 rồi co về 3840×2160, mỗi pixel bộ đệm chỉ bằng 0,75 pixel thật. Khi đó 100% Pixel là 4/3 pixel bộ đệm mỗi pixel ảnh (ảnh 1200×800 chiếm 800×533pt) để đúng cỡ 1:1 với tấm nền; ảnh vẫn hơi mềm vì đi qua lần co của macOS, muốn nét từng pixel phải đặt màn ở chế độ gốc. Cỡ tấm nền lấy từ chế độ hiển thị gốc của màn; không biết thì coi pixel bộ đệm là pixel thật. Đổi "trông như" hay kéo cửa sổ sang màn khác thì tính lại.
+- **Vẽ khớp lưới pixel:** khi mỗi pixel ảnh ứng đúng với số nguyên pixel bộ đệm (100% Pixel trên màn vẽ ở độ phân giải gốc, 100% Point trên Retina, hay 200%, 300% của chúng), ảnh được đặt khớp lưới pixel và lấy mẫu điểm gần nhất: 1:1 ra đúng từng pixel, 2× ra khối 2×2 sắc cạnh. Tỉ lệ khác vẫn nội suy mượt. Không áp cho SVG. Trên màn đặt độ phân giải co giãn, macOS còn co cả màn hình xuống tấm nền sau khi app vẽ: không khớp được từng pixel thật, app không vượt qua được.
 - Ảnh hưởng tới: phím `0`, chạm đúp, kích thước cửa sổ khi ảnh nhỏ hơn màn hình, con số % trên status bar.
 - Đổi trong Settings có hiệu lực ngay với ảnh đang xem.
 
@@ -115,7 +116,7 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 |---|---|
 | ← → · Space, ⇧Space · PageUp, PageDown | Ảnh trước / sau (giữ để lướt nhanh) |
 | Home / End | Ảnh đầu / cuối thư mục |
-| + − (hoặc ⌘+ ⌘−) | Zoom to / nhỏ (bước ×1.25, quanh tâm). ↑ ↓ không zoom: chúng chỉ pan khi đang zoom (trước đây ↑ ↓ zoom khi ảnh vừa cửa sổ rồi lại pan khi đã zoom, dễ nhầm) |
+| + − (hoặc ⌘+ ⌘−) | Zoom to / nhỏ quanh tâm, mỗi bước nhân/chia theo "Bước thu phóng bằng phím" ở Settings (×1.1 / ×1.25 / ×1.5 / ×2, mặc định ×1.25). Bước nào nhảy qua Fit, 50%, 100%, 200%, 100% của chế độ kia (§3: đang Point thì 100% Pixel, đang Pixel thì 100% Point; màn 4K ở "trông như 2560×1440" là 67% Point và 150% Pixel, màn 5K là 50% và 200%), mức nhỏ nhất hoặc lớn nhất, hay rơi gần một mức đó (trong 1/3 bước, tối đa 5%: ×1.25 từ 64% ra 51,2% thì về 50%, không 51% rồi 50%), thì dừng ở mức đó, nên luôn tới được các mức này mà không có bước nhỏ xíu. Đang ở gần một mức (pinch dừng ở 50,5%) thì coi như đã tới, bước tiếp đi đủ một bước. 50%, 100% hoặc 200% nằm gần Fit hay gần 100% của chế độ kia thì nhường cho mức đó; 100% của chế độ kia gần Fit thì nhường cho Fit. Fit ở đây là mức `\` cho ra: khi cửa sổ co giãn theo ảnh, tính theo cửa sổ `\` sẽ dựng chứ không theo cửa sổ hiện tại (cửa sổ đã co theo zoom tới cỡ tối thiểu 320×240 làm Fit trôi theo từng bước, ra các dãy như 13 → 20 → 38 → 78). Nhỏ nhất min(Fit, 100%) / 4, lớn nhất 3200%. ↑ ↓ không zoom: chúng chỉ pan khi đang zoom (trước đây ↑ ↓ zoom khi ảnh vừa cửa sổ rồi lại pan khi đã zoom, dễ nhầm) |
 | `0` | 100% (theo chế độ Point/Pixel) |
 | `\` | Fit |
 | Mũi tên khi đang zoom | Pan; khi đó dùng ⌘← / ⌘→ để chuyển ảnh |
@@ -147,7 +148,7 @@ Một chức năng thường có nhiều phím (Ảnh sau: → · Space · Page 
 - Mở bằng `?`, ⌘/ (menu Trợ giúp → Phím tắt), mục "Phím tắt" cuối menu chuột phải, hoặc nút "Xem phím tắt…" ở tab Điều khiển của Settings. Đóng bằng Esc, `?`, ⌘/ hoặc click ra ngoài.
 - Panel làm mờ (lớp làm mờ `.behindWindow` `.hudWindow` như info panel, cùng Độ tối với các thanh, thêm lớp tối 40% cho dễ đọc): cửa sổ **đục**, thanh tiêu đề ẩn và trong suốt, bo góc và bóng theo hệ thống (cùng lý do như info panel §9: kính trong cửa sổ đục thành đen đặc, cửa sổ không đục có bóng tốn GPU của WindowServer), nằm giữa cửa sổ xem ảnh và đi theo nó (cửa sổ con, cả khi fullscreen). Màn hình nhỏ thì cuộn được.
 - Hai cột, theo nhóm: Chuyển ảnh · Thu phóng và di chuyển · Xoay và hiển thị · Ảnh động | Cửa sổ · Tệp · Lưới ảnh. Mỗi dòng: tên lệnh (lấy từ `MenuCommand`, giống menu) bên trái; bên phải là các phím dạng nút phím, rồi cử chỉ (chữ mờ, có biểu tượng bàn tay). Phím chỉ dùng được trong một tình huống có ghi chú nhỏ bên cạnh: "khi chưa phóng to", "khi đang phóng to", "ảnh tĩnh", "ảnh động"; cả dòng cùng một ghi chú thì ghi một lần dưới tên lệnh.
-- Phím của chế độ xem ảnh không viết tay: bảng hỏi `KeyBindings` với từng phím và tổ hợp ⇧/⌘ ở ba tình huống (ảnh tĩnh chưa zoom, đang zoom, ảnh động), rồi thêm phím ⌘ của menu. Tổ hợp làm đúng như phím gốc (⇧→ = →) không được liệt kê. Đổi phím trong `KeyBindings` thì bảng tự đổi theo. Phần Gallery và cử chỉ (mục 5, 8) ghi tay.
+- Phím của chế độ xem ảnh không viết tay: bảng hỏi `KeyBindings` với từng phím và tổ hợp ⇧/⌘ ở ba tình huống (ảnh tĩnh chưa zoom, đang zoom, ảnh động), rồi thêm phím ⌘ của menu. Tổ hợp làm đúng như phím gốc (⇧→ = →) không được liệt kê. Đổi phím trong `KeyBindings` thì bảng tự đổi theo. Phần Gallery và cử chỉ (mục 5, 8) ghi tay, cùng dòng "Theo kích thước ảnh: `\` (bấm hai lần)" ở nhóm Cửa sổ (§2: nhấn đúp không phải một phím trong `KeyBindings`, trước đây vì thế mà không có trong bảng).
 
 ## 7. Dải ảnh — filmstrip (hàng ảnh thu nhỏ sát đáy màn hình)
 

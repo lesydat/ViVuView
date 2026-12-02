@@ -69,12 +69,14 @@ public enum Tuning {
     /// px along the long side (the fit drawing's size).
     public static let vectorMagnifyShift = 10
     public static let vectorBaseLongSide = 5120
-    /// Tile side, output px. WebKit (6 MB diagram, 5K screen): 1024 px tiles drew a fresh 100% view in ~0.6 s (each
-    /// tile costs a few main-thread hops), 2048 px in ~0.15 s but left 0.3–0.4 s gaps while flinging fast, 1536 px
-    /// ~0.2 s with the view sharp 99–100% of a fling. CoreSVG parses the whole document for each tile, so bigger.
-    public static let vectorTileSide = 1536
+    /// Tile side, output px. WebKit (6 MB diagram, 5K screen, the process at full priority): 1024 px tiles keep a
+    /// 6000 pt/s drag sharp (longest blur 0–50 ms) and fill a fresh 100% view in ~0.2 s; 768 px and below fall behind
+    /// (each tile has a fixed cost), 1536 px arrive in ~30 ms instead of ~18 ms, 2048 px leave 0.1 s gaps.
+    /// CoreSVG parses the whole document for each tile, so bigger.
+    public static let vectorTileSide = 1024
     public static let vectorTileSideCoreSVG = 2048
-    /// Tiles being drawn at once (WebKit draws one page at a time; more queued would only go stale while panning).
+    /// Tiles being drawn at once (WebKit draws one page at a time; more queued would only go stale while panning;
+    /// 3 measured no faster than 2).
     public static let vectorTilesInFlight = 2
     /// Look-ahead while panning: tiles where the view will be this long from now come right after the visible ones.
     /// Momentum slows with this time constant; no event for `vectorPanIdle` means the view stopped.

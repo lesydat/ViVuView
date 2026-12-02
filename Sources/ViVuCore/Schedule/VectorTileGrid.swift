@@ -173,8 +173,9 @@ public struct PanMotion: Sendable {
 public enum VectorTilePlan {
     /// 1. When many visible tiles are missing and nothing coarser covers them: tiles `Tuning.vectorCoverLevels`
     ///    levels up first (each covers 4^n tiles, so the view is readable soon); 2. the visible tiles, nearest to
-    ///    where the view is heading first; 3. a ring of one tile, only on the leading sides while moving. Failed
-    ///    tiles are left out; the list never holds more than the cache can (the ring goes first).
+    ///    where the view is heading first; 3. a ring of one tile, only on the leading sides while moving, nearest
+    ///    first, as much as fits in 80% of the cache. Failed tiles are left out; the list never holds more than the
+    ///    cache can.
     /// `coarsest`: the coarsest level still sharper than the whole-document drawing under the tiles (coarser tiles
     /// would only blur it).
     public static func wanted(grid: VectorTileGrid, level: Int, visible: PixelRect, lead: CGVector, center: CGPoint,
@@ -218,8 +219,11 @@ public enum VectorTilePlan {
         let leadAim = CGPoint(x: center.x + lead.dx, y: center.y + lead.dy)
         let ring = grid.keys(level: level, visible: area, center: leadAim).filter { !fineSet.contains($0) }
         var out = (coarse + fine).filter { !failed.contains($0) }
-        let ringKept = ring.filter { !failed.contains($0) }
-        if Double(out.count + ringKept.count) <= 0.8 * Double(capacity) { out += ringKept }
+        // As much of the ring as fits in 80% of the cache, nearest first (the rest keeps tiles of places just left).
+        // All or nothing, a full-screen 5K view with 1536 px tiles and the default budget had no ring at rest, so
+        // every pan started on blurry tiles.
+        let room = Int(0.8 * Double(capacity)) - out.count
+        if room > 0 { out += ring.filter { !failed.contains($0) }.prefix(room) }
         return Array(out.prefix(capacity))
     }
 }

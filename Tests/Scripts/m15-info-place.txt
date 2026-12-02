@@ -4,17 +4,17 @@
 open Tests/Fixtures/pattern.png
 expect-loaded
 expect info=closed
-# Zoomed out, the window shrinks to the picture (and the viewport counts as fit): the panel must not refit it.
+# Zoomed out, the window shrinks to the picture (not fit: that is 100% for this image): the panel keeps the zoom.
 key -
-expect zoom=Vừa 80%
+expect zoom=80% fit=false
 key i
 wait 200
 expect info=open
-expect zoom=Vừa 80%
+expect zoom=80% fit=false
 key i
 wait 200
 expect info=closed
-expect zoom=Vừa 80%
+expect zoom=80% fit=false
 key 0
 key i
 wait 200

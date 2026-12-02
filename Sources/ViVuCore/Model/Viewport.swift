@@ -71,6 +71,23 @@ public struct Viewport: Equatable, Sendable {
         return result
     }
 
+    /// The viewport as drawn on the device pixel grid (docs/UI_SPEC.md §3), or nil when the scale is not a whole number
+    /// of device pixels per image pixel: the scale made exactly whole and the picture moved by under a pixel so its
+    /// top-left corner sits on a pixel edge. Every image pixel then covers whole device pixels, and nearest sampling
+    /// copies it unchanged (1:1) or as a sharp block (2×, 3×); bilinear filtering at a half-pixel offset blurred it.
+    public func onPixelGrid(image: PixelSize, view: CGSize) -> Viewport? {
+        let whole = scale.rounded()
+        guard whole >= 1, abs(scale - whole) <= whole * 0.001 else { return nil }
+        var result = self
+        result.scale = whole
+        let shown = Self.rotatedSize(image, quarterTurns: quarterTurns)
+        let middle = result.viewPoint(CGPoint(x: Double(image.width) / 2, y: Double(image.height) / 2), view: view)
+        let corner = CGPoint(x: middle.x - shown.width * whole / 2, y: middle.y - shown.height * whole / 2)
+        result = result.panned(by: CGVector(dx: corner.x.rounded() - corner.x, dy: corner.y.rounded() - corner.y))
+        result.isFit = isFit
+        return result
+    }
+
     /// Keeps the image from leaving the view: an axis smaller than the view is centered, a larger one
     /// cannot show empty space beyond its edges.
     public func clamped(image: PixelSize, view: CGSize) -> Viewport {
@@ -99,14 +116,27 @@ public struct Viewport: Equatable, Sendable {
     }
 }
 
-/// 100% in Point mode is one image pixel per point; in Pixel mode one image pixel per device pixel
+/// 100% in Point mode is one image pixel per point; in Pixel mode one image pixel per pixel of the panel
 /// (docs/UI_SPEC.md §3).
 public enum RenderUnit: String, Sendable, CaseIterable {
     case point, pixel
 
-    /// Device pixels per image pixel at 100%.
-    public func unitScale(backingScale: Double) -> Double {
-        self == .point ? backingScale : 1
+    /// Device pixels per image pixel at 100%. `panelRatio`: panel pixels per device pixel, 0.75 for a 4K panel set to
+    /// "looks like 2560×1440" (macOS draws 5120×2880 and shrinks it to 3840×2160), 1 for a screen drawn at its own
+    /// resolution.
+    public func unitScale(backingScale: Double, panelRatio: Double = 1) -> Double {
+        self == .point ? backingScale : 1 / panelRatio
+    }
+
+    public var other: RenderUnit { self == .point ? .pixel : .point }
+
+    /// Panel pixels per device pixel from the size macOS draws at and the panel's own size (its native mode). 1 when
+    /// the panel size is unknown or does not scale both ways alike (a mode letterboxed on the panel).
+    public static func panelRatio(drawn: CGSize, panel: CGSize?) -> Double {
+        guard let panel, drawn.width > 0, drawn.height > 0, panel.width > 0, panel.height > 0 else { return 1 }
+        let x = panel.width / drawn.width, y = panel.height / drawn.height
+        guard abs(x - y) < 0.01 * x, (0.25...4).contains(x) else { return 1 }
+        return x
     }
 }
 

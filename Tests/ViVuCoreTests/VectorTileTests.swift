@@ -103,6 +103,27 @@ import Testing
         #expect(still.contains { $0.col < minCol })
     }
 
+    /// A cache too small for the whole ring keeps the nearest part of it (it used to drop the ring altogether, so a
+    /// full-screen view had nothing drawn around it at rest).
+    @Test func ringCutToWhatTheCacheHolds() {
+        let level = 8
+        let visible = grid.visible(PixelRect(x: 7000, y: 12000, width: 5120, height: 2880))
+        let center = CGPoint(x: Double(visible.x + visible.width / 2), y: Double(visible.y + visible.height / 2))
+        let fine = grid.keys(level: level, visible: visible, center: center)
+        // 80% of the cache: the visible tiles and 10 more.
+        let capacity = (fine.count + 10) * 5 / 4
+        let wanted = VectorTilePlan.wanted(grid: grid, level: level, visible: visible, lead: .zero, center: center,
+                                           isCached: { _ in true }, capacity: capacity)
+        #expect(Array(wanted.prefix(fine.count)) == fine)
+        let ring = wanted.dropFirst(fine.count)
+        #expect(ring.count == Int(0.8 * Double(capacity)) - fine.count && ring.count >= 9)
+        // Nearest first: the middle of the view's sides, not its corners.
+        let all = grid.keys(level: level, visible: PixelRect(x: visible.x - (1024 << level), y: visible.y - (1024 << level),
+                                                             width: visible.width + (2048 << level), height: visible.height + (2048 << level)),
+                            center: center).filter { !fine.contains($0) }
+        #expect(Array(ring) == Array(all.prefix(ring.count)))
+    }
+
     @Test func coarseFirstOnlyWhenManyAreMissingAndNothingCovers() {
         let level = 8
         let visible = grid.visible(PixelRect(x: 7000, y: 12000, width: 2560, height: 1440))

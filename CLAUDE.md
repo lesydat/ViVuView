@@ -28,13 +28,13 @@ arch -x86_64 build/ViVuView.app/Contents/MacOS/ViVuView --script Tests/Scripts/s
 Scripts/strings.sh               # cập nhật Resources/Localizable.xcstrings từ mã nguồn, liệt kê chuỗi thiếu bản dịch ở từng ngôn ngữ (12 ngôn ngữ, UI_SPEC §12)
 swift run vivu-bench <lệnh>      # đo decode không cần cửa sổ
 build/ViVuView.app/Contents/MacOS/ViVuView --bench-navigate <thư mục> [--count N]   # đo chuyển ảnh trong app thật
-build/ViVuView.app/Contents/MacOS/ViVuView --bench-open <file> | --bench-idle <file> | --bench-zoom <ảnh lớn>
-build/ViVuView.app/Contents/MacOS/ViVuView --bench-pan <file svg> [--zoom pct] [--speed pt/s] [--repeat N]   # SVG phóng to: kéo có quán tính, phần nét lúc di chuyển, thời gian tới khi nét
+build/ViVuView.app/Contents/MacOS/ViVuView --bench-open <file> | --bench-idle <file> | --bench-zoom <ảnh lớn> [--wait s]   # --wait: nhìn ảnh vừa cửa sổ s giây rồi mới phóng 100%
+build/ViVuView.app/Contents/MacOS/ViVuView --bench-pan <file svg> [--zoom pct] [--speed pt/s] [--hold s] [--repeat N]   # SVG phóng to: giữ tay kéo s giây rồi quán tính, phần nét lúc di chuyển, thời gian tới khi nét
 ```
 
 Mỗi mốc phải qua `Scripts/check.sh` (test + bundle universal + mọi kịch bản trong `Tests/Scripts/` trên cả arm64 và x86_64 qua Rosetta, chạy với giao diện tiếng Việt; thêm `Tests/Scripts/lang/` kiểm ngôn ngữ); xem lại ảnh snapshot trong `build/smoke/`; ghi số đo vào `docs/BENCH.md`.
 
-Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chuỗi trong trạng thái>`, `key <phím>` (ví dụ `right`, `cmd+right`, `backslash`, `0`), `action <lệnh hoặc hover/unhover/click>`, `wait <ms>`, `snapshot <png>`, `copy-file <nguồn> <đích>`, `remove-file <đường dẫn>`, `print`, `quit`. Thêm `action key-event:<keyCode>:<ký tự>` (sự kiện phím thật, thử bố cục khác) `action menu-state:<lệnh>:<on|off|disabled>` `action menu-key:<ký tự>` (mục menu ⌘<ký tự>, kiểm như menu rồi gửi tới cửa sổ) `action filter:<chữ>` (gõ vào ô lọc của Gallery, mở Gallery và ô lọc nếu cần), `action window-size:<rộng>x<cao>` (đổi cỡ cửa sổ, pt), `action settings-scroll:<pt>` (sự kiện cuộn chuột vào giữa cửa sổ Cài đặt) và `action settings-scrolled` (lỗi nếu form của tab đang mở chưa cuộn).
+Kịch bản (`--script`): `open`, `expect-loaded`, `expect-error`, `expect <chuỗi trong trạng thái>`, `key <phím>` (ví dụ `right`, `cmd+right`, `backslash`, `0`), `action <lệnh hoặc hover/unhover/click>`, `wait <ms>`, `snapshot <png>`, `copy-file <nguồn> <đích>`, `remove-file <đường dẫn>`, `print`, `quit`. Thêm `action key-event:<keyCode>:<ký tự>` (sự kiện phím thật, thử bố cục khác) `action menu-state:<lệnh>:<on|off|disabled>` `action menu-key:<ký tự>` (mục menu ⌘<ký tự>, kiểm như menu rồi gửi tới cửa sổ) `action filter:<chữ>` (gõ vào ô lọc của Gallery, mở Gallery và ô lọc nếu cần), `action window-size:<rộng>x<cao>` (đổi cỡ cửa sổ, pt), `action panel-ratio:<tỉ lệ|screen>` (pixel tấm nền / pixel bộ đệm; kịch bản mặc định 1), `action settings-scroll:<pt>` (sự kiện cuộn chuột vào giữa cửa sổ Cài đặt) và `action settings-scrolled` (lỗi nếu form của tab đang mở chưa cuộn).
 
 ## Cấu trúc
 

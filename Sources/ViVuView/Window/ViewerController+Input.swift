@@ -122,6 +122,12 @@ extension ViewerController {
     // MARK: Chrome
 
     var statusBarShown: Bool { !statusBar.isHidden && statusBar.alphaValue > 0 }
+    /// The status bar stays on screen with the zoom in it, so the zoom badge would only repeat it. A bar shown by
+    /// hovering does not count: it hides 2 s after the pointer last moved, sometimes right after the zoom, and the
+    /// zoom then showed nowhere.
+    var statusBarHoldsZoom: Bool {
+        settings.statusBar == .always || (settings.statusBar == .onHover && statusPinned)
+    }
     var titleBarShown: Bool { !titleBar.isHidden && titleBar.alphaValue > 0 }
 
     /// `event` nil = forced (scripts). Real events only count when the pointer actually moved: resizing or

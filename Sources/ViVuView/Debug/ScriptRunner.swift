@@ -14,6 +14,9 @@ final class ScriptRunner {
         self.viewer = viewer
         // Hover comes only from `action hover/unhover`: wherever the real pointer is must not change results.
         viewer.ignoresRealPointer = true
+        // A screen drawn at its own resolution unless the script says otherwise (`action panel-ratio:`): zoom steps
+        // and the status bar must not depend on the display the checks run on.
+        viewer.panelRatioOverride = 1
     }
 
     func start() {

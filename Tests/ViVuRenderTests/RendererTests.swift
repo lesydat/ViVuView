@@ -104,3 +104,69 @@ let hasMetal = MTLCreateSystemDefaultDevice() != nil
         #expect(worst <= 8, "largest channel difference \(worst)")
     }
 }
+
+/// On the device pixel grid every image pixel lands on whole device pixels unchanged (docs/UI_SPEC.md §3).
+@Suite(.enabled(if: hasMetal, "needs a Metal device")) struct PixelGridTests {
+    let renderer = try! Renderer()
+
+    /// Every pixel different from its neighbours, so any blending shows.
+    func noise(_ size: PixelSize) -> PixelBuffer {
+        let buffer = PixelBuffer(width: size.width, height: size.height)
+        for y in 0..<size.height {
+            let row = buffer.data.advanced(by: y * buffer.bytesPerRow).assumingMemoryBound(to: UInt8.self)
+            for x in 0..<size.width {
+                let h = UInt32(truncatingIfNeeded: (x &* 73_856_093) ^ (y &* 19_349_663))
+                row[x * 4] = UInt8(truncatingIfNeeded: h)
+                row[x * 4 + 1] = UInt8(truncatingIfNeeded: h >> 8)
+                row[x * 4 + 2] = UInt8(truncatingIfNeeded: h >> 16)
+                row[x * 4 + 3] = 255
+            }
+        }
+        return buffer
+    }
+
+    /// Largest channel difference between the drawing and the image pixel under each device pixel's center.
+    func worst(scale: Double, turns: Int, grid: Bool) throws -> Int {
+        let size = PixelSize(width: 301, height: 207)
+        let image = noise(size)
+        let view = CGSize(width: 640, height: 480)
+        // A center that puts the picture off the grid, and a scale a hair off whole (as unit scales come out).
+        var vp = Viewport(scale: scale * 1.0004, center: CGPoint(x: 150.37, y: 103.81), quarterTurns: turns)
+        if grid { vp = try #require(vp.onPixelGrid(image: size, view: view)) }
+        let texture = try renderer.makeTexture(image, mipmapped: true)
+        let quad = Quad.placed(texture: texture, center: vp.viewPoint(CGPoint(x: 150.5, y: 103.5), view: view),
+                               size: CGSize(width: 301 * vp.scale, height: 207 * vp.scale),
+                               rotation: Double(turns) * .pi / 2, viewSize: view,
+                               nearest: TileLayer.nearest(vp.scale, pixelGrid: grid))
+        let out = try renderer.renderOffscreen([quad], size: PixelSize(width: 640, height: 480))
+        var worst = 0
+        for y in 0..<480 {
+            for x in 0..<640 {
+                let p = vp.imagePoint(CGPoint(x: Double(x) + 0.5, y: Double(y) + 0.5), view: view)
+                let ix = Int(p.x.rounded(.down)), iy = Int(p.y.rounded(.down))
+                // Skip the picture's outer ring: its edge pixels meet the background.
+                guard ix >= 1, iy >= 1, ix < size.width - 1, iy < size.height - 1 else { continue }
+                let a = out.pixel(x: x, y: y), b = image.pixel(x: ix, y: iy)
+                worst = max(worst, abs(Int(a.r) - Int(b.r)), abs(Int(a.g) - Int(b.g)), abs(Int(a.b) - Int(b.b)))
+            }
+        }
+        return worst
+    }
+
+    @Test(arguments: [(1.0, 0), (1.0, 1), (2.0, 0), (2.0, 3), (3.0, 2)])
+    func copiesPixelsOnTheGrid(scale: Double, turns: Int) throws {
+        #expect(try worst(scale: scale, turns: turns, grid: true) <= 1)
+    }
+
+    /// The way it was drawn before: off the grid, bilinear, the pixels blend with their neighbours.
+    @Test func blendsOffTheGrid() throws {
+        #expect(try worst(scale: 1, turns: 0, grid: false) > 40)
+    }
+
+    @Test func notOnTheGridAtOddScales() {
+        let vp = Viewport(scale: 4.0 / 3, center: CGPoint(x: 10, y: 10))
+        #expect(vp.onPixelGrid(image: PixelSize(width: 20, height: 20), view: CGSize(width: 100, height: 100)) == nil)
+        #expect(Viewport(scale: 0.5, center: .zero).onPixelGrid(image: PixelSize(width: 20, height: 20),
+                                                                   view: CGSize(width: 100, height: 100)) == nil)
+    }
+}
