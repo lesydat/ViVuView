@@ -31,6 +31,7 @@ final class Settings {
         case "openSize": openSize = try parse(value)
         case "filmstrip": filmstrip = try parse(value)
         case "keepZoom": keepZoom = value == "true"
+        case "zoomStep": zoomStep = Double(value) ?? zoomStep
         case "preloadEachSide": preloadEachSide = Int(value) ?? preloadEachSide
         case "background": background = try parse(value)
         case "backdropOpacity": backdropOpacity = Double(value) ?? backdropOpacity

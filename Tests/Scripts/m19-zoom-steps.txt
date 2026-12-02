@@ -1,0 +1,41 @@
+# M19: zoom key steps (docs/UI_SPEC.md §6): stops at fit, 50%, 100%, 200%; fit and the floor do not follow a window
+# that shrank with the zoom down to its minimum size (13 → 20 → 38 → 78 before). An image smaller than the screen,
+# so fit is 100% on any display.
+setting zoomStep 2
+make-fixture build/fixtures/m19/small.png 900x600
+open build/fixtures/m19/small.png
+expect-loaded
+expect fit=true
+key -
+expect zoom=50% fit=false
+key -
+expect zoom=25% fit=false
+key -
+# Floor: min(fit, 100%) / 4, from the fit `\` gives, not from the 320×240 window.
+expect zoom=25% fit=false
+key +
+expect zoom=50% fit=false
+key +
+expect fit=true
+key +
+expect zoom=200% fit=false
+# ×1.25 on the way down: stops at fit (100% here), then at 50%.
+setting zoomStep 1.25
+key -
+expect zoom=160%
+key -
+expect zoom=128%
+key -
+expect zoom=102%
+key -
+expect fit=true
+key 0
+key -
+expect zoom=80%
+key -
+expect zoom=64%
+key -
+expect zoom=51%
+key -
+expect zoom=50%
+quit

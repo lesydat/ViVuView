@@ -115,7 +115,7 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 |---|---|
 | ← → · Space, ⇧Space · PageUp, PageDown | Ảnh trước / sau (giữ để lướt nhanh) |
 | Home / End | Ảnh đầu / cuối thư mục |
-| + − (hoặc ⌘+ ⌘−) | Zoom to / nhỏ (bước ×1.25, quanh tâm). ↑ ↓ không zoom: chúng chỉ pan khi đang zoom (trước đây ↑ ↓ zoom khi ảnh vừa cửa sổ rồi lại pan khi đã zoom, dễ nhầm) |
+| + − (hoặc ⌘+ ⌘−) | Zoom to / nhỏ quanh tâm, mỗi bước nhân/chia theo "Bước thu phóng bằng phím" ở Settings (×1.1 / ×1.25 / ×1.5 / ×2, mặc định ×1.25). Bước nào nhảy qua Fit, 50%, 100% hoặc 200% thì dừng ở đó trước, nên luôn tới được các mức này. Fit ở đây là mức `\` cho ra: khi cửa sổ co giãn theo ảnh, tính theo cửa sổ `\` sẽ dựng chứ không theo cửa sổ hiện tại (cửa sổ đã co theo zoom tới cỡ tối thiểu 320×240 làm Fit trôi theo từng bước, ra các dãy như 13 → 20 → 38 → 78). Nhỏ nhất min(Fit, 100%) / 4, lớn nhất 3200%. ↑ ↓ không zoom: chúng chỉ pan khi đang zoom (trước đây ↑ ↓ zoom khi ảnh vừa cửa sổ rồi lại pan khi đã zoom, dễ nhầm) |
 | `0` | 100% (theo chế độ Point/Pixel) |
 | `\` | Fit |
 | Mũi tên khi đang zoom | Pan; khi đó dùng ⌘← / ⌘→ để chuyển ảnh |

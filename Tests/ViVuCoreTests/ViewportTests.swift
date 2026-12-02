@@ -91,4 +91,25 @@ import Testing
         #expect(ZoomSteps.step(from: 2, factor: 1.25, zoomIn: true, fitScale: 0.5, unitScale: 2) == 2.5)
         #expect(ZoomSteps.step(from: 64, factor: 1.25, zoomIn: true, fitScale: 0.5, unitScale: 2) == 64)
     }
+
+    @Test func zoomStepsStopAt50And200() {
+        // ×2 from 100% with fit 40%: 50, fit, then halves down to the floor (fit / 4).
+        var scale = 1.0
+        var out: [Double] = []
+        for _ in 0..<5 {
+            scale = ZoomSteps.step(from: scale, factor: 2, zoomIn: false, fitScale: 0.4, unitScale: 1)
+            out.append(scale)
+        }
+        #expect(out == [0.5, 0.4, 0.2, 0.1, 0.1])
+        // Back in: fit, 50%, 100%, 200%, then doubles.
+        var back: [Double] = []
+        for _ in 0..<6 {
+            scale = ZoomSteps.step(from: scale, factor: 2, zoomIn: true, fitScale: 0.4, unitScale: 1)
+            back.append(scale)
+        }
+        #expect(back == [0.2, 0.4, 0.5, 1, 2, 4])
+        // ×1.25 lands on 200% on the way up and on 50% on the way down.
+        #expect(ZoomSteps.step(from: 1.6, factor: 1.25, zoomIn: true, fitScale: 0.4, unitScale: 1) == 2)
+        #expect(ZoomSteps.step(from: 0.6, factor: 1.25, zoomIn: false, fitScale: 0.4, unitScale: 1) == 0.5)
+    }
 }

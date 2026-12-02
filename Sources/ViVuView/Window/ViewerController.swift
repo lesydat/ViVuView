@@ -240,6 +240,20 @@ final class ViewerController: NSObject, NSWindowDelegate {
         return vp
     }
 
+    /// The fit `\` gives: with the window following the image, fit in the window `\` would size, not in the current
+    /// one, which has followed the zoom down to its minimum size and would move the fit with every step (the zoom
+    /// key stops and the floor come from this). Full screen or a frame the user set: the current window.
+    var fitKeyScale: Double {
+        guard let meta else { return 1 }
+        guard !isFullScreen, !fixedFrame, !galleryOpen else { return fitScale }
+        let image = Viewport.rotatedSize(meta.orientedSize, quarterTurns: viewport.quarterTurns)
+        let size = WindowSizing.contentSize(image: image, pointsPerPixel: pointsPerPixel, available: availableFrame.size,
+                                            minimum: ViewerWindow.minimumSize)
+        let backing = metalView.backingScale
+        let view = CGSize(width: size.width * backing, height: size.height * backing)
+        return fitted(meta.orientedSize, view: view, turns: viewport.quarterTurns).scale
+    }
+
     /// Viewport with fit resolved for the current view size.
     var effectiveViewport: Viewport {
         guard let meta, viewport.isFit else { return viewport }
@@ -310,13 +324,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// Zooms to `scale` keeping `anchor` (view point, device pixels) still; grows the window with the zoom.
     func zoom(to scale: Double, anchor: CGPoint? = nil, flash: Bool = true, allowBelowFit: Bool = false) {
         guard let meta else { return }
-        let range = ZoomSteps.limits(fitScale: fitScale, unitScale: unitScale)
+        let range = ZoomSteps.limits(fitScale: fitKeyScale, unitScale: unitScale)
         let target = min(max(scale, range.lowerBound), range.upperBound)
         let anchor = anchor ?? CGPoint(x: viewSize.width / 2, y: viewSize.height / 2)
         viewport = effectiveViewport.zoomed(to: target, anchor: anchor, view: viewSize)
         let shrinkingBelowFit = allowBelowFit && target < fitScale
         if !isFullScreen && !fixedFrame && !shrinkingBelowFit { resizeWindowToImage(zoom: target / unitScale) }
-        if abs(target - fitScale) < fitScale * 0.001 {
+        // Fit only at the fit `\` gives: a window that followed the zoom also holds the image exactly, but calling that
+        // fit showed "Fit 50%" for a small image whose fit is 100%, and lost the zoom when the filmstrip resized it.
+        let fitKey = fitKeyScale
+        if abs(target - fitKey) < fitKey * 0.001 && abs(target - fitScale) < fitScale * 0.001 {
             viewport = fitted(meta.orientedSize, view: viewSize, turns: viewport.quarterTurns)
         }
         clampViewport()
@@ -328,7 +345,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     func zoomStep(in zoomIn: Bool, anchor: CGPoint? = nil) {
         let next = ZoomSteps.step(from: effectiveViewport.scale, factor: settings.zoomStep, zoomIn: zoomIn,
-                                  fitScale: fitScale, unitScale: unitScale)
+                                  fitScale: fitKeyScale, unitScale: unitScale)
         zoom(to: next, anchor: anchor)
     }
 
