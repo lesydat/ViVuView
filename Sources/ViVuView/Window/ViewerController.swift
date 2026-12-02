@@ -26,6 +26,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
     let titleBar: TitleBarOverlay
     let statusBar: StatusBar
     let zoomBadge: ZoomBadge
+    /// The zoom the status bar last showed: the badge shows it again whenever it changes (`noteZoomShown`).
+    var shownZoom: String?
+    /// A new image or a quiet zoom is being set up: its zoom is recorded without the badge.
+    var quietZoom = false
     /// In the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11).
     let loadingSpinner: LoadingSpinner
 
@@ -169,6 +173,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
             return
         }
         defer { animationImageShown() }
+        // Another image, so another zoom: that is not news the badge should bring (its window resizes too).
+        quietZoom = true
+        defer { quietZoom = false }
         let keep = settings.keepZoom && !viewport.isFit
         if !keep { viewport = fitted(decoded.meta.orientedSize, view: viewSize, turns: 0) }
         if settings.openSize == .always100 {
@@ -324,6 +331,9 @@ final class ViewerController: NSObject, NSWindowDelegate {
     /// Zooms to `scale` keeping `anchor` (view point, device pixels) still; grows the window with the zoom.
     func zoom(to scale: Double, anchor: CGPoint? = nil, flash: Bool = true, allowBelowFit: Bool = false) {
         guard let meta else { return }
+        let wasQuiet = quietZoom
+        quietZoom = wasQuiet || !flash
+        defer { quietZoom = wasQuiet }
         let range = ZoomSteps.limits(fitScale: fitKeyScale, unitScale: unitScale)
         let target = min(max(scale, range.lowerBound), range.upperBound)
         let anchor = anchor ?? CGPoint(x: viewSize.width / 2, y: viewSize.height / 2)
@@ -339,7 +349,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         clampViewport()
         metalView.setNeedsRender()
         updateStatus()
-        if flash && !statusBarShown { zoomBadge.flash(zoomText) }
+        if flash && !wasQuiet && !statusBarHoldsZoom { zoomBadge.flash(zoomText) }
         viewportChanged()
     }
 
@@ -358,7 +368,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         resizeWindowToImage()
         metalView.setNeedsRender()
         updateStatus()
-        if !statusBarShown { zoomBadge.flash(zoomText) }
+        if !statusBarHoldsZoom { zoomBadge.flash(zoomText) }
         viewportChanged()
     }
 
@@ -541,8 +551,18 @@ final class ViewerController: NSObject, NSWindowDelegate {
         if let frames = animationStatus { items.append(frames) }
         if let lastError, meta == nil { items.append(lastError) }
         statusBar.update(items: items)
+        noteZoomShown()
         updateLoadingSpinner()
         updateInfoModel()
+    }
+
+    /// Whatever changed the zoom shown for this image (a key, the filmstrip, full screen, the window resized at fit),
+    /// the badge says so unless the status bar is kept on screen (docs/UI_SPEC.md §2.3).
+    private func noteZoomShown() {
+        let text = meta == nil ? nil : zoomText
+        defer { shownZoom = text }
+        guard let text, let shownZoom, text != shownZoom, !quietZoom, !galleryOpen, !statusBarHoldsZoom else { return }
+        zoomBadge.flash(text)
     }
 
     /// "12/384".
@@ -679,6 +699,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
         galleryResized()
         if infoShown { layoutInfoPanel() }
         clampViewport()
+        // At fit the zoom follows the window (the filmstrip pushing it up, full screen, the info panel).
+        if viewport.isFit { updateStatus() }
         metalView.setNeedsRender()
         // More (or less) of the picture is on screen: tiles for it.
         viewportChanged()
@@ -909,6 +931,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
         let f = window.frame
         return "image=\(currentURL?.lastPathComponent ?? "-") pos=\(positionText ?? "-") size=\(meta.map { "\($0.orientedSize)" } ?? "-") "
             + "scale=\(String(format: "%.4f", effectiveViewport.scale)) zoom=\(zoomText) fit=\(viewport.isFit) "
+            + "statusZoom=\(statusBar.items.contains(zoomText) ? "current" : "stale") badge=\(!zoomBadge.isHidden && zoomBadge.alphaValue > 0) "
             + "turns=\(viewport.quarterTurns) window=\(Int(f.width))x\(Int(f.height)) fixed=\(fixedFrame) "
             + "status=\(statusBarShown) titlebar=\(titleBarShown) gallery=\(galleryOpen ? "open" : "closed") sel=\(gallery.selected + 1) cols=\(settings.galleryColumns) "
             + "detail=\(detailDescription) anim=\(animationStatus ?? "-") info=\(infoShown ? "open" : "closed") infoSide=\(infoSide) centered=\(isCentered) "

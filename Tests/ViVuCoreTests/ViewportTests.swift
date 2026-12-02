@@ -112,4 +112,29 @@ import Testing
         #expect(ZoomSteps.step(from: 1.6, factor: 1.25, zoomIn: true, fitScale: 0.4, unitScale: 1) == 2)
         #expect(ZoomSteps.step(from: 0.6, factor: 1.25, zoomIn: false, fitScale: 0.4, unitScale: 1) == 0.5)
     }
+
+    @Test func zoomStepsSnapToCloseStops() {
+        // ×1.25 down from 100%: 80, 64, then 51.2 is close to 50: 50.
+        var scale = 1.0
+        var out: [Double] = []
+        for _ in 0..<3 {
+            scale = ZoomSteps.step(from: scale, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1)
+            out.append(scale)
+        }
+        #expect(out == [0.8, 0.64, 0.5])
+        // ×1.1: 51.3 is 2.6% from 50, within a third of a step (3.2%).
+        #expect(ZoomSteps.step(from: 0.5645, factor: 1.1, zoomIn: false, fitScale: 0.3, unitScale: 1) == 0.5)
+        // Up: 97.7 is close to 100.
+        #expect(ZoomSteps.step(from: 0.78125, factor: 1.25, zoomIn: true, fitScale: 0.3, unitScale: 1) == 1)
+        // Not close: 55 stays 55.
+        #expect(abs(ZoomSteps.step(from: 0.6875, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) - 0.55) < 1e-9)
+        // Started close to a stop (a pinch left it at 50.5%): a full step, not a 1% one.
+        #expect(abs(ZoomSteps.step(from: 0.505, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) - 0.404) < 1e-9)
+        // 50% next to a 51% fit gives way to fit, both ways.
+        #expect(ZoomSteps.step(from: 0.64, factor: 1.25, zoomIn: false, fitScale: 0.51, unitScale: 1) == 0.51)
+        #expect(abs(ZoomSteps.step(from: 0.51, factor: 1.25, zoomIn: false, fitScale: 0.51, unitScale: 1) - 0.408) < 1e-9)
+        #expect(ZoomSteps.step(from: 0.408, factor: 1.25, zoomIn: true, fitScale: 0.51, unitScale: 1) == 0.51)
+        // The floor (fit / 4 = 0.075) is a stop too: 7.7% lands on it, not 7.7% then 7.5%.
+        #expect(ZoomSteps.step(from: 0.096, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) == 0.075)
+    }
 }

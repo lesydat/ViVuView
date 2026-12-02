@@ -37,6 +37,7 @@ extension ViewerController {
         guard abs(metalView.frame.minY - inset) > 0.5 else { return }
         layoutOverlays()
         clampViewport()
+        if viewport.isFit { updateStatus() }
         metalView.setNeedsRender()
     }
 

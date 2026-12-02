@@ -1,0 +1,38 @@
+# M20: the zoom shown follows the fit when the window changes under it, and the zoom badge shows whenever the status
+# bar is not kept on screen (docs/UI_SPEC.md §2.3).
+make-fixture build/fixtures/m20/a-tall.png 2000x6000
+make-fixture build/fixtures/m20/b-wide.png 3000x2000
+open build/fixtures/m20/a-tall.png
+expect-loaded
+expect fit=true
+expect statusZoom=current
+expect badge=false
+# The filmstrip pushes the window up and shrinks it: the fit gets smaller, the status bar and the badge follow.
+key t
+wait 400
+expect filmstrip=shown
+expect statusZoom=current
+expect badge=true
+key t
+wait 400
+expect filmstrip=hidden
+expect statusZoom=current
+expect badge=true
+# Another image has another fit: no badge for that.
+wait 1500
+key right
+wait 600
+expect-loaded
+expect statusZoom=current
+expect badge=false
+# The bar shown by hovering hides 2 s after the pointer last moved: the badge shows the zoom anyway.
+action hover
+key =
+expect status=true
+expect badge=true
+# A bar kept on screen already shows the zoom: no badge.
+setting statusBar always
+wait 1200
+key -
+expect badge=false
+quit

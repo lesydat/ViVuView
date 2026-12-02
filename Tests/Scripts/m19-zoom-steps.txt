@@ -19,14 +19,13 @@ key +
 expect fit=true
 key +
 expect zoom=200% fit=false
-# ×1.25 on the way down: stops at fit (100% here), then at 50%.
+# ×1.25 on the way down: stops at fit (100% here), then at 50%. A step landing close to a stop lands on it:
+# 128 → fit, not 102 → fit; 64 → 50, not 51 → 50.
 setting zoomStep 1.25
 key -
 expect zoom=160%
 key -
 expect zoom=128%
-key -
-expect zoom=102%
 key -
 expect fit=true
 key 0
@@ -34,8 +33,6 @@ key -
 expect zoom=80%
 key -
 expect zoom=64%
-key -
-expect zoom=51%
 key -
 expect zoom=50%
 quit

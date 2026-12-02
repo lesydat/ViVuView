@@ -68,7 +68,7 @@ Tham chiếu: LilyView (cửa sổ chỉ có ảnh, cử chỉ, hiệu ứng chu
   7. Máy ảnh: `Canon EOS R5`
   8. Trạng thái đặc biệt: `đang nạp…`, `tối đa 1/2` (ảnh bị giới hạn độ phân giải), `kéo giãn` (ảnh 16-bit), `khung 3/24` (ảnh động)
 - Tên file không lặp ở status bar (đã có ở thanh tiêu đề); ở fullscreen, nơi thanh tiêu đề chỉ hiện khi đưa chuột lên đỉnh màn hình, tên file đứng đầu status bar.
-- Khi zoom thay đổi mà status bar đang ẩn: hiện một nhãn nhỏ mức zoom ở góc dưới phải trong 1s. Cùng nhãn đó (rộng theo chữ) báo khi ←/→ dừng ở ảnh khớp đầu/cuối lúc đang lọc: "Hết ảnh khớp · ⇧⌘F để xem cả thư mục".
+- Khi mức zoom đang hiện thay đổi mà status bar không được giữ trên màn hình (Settings là "Không bao giờ", hoặc "Khi rê chuột" mà chưa ghim bằng click): hiện một nhãn nhỏ mức zoom ở góc dưới phải trong 1s, nằm trên status bar. Áp dụng cho mọi nguyên nhân với cùng một ảnh: phím, chuột, pinch, và khi đang fit mà vùng ảnh đổi cỡ (dải ảnh đẩy cửa sổ lên, toàn màn hình, info panel, kéo cỡ cửa sổ); status bar cũng cập nhật theo. Không hiện khi chuyển sang ảnh khác (ảnh khác có fit khác, không phải tin cần báo) và khi Gallery mở. Kể cả khi status bar đang hiện vì vừa rê chuột: nó ẩn 2s sau lần di chuột cuối, có khi ngay sau lúc zoom, và trước đây khi đó mức zoom không hiện ở đâu cả. Cùng nhãn đó (rộng theo chữ) báo khi ←/→ dừng ở ảnh khớp đầu/cuối lúc đang lọc: "Hết ảnh khớp · ⇧⌘F để xem cả thư mục".
 
 ## 3. Chế độ render Point / Pixel
 
@@ -115,7 +115,7 @@ Khoá trục cuộn theo 8pt đầu tiên của mỗi cử chỉ. Vuốt ngang t
 |---|---|
 | ← → · Space, ⇧Space · PageUp, PageDown | Ảnh trước / sau (giữ để lướt nhanh) |
 | Home / End | Ảnh đầu / cuối thư mục |
-| + − (hoặc ⌘+ ⌘−) | Zoom to / nhỏ quanh tâm, mỗi bước nhân/chia theo "Bước thu phóng bằng phím" ở Settings (×1.1 / ×1.25 / ×1.5 / ×2, mặc định ×1.25). Bước nào nhảy qua Fit, 50%, 100% hoặc 200% thì dừng ở đó trước, nên luôn tới được các mức này. Fit ở đây là mức `\` cho ra: khi cửa sổ co giãn theo ảnh, tính theo cửa sổ `\` sẽ dựng chứ không theo cửa sổ hiện tại (cửa sổ đã co theo zoom tới cỡ tối thiểu 320×240 làm Fit trôi theo từng bước, ra các dãy như 13 → 20 → 38 → 78). Nhỏ nhất min(Fit, 100%) / 4, lớn nhất 3200%. ↑ ↓ không zoom: chúng chỉ pan khi đang zoom (trước đây ↑ ↓ zoom khi ảnh vừa cửa sổ rồi lại pan khi đã zoom, dễ nhầm) |
+| + − (hoặc ⌘+ ⌘−) | Zoom to / nhỏ quanh tâm, mỗi bước nhân/chia theo "Bước thu phóng bằng phím" ở Settings (×1.1 / ×1.25 / ×1.5 / ×2, mặc định ×1.25). Bước nào nhảy qua Fit, 50%, 100%, 200%, mức nhỏ nhất hoặc lớn nhất, hay rơi gần một mức đó (trong 1/3 bước, tối đa 5%: ×1.25 từ 64% ra 51,2% thì về 50%, không 51% rồi 50%), thì dừng ở mức đó, nên luôn tới được các mức này mà không có bước nhỏ xíu. Đang ở gần một mức (pinch dừng ở 50,5%) thì coi như đã tới, bước tiếp đi đủ một bước. 50%, 100% hoặc 200% nằm gần Fit thì nhường cho Fit. Fit ở đây là mức `\` cho ra: khi cửa sổ co giãn theo ảnh, tính theo cửa sổ `\` sẽ dựng chứ không theo cửa sổ hiện tại (cửa sổ đã co theo zoom tới cỡ tối thiểu 320×240 làm Fit trôi theo từng bước, ra các dãy như 13 → 20 → 38 → 78). Nhỏ nhất min(Fit, 100%) / 4, lớn nhất 3200%. ↑ ↓ không zoom: chúng chỉ pan khi đang zoom (trước đây ↑ ↓ zoom khi ảnh vừa cửa sổ rồi lại pan khi đã zoom, dễ nhầm) |
 | `0` | 100% (theo chế độ Point/Pixel) |
 | `\` | Fit |
 | Mũi tên khi đang zoom | Pan; khi đó dùng ⌘← / ⌘→ để chuyển ảnh |
