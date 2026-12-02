@@ -22,13 +22,19 @@ public enum ZoomSteps {
     /// One key step in or out. Fit, 50%, 100%, 200% and the floor and ceiling are stops: a step that would cross one,
     /// or land close to it (51% next to 50%), lands on it. A stop close to where the step starts counts as reached,
     /// and 50%, 100% or 200% close to fit give way to fit, so no step is a tiny one.
-    public static func step(from scale: Double, factor: Double, zoomIn: Bool, fitScale: Double, unitScale: Double) -> Double {
+    /// `otherUnitScale`: 100% of the other render unit (Pixel while in Point mode and back), a stop too; 50%, 100% or
+    /// 200% close to it give way to it.
+    public static func step(from scale: Double, factor: Double, zoomIn: Bool, fitScale: Double, unitScale: Double,
+                            otherUnitScale: Double? = nil) -> Double {
         let range = limits(fitScale: fitScale, unitScale: unitScale)
         let target = min(max(zoomIn ? scale * factor : scale / factor, range.lowerBound), range.upperBound)
         let snap = snapRatio(factor: factor)
         func close(_ a: Double, _ b: Double) -> Bool { max(a, b) / min(a, b) <= snap }
-        let marks = stopsRelative.map { $0 * unitScale }.filter { !close($0, fitScale) }
-        let stops = ([range.lowerBound, fitScale, range.upperBound] + marks).sorted()
+        let other = otherUnitScale.flatMap { close($0, fitScale) || !range.contains($0) ? nil : $0 }
+        let marks = stopsRelative.map { $0 * unitScale }.filter { mark in
+            !close(mark, fitScale) && !(other.map { close(mark, $0) } ?? false)
+        }
+        let stops = ([range.lowerBound, fitScale, range.upperBound] + marks + (other.map { [$0] } ?? [])).sorted()
         for stop in zoomIn ? stops : stops.reversed() {
             let ahead = zoomIn ? stop > scale : stop < scale
             guard ahead, !close(stop, scale) else { continue }

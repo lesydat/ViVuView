@@ -99,7 +99,7 @@ struct Viewport: Sendable {
 - Ảnh decode qua API thumbnail của ImageIO với `kCGImageSourceCreateThumbnailWithTransform: true` đã ở oriented space; dữ liệu từ `RegionSource` ở stored space.
 - `MetalView.isFlipped = true`; tính toán view theo device pixel, gốc trên-trái.
 
-**Chế độ Point / Pixel:** `unitScale = backingScaleFactor` ở chế độ Point (mặc định), `= 1` ở chế độ Pixel. "100%" nghĩa là `viewport.scale == unitScale`; phần trăm hiển thị = `scale / unitScale × 100`. Quy tắc co cửa sổ theo ảnh, phím `0`, chạm đúp đều đi qua `unitScale`. Đổi tuỳ chọn có hiệu lực ngay; khi cửa sổ sang màn hình có hệ số khác thì tính lại.
+**Chế độ Point / Pixel:** `unitScale = backingScaleFactor` ở chế độ Point (mặc định), `= 1 / panelRatio` ở chế độ Pixel. `panelRatio` = pixel tấm nền / pixel bộ đệm của màn đang chứa cửa sổ (`PanelPixels`: bề rộng chế độ gốc, cờ `kDisplayModeNativeFlag` trong `CGDisplayCopyAllDisplayModes`, chia bề rộng chế độ hiện tại; 0,75 cho màn 4K ở "trông như 2560×1440"; 1 khi không biết hoặc hai chiều lệch nhau), nhớ theo màn, xoá khi `didChangeScreenParameters` hay cửa sổ đổi màn. Kịch bản đặt `panelRatio = 1` (`action panel-ratio:`) để kết quả không theo màn chạy thử. "100%" nghĩa là `viewport.scale == unitScale`; phần trăm hiển thị = `scale / unitScale × 100`. Quy tắc co cửa sổ theo ảnh, phím `0`, chạm đúp đều đi qua `unitScale`. Đổi tuỳ chọn có hiệu lực ngay; khi cửa sổ sang màn hình có hệ số khác thì tính lại.
 
 **Màu:** mọi decode ra BGRA8 premultipliedFirst/byteOrder32Little trong colorspace Display P3; `CAMetalLayer.pixelFormat = .bgra8Unorm`, `colorspace = displayP3`, hệ thống tự khớp ra màn hình. HDR/EDR ngoài phạm vi.
 

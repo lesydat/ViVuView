@@ -58,6 +58,14 @@ import Testing
     @Test func renderUnits() {
         #expect(RenderUnit.point.unitScale(backingScale: 2) == 2)
         #expect(RenderUnit.pixel.unitScale(backingScale: 2) == 1)
+        // 4K panel at "looks like 2560×1440": 5120 drawn, 3840 on the panel. One image pixel per panel pixel.
+        let ratio = RenderUnit.panelRatio(drawn: CGSize(width: 5120, height: 2880), panel: CGSize(width: 3840, height: 2160))
+        #expect(ratio == 0.75)
+        #expect(abs(RenderUnit.pixel.unitScale(backingScale: 2, panelRatio: ratio) - 4.0 / 3) < 1e-12)
+        #expect(RenderUnit.point.unitScale(backingScale: 2, panelRatio: ratio) == 2)
+        // Unknown panel, or one the mode does not fill both ways alike: device pixels.
+        #expect(RenderUnit.panelRatio(drawn: CGSize(width: 5120, height: 2880), panel: nil) == 1)
+        #expect(RenderUnit.panelRatio(drawn: CGSize(width: 2560, height: 1600), panel: CGSize(width: 3840, height: 2160)) == 1)
     }
 
     @Test func windowSizingKeepsSmallImagesAt100AndFitsLargeOnes() {
@@ -136,5 +144,23 @@ import Testing
         #expect(ZoomSteps.step(from: 0.408, factor: 1.25, zoomIn: true, fitScale: 0.51, unitScale: 1) == 0.51)
         // The floor (fit / 4 = 0.075) is a stop too: 7.7% lands on it, not 7.7% then 7.5%.
         #expect(ZoomSteps.step(from: 0.096, factor: 1.25, zoomIn: false, fitScale: 0.3, unitScale: 1) == 0.075)
+    }
+
+    @Test func zoomStepsStopAtTheOtherUnit() {
+        // Point mode on a 4K panel at "looks like 2560×1440": 100% Point = 2, 100% Pixel = 4/3 (66.7%).
+        let pixel = 4.0 / 3
+        var scale = 2.0
+        var out: [Double] = []
+        for _ in 0..<3 {
+            scale = ZoomSteps.step(from: scale, factor: 1.25, zoomIn: false, fitScale: 0.5, unitScale: 2, otherUnitScale: pixel)
+            out.append(scale)
+        }
+        // 80%, 67% (64% is close to it), 53%.
+        #expect(zip(out, [1.6, pixel, pixel / 1.25]).allSatisfy { abs($0 - $1) < 1e-9 })
+        // Pixel mode there: 100% Pixel = 4/3, 100% Point = 2 (150%); 125% then 156% is close to 150%.
+        #expect(ZoomSteps.step(from: 5.0 / 3, factor: 1.25, zoomIn: true, fitScale: 0.5, unitScale: pixel, otherUnitScale: 2) == 2)
+        // On a 5K panel the other unit is 50% or 200% already: one stop, not two.
+        #expect(ZoomSteps.step(from: 2, factor: 2, zoomIn: false, fitScale: 0.5, unitScale: 2, otherUnitScale: 1) == 1)
+        #expect(ZoomSteps.step(from: 1, factor: 2, zoomIn: false, fitScale: 0.5, unitScale: 2, otherUnitScale: 1) == 0.5)
     }
 }

@@ -99,14 +99,27 @@ public struct Viewport: Equatable, Sendable {
     }
 }
 
-/// 100% in Point mode is one image pixel per point; in Pixel mode one image pixel per device pixel
+/// 100% in Point mode is one image pixel per point; in Pixel mode one image pixel per pixel of the panel
 /// (docs/UI_SPEC.md §3).
 public enum RenderUnit: String, Sendable, CaseIterable {
     case point, pixel
 
-    /// Device pixels per image pixel at 100%.
-    public func unitScale(backingScale: Double) -> Double {
-        self == .point ? backingScale : 1
+    /// Device pixels per image pixel at 100%. `panelRatio`: panel pixels per device pixel, 0.75 for a 4K panel set to
+    /// "looks like 2560×1440" (macOS draws 5120×2880 and shrinks it to 3840×2160), 1 for a screen drawn at its own
+    /// resolution.
+    public func unitScale(backingScale: Double, panelRatio: Double = 1) -> Double {
+        self == .point ? backingScale : 1 / panelRatio
+    }
+
+    public var other: RenderUnit { self == .point ? .pixel : .point }
+
+    /// Panel pixels per device pixel from the size macOS draws at and the panel's own size (its native mode). 1 when
+    /// the panel size is unknown or does not scale both ways alike (a mode letterboxed on the panel).
+    public static func panelRatio(drawn: CGSize, panel: CGSize?) -> Double {
+        guard let panel, drawn.width > 0, drawn.height > 0, panel.width > 0, panel.height > 0 else { return 1 }
+        let x = panel.width / drawn.width, y = panel.height / drawn.height
+        guard abs(x - y) < 0.01 * x, (0.25...4).contains(x) else { return 1 }
+        return x
     }
 }
 

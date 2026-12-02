@@ -7,14 +7,15 @@ open build/fixtures/m19/small.png
 expect-loaded
 expect fit=true
 key -
-expect zoom=50% fit=false
+# 50% Point is 100% Pixel on a 2× screen drawn at its own resolution (scripts set it so): the status bar says so.
+expect zoom=50% (100% Pixel)
 key -
 expect zoom=25% fit=false
 key -
 # Floor: min(fit, 100%) / 4, from the fit `\` gives, not from the 320×240 window.
 expect zoom=25% fit=false
 key +
-expect zoom=50% fit=false
+expect zoom=50% (100% Pixel)
 key +
 expect fit=true
 key +

@@ -30,6 +30,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
     var shownZoom: String?
     /// A new image or a quiet zoom is being set up: its zoom is recorded without the badge.
     var quietZoom = false
+    /// Scripts set the panel ratio themselves (`action panel-ratio:`), so their zoom steps do not depend on the screen.
+    var panelRatioOverride: Double?
     /// In the middle of the picture while the user waits for pixels (docs/UI_SPEC.md §11).
     let loadingSpinner: LoadingSpinner
 
@@ -139,6 +141,10 @@ final class ViewerController: NSObject, NSWindowDelegate {
         }
         observeSettings()
         observeGalleryColumns()
+        _ = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                                   object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.unitMayHaveChanged() }
+        }
         observeBackdrop()
         // The stored background from the first frame (before, only a later settings change applied it).
         applyBackground()
@@ -227,7 +233,13 @@ final class ViewerController: NSObject, NSWindowDelegate {
     // MARK: Geometry
 
     /// Device pixels per image pixel at 100% (docs/UI_SPEC.md §3).
-    var unitScale: Double { settings.renderUnit.unitScale(backingScale: metalView.backingScale) }
+    var unitScale: Double { settings.renderUnit.unitScale(backingScale: metalView.backingScale, panelRatio: panelRatio) }
+    /// 100% of the other render unit: a zoom stop, and the status bar names it (docs/UI_SPEC.md §6).
+    var otherUnitScale: Double {
+        settings.renderUnit.other.unitScale(backingScale: metalView.backingScale, panelRatio: panelRatio)
+    }
+    /// Panel pixels per device pixel of the window's screen (PanelPixels).
+    var panelRatio: Double { panelRatioOverride ?? PanelPixels.ratio(for: window.screen ?? NSScreen.main) }
     /// Points one image pixel takes at 100%.
     var pointsPerPixel: Double { unitScale / metalView.backingScale }
     var viewSize: CGSize { metalView.drawableSize }
@@ -355,7 +367,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     func zoomStep(in zoomIn: Bool, anchor: CGPoint? = nil) {
         let next = ZoomSteps.step(from: effectiveViewport.scale, factor: settings.zoomStep, zoomIn: zoomIn,
-                                  fitScale: fitKeyScale, unitScale: unitScale)
+                                  fitScale: fitKeyScale, unitScale: unitScale, otherUnitScale: otherUnitScale)
         zoom(to: next, anchor: anchor)
     }
 
@@ -398,8 +410,16 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     var zoomText: String {
-        viewport.isFit ? String(localized: "status.fit", defaultValue: "Fit") + " \(Format.percent(effectiveViewport.scale / unitScale * 100))"
-                       : Format.percent(viewport.scale / unitScale * 100)
+        let scale = viewport.isFit ? effectiveViewport.scale : viewport.scale
+        var text = Format.percent(scale / unitScale * 100)
+        if viewport.isFit { text = String(localized: "status.fit", defaultValue: "Fit") + " " + text }
+        // At the other unit's 100% (unless it is this one's, on a screen drawn at 1×): "67% (100% Pixel)". Point and
+        // Pixel stay untranslated, as in Settings.
+        let other = otherUnitScale
+        if abs(scale - other) < other * 0.001 && abs(other - unitScale) > unitScale * 0.001 {
+            text += " (\(Format.percent(100)) " + (settings.renderUnit.other == .pixel ? "Pixel" : "Point") + ")"
+        }
+        return text
     }
 
     // MARK: Commands
@@ -784,6 +804,19 @@ final class ViewerController: NSObject, NSWindowDelegate {
         resizeWindowToImage()
     }
 
+    /// Another screen, or another "looks like" size on this one: Pixel mode's 100% follows the panel (§3).
+    func windowDidChangeScreen(_ notification: Notification) {
+        unitMayHaveChanged()
+    }
+
+    func unitMayHaveChanged() {
+        PanelPixels.invalidate()
+        guard meta != nil else { return }
+        resizeWindowToImage(zoom: viewport.isFit ? nil : viewport.scale / unitScale)
+        updateStatus()
+        metalView.setNeedsRender()
+    }
+
     // MARK: Scene
 
     func scene(viewSize: CGSize) -> [Quad] {
@@ -826,6 +859,17 @@ final class ViewerController: NSObject, NSWindowDelegate {
     func performScriptAction(_ name: String) throws {
         switch name {
         case "hover": mouseMoved()
+        case let name where name.hasPrefix("panel-ratio:"):
+            // panel-ratio:<r> — panel pixels per device pixel (0.75: a 4K panel at "looks like 2560×1440");
+            // panel-ratio:screen — the real screen's.
+            let value = name.dropFirst("panel-ratio:".count)
+            if value == "screen" {
+                panelRatioOverride = nil
+            } else {
+                guard let ratio = Double(value), ratio > 0 else { throw ScriptError.message("bad \(name)") }
+                panelRatioOverride = ratio
+            }
+            unitMayHaveChanged()
         case "unhover": mouseExited()
         case "click": toggleStatusPin()
         case "thumbs":
