@@ -160,9 +160,9 @@ App chỉ được coi là xong khi mọi dòng dưới đây có kết quả. D
 
 **Mỗi lần ra bản:**
 1. Tăng `VERSION` trong `Scripts/bundle.sh`, chạy `Scripts/check.sh`.
-2. Chạy `Scripts/dmg.sh` để có `build/ViVuView-<phiên bản>.dmg`.
-3. Tạo tag `v<phiên bản>` và GitHub release, đính kèm DMG. Tên tag và tên file phải khớp `url` trong cask.
-4. Chạy `Scripts/cask.sh --tap <clone tap>`, sau đó commit và push repo tap.
+2. Chạy `Scripts/dmg.sh` để có `build/ViVuView-<phiên bản>.dmg` (universal). Muốn bộ cài nhỏ hơn thì `Scripts/dmg.sh --arch split` ra `-arm64.dmg` và `-x86_64.dmg`; `--arch all` ra cả ba (TECH_SPEC §1).
+3. Tạo tag `v<phiên bản>` và GitHub release, đính kèm DMG (bản tách thì cả hai). Tên tag và tên file phải khớp `url` trong cask.
+4. Chạy `Scripts/cask.sh --tap <clone tap>` (bản tách: thêm `--split`), sau đó commit và push repo tap.
 
 **Người dùng nâng cấp:** `brew upgrade` (Homebrew tự chạy `brew update` để kéo cask mới từ tap), hoặc chỉ app này: `brew upgrade --cask vivuview`. Sau khi tap có bản mới, `brew outdated` liệt kê app. App không tự kiểm tra bản mới (không thêm thư viện ngoài như Sparkle), nên người dùng chỉ biết có bản mới qua `brew`. Cài đặt của người dùng nằm trong `~/Library/Preferences`, nâng cấp không đụng tới.
 

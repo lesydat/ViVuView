@@ -1,13 +1,29 @@
 #!/usr/bin/env bash
 # Build ViVuView as a universal (arm64 + x86_64) release .app in build/ViVuView.app.
+# --arch arm64|x86_64 thins it to one architecture afterwards (Scripts/thin.sh), for a smaller download.
 # See docs/TECH_SPEC.md §1.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+THIN_ARCH=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --arch)
+            THIN_ARCH="${2:-}"
+            case "$THIN_ARCH" in
+                arm64|x86_64) ;;
+                universal) THIN_ARCH="" ;;
+                *) echo "error: --arch takes arm64, x86_64 or universal" >&2; exit 2 ;;
+            esac
+            shift 2 ;;
+        *) echo "usage: $0 [--arch arm64|x86_64|universal]" >&2; exit 2 ;;
+    esac
+done
+
 APP_NAME="ViVuView"
 BUNDLE_ID="app.vivuview.ViVuView"
-VERSION="0.9.0"
+VERSION="0.10.0"
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 MIN_MACOS="14.0"
 ARCH_FLAGS=(--arch arm64 --arch x86_64)
@@ -116,5 +132,9 @@ if [[ -n "$NON_SYSTEM" ]]; then
     exit 1
 fi
 echo "==> linked libraries: system only"
+
+if [[ -n "$THIN_ARCH" ]]; then
+    Scripts/thin.sh "$APP" "$THIN_ARCH"
+fi
 
 echo "==> done: $APP"
