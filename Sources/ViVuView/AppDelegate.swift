@@ -44,10 +44,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { await bench.run(arguments: arguments) }
             return
         }
-        if let url = pendingOpen ?? Self.fileArguments(arguments).first {
-            viewer.open(url)
+        // Launched to open a file (Finder sends it after this method, so `pendingOpen` is often still empty):
+        // the window waits for the picture instead of flashing empty first.
+        let url = pendingOpen ?? Self.fileArguments(arguments).first
+        let launchedForFile = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool == false
+        if url != nil || launchedForFile {
+            viewer.showWhenLoaded()
+            if let url { viewer.open(url) }
+        } else {
+            viewer.show()
         }
-        viewer.show()
         NSApp.activate()
 
         if let scriptPath = Self.value(after: "--script", in: arguments) {

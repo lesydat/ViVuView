@@ -6,6 +6,9 @@ import ViVuCore
 /// the new image is presented on screen (`MTLDrawable.addPresentedHandler`).
 ///
 ///   --bench-navigate <folder> [--count N]   browse the folder in three rhythms, print p50/p95/max
+///   --bench-tap <folder> [--interval ms] [--settle s]
+///                                           tap → (with the transition) every `interval` ms once, `settle` s after the
+///                                           first image: per tap how late it ran and its first frame; main-thread stalls
 ///   --bench-open <file>                     time from process start to first and to sharp frame
 ///   --bench-idle <file>                     CPU use while showing a still image for 10 s
 ///   --bench-zoom <file> [--wait s]          large image: detail ready, 100% sharp and fully tiled (after `wait` s
@@ -90,7 +93,11 @@ final class BenchRunner {
     func run(arguments: [String]) async {
         // Measure decode-and-show latency, not the deliberate transition animation.
         viewer.settings.transition = .none
-        if let folder = AppDelegate.value(after: "--bench-navigate", in: arguments) {
+        if let folder = AppDelegate.value(after: "--bench-tap", in: arguments) {
+            await tap(folder: URL(fileURLWithPath: folder),
+                      interval: AppDelegate.value(after: "--interval", in: arguments).flatMap(Double.init) ?? 250,
+                      settle: AppDelegate.value(after: "--settle", in: arguments).flatMap(Double.init) ?? 1)
+        } else if let folder = AppDelegate.value(after: "--bench-navigate", in: arguments) {
             let count = AppDelegate.value(after: "--count", in: arguments).flatMap(Int.init) ?? 300
             await navigate(folder: URL(fileURLWithPath: folder), count: count)
         } else if let file = AppDelegate.value(after: "--bench-open", in: arguments) {
@@ -181,6 +188,43 @@ final class BenchRunner {
                      repeats, elapsed, latencies.count, repeats - latencies.count, overFrame))
         print("C  key repeat latency:         \(Self.stats(latencies)); decodes queued at end: \(queued)")
         print("footprint end: \(MemoryFootprint.megabytes(MemoryFootprint.current()))")
+    }
+
+    /// Taps → through the folder every `interval` ms (with the transition, like a key press that is not a repeat):
+    /// how late each tap ran on the main thread, when its image first showed, and main-thread stalls.
+    private func tap(folder: URL, interval: Double, settle: Double) async {
+        guard let entries = try? FolderIndex.scan(folder, sort: .name, ascending: true), entries.count > 1 else { return }
+        viewer.settings.transition = .slideFade
+        viewer.open(entries[0].url)
+        await viewer.waitForLoad()
+        try? await Task.sleep(for: .seconds(settle))
+        var stalls: [(at: CFTimeInterval, ms: Double)] = []
+        var last = CACurrentMediaTime()
+        let monitor = Timer(timeInterval: 0.005, repeats: true) { _ in
+            let now = CACurrentMediaTime()
+            if now - last > 0.05 { stalls.append((now, (now - last) * 1000)) }
+            last = now
+        }
+        RunLoop.main.add(monitor, forMode: .common)
+        let start = CACurrentMediaTime()
+        var steps: [(name: String, planned: CFTimeInterval, ran: CFTimeInterval, id: UUID, index: Int?)] = []
+        for (i, entry) in entries.enumerated().dropFirst() {
+            let planned = start + Double(i - 1) * interval / 1000
+            let wait = planned - CACurrentMediaTime()
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            let id = expect(entry.url, sharp: false)
+            let ran = CACurrentMediaTime()
+            viewer.navigate(by: 1, animated: true)
+            steps.append((entry.url.lastPathComponent, planned, ran, id, viewer.nav.index))
+        }
+        try? await Task.sleep(for: .seconds(8))
+        monitor.invalidate()
+        for step in steps {
+            let shown = results.removeValue(forKey: step.id).map { String(format: "%6.0f ms", ($0 - step.ran) * 1000) } ?? " skipped"
+            print(String(format: "t=%6.0f  late %5.0f ms  index %@  first frame %@  %@", (step.ran - start) * 1000,
+                         (step.ran - step.planned) * 1000, step.index.map(String.init) ?? "-", shown, step.name))
+        }
+        for stall in stalls { print(String(format: "main thread stall %5.0f ms ending at t=%6.0f", stall.ms, (stall.at - start) * 1000)) }
     }
 
     private func waitNeighbourReady(_ entries: [FolderEntry], _ i: Int) async {

@@ -73,6 +73,8 @@ extension ViewerController {
         }
         NSDocumentController.shared.noteNewRecentDocumentURL(url)
         centerOnNextResize = true
+        // Nothing on screen yet: the empty window's hint ("Drop an image here…") goes while the file loads.
+        if texture == nil && lastError == nil { messageView.message = "" }
         if folder != nav.folder {
             nav.folder = folder
             nav.slots.values.forEach { $0.ticket?.cancel() }

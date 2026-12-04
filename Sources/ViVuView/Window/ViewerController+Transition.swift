@@ -169,6 +169,13 @@ extension ViewerController {
         }
         metalView.renderNow(synchronously: true)
         window.alphaValue = 1
+        hideOverlayLater()
+    }
+
+    /// Orders the overlay out once the main window shows the same picture, unless a new change took it over
+    /// meanwhile. Not at once: a key tapped before the transition ended would order it out and straight back in,
+    /// and its first frame then waited a second for a drawable on the main thread (docs/TECH_SPEC.md §6).
+    private func hideOverlayLater() {
         let overlay = fx.overlay
         DispatchQueue.main.asyncAfter(deadline: .now() + Tuning.transitionOverlayLinger) { [weak self] in
             guard self?.fx.transition == nil else { return }
@@ -187,9 +194,12 @@ extension ViewerController {
         }
         fx.animation = nil
         fx.transition = nil
+        guard !transition.inMainView else { metalView.setNeedsRender(); return }
+        // Like `endTransition`: the main window shows its picture before the overlay goes (and the overlay stays up
+        // for the change that usually follows at once).
+        metalView.renderNow(synchronously: true)
         window.alphaValue = 1
-        fx.overlay?.hide()
-        metalView.setNeedsRender()
+        hideOverlayLater()
     }
 
     var isTransitioning: Bool { fx.transition != nil }

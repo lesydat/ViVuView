@@ -111,6 +111,9 @@ public enum Tuning {
     public static let zoomBadgeDuration = 1.0
     /// The spinner in the middle of the picture shows once a wait for pixels lasted this long (docs/UI_SPEC.md §11).
     public static let loadingSpinnerDelay = 0.3
+    /// Launched to open a file (Finder): the window waits this long at most for the first picture before it shows
+    /// empty with the spinner. Shown at once, the empty window flashed before every image (docs/UI_SPEC.md §11).
+    public static let launchRevealTimeout = 1.0
     /// Dark halo around the bars' white text (alpha, blur radius in points), readable over light pictures too:
     /// the first value with the bars' darkness at 0%, the second at 80%, in between linearly. Two shadows are
     /// stacked (a tight one on each text or symbol view, a wider one over all of them), both with this alpha.

@@ -8,9 +8,11 @@ import ViVuRender
 @MainActor
 final class TransitionOverlay {
     let window: NSWindow
-    let view: MetalView
+    private(set) var view: MetalView
+    private let renderer: Renderer
 
     init(renderer: Renderer) {
+        self.renderer = renderer
         window = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -22,12 +24,24 @@ final class TransitionOverlay {
         window.contentView = view
     }
 
-    /// Covers `screen` and sits just above `parent`.
+    /// Covers `screen` and sits just above `parent`. Keys tapped faster than the transition used to leave the overlay's
+    /// layer without a free drawable, and `nextDrawable` then held the main thread for its whole one-second timeout
+    /// (docs/TECH_SPEC.md §6). So: still up (the next change came before it was ordered out), its frame is not
+    /// presented with the transaction; coming back, it gets a fresh layer, since drawables presented to the old one
+    /// shortly before it was ordered out can stay out of reach that long.
     func show(on screen: NSScreen, above parent: NSWindow) {
         if window.frame != screen.frame { window.setFrame(screen.frame, display: false) }
+        let wasVisible = window.isVisible
+        if !wasVisible {
+            let fresh = MetalView(renderer: renderer, transparent: true)
+            fresh.sceneProvider = view.sceneProvider
+            view.stopAnimating()
+            window.contentView = fresh
+            view = fresh
+        }
         window.level = parent.level
         window.order(.above, relativeTo: parent.windowNumber)
-        view.renderNow(synchronously: true)
+        view.renderNow(synchronously: !wasVisible)
     }
 
     func hide() {

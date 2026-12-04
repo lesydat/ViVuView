@@ -29,7 +29,7 @@ Sources/
     Input/      KeyBindings.swift, TrackpadController.swift
     Overlay/    OverlayBackground.swift, TitleBarOverlay.swift, StatusBar.swift, FilmstripPanel.swift,
                 GalleryLayer.swift, InfoPanel.swift (SwiftUI), SettingsWindow.swift (SwiftUI)
-    Debug/      ScriptRunner.swift (--script), BenchRunner.swift (--bench-navigate, --bench-open)
+    Debug/      ScriptRunner.swift (--script), BenchRunner.swift (--bench-navigate, --bench-tap, --bench-open, …)
   ViVuBench/                  executable `vivu-bench`: đo riêng phần decode, không cần cửa sổ
 Tests/ViVuCoreTests/          Swift Testing, fixture sinh bằng code
 Tests/ViVuRenderTests/        test ảnh mẫu (vẽ ngoài màn hình, so pixel)
@@ -294,7 +294,8 @@ Bắt đầu decode ngay trong `application(_:open:)`, song song với tạo c�
 Hành vi nhìn thấy mô tả ở UI_SPEC mục 4. Cách làm:
 - `TransitionOverlay`: một `NSWindow` không viền, trong suốt, `ignoresMouseEvents = true`, phủ toàn bộ `frame` của màn hình hiện tại, nằm ngay trên cửa sổ chính, chứa một `MetalView` dùng chung `Renderer`.
 - Bắt đầu: overlay vẽ ảnh cũ đúng vị trí cửa sổ đang đứng (1 frame), rồi cửa sổ chính đặt `alphaValue = 0`. Trong lúc chạy, overlay vẽ 2 quad: ảnh cũ trượt ra một phía và giảm alpha; ảnh mới (texture tốt nhất của slot đích) trượt vào từ phía kia và tăng alpha, kích thước nội suy về khung fit của nó.
-- Kết thúc: cửa sổ chính nhận frame mới + vẽ đồng bộ ảnh mới, `alphaValue = 1`, overlay `orderOut`. Hai việc nằm trong cùng một `CATransaction` để không chớp.
+- Kết thúc: cửa sổ chính nhận frame mới + vẽ đồng bộ ảnh mới, `alphaValue = 1`, overlay `orderOut` sau `Tuning.transitionOverlayLinger` (hai khung 60 Hz, hai cửa sổ cùng một hình nên không chớp), trừ khi một lần chuyển mới đã dùng lại nó.
+- Bấm phím nhanh hơn hiệu ứng: trước đây lớp Metal của overlay có lúc hết drawable, và `nextDrawable` giữ main thread trọn một giây (hết hạn chờ), các phím bấm sau đó trễ tới 0,8 s; hay gặp khi lướt qua ảnh nặng (vài chục MP), lúc GPU và bộ nhớ đang bận. Hai đường dẫn tới đó: overlay bị `orderOut` rồi hiện lại ngay (bấm khi hiệu ứng chưa xong, hoặc đúng lúc nó vừa xong) và khung đầu vẽ đồng bộ (`presentsWithTransaction`). Nay: (1) bấm khi hiệu ứng chưa xong (`finishTransitionNow`) làm như lúc kết thúc, overlay chỉ `orderOut` sau khoảng nán, nên lần chuyển kế dùng lại nó khi nó còn đang hiện; (2) overlay còn đang hiện thì khung đầu của lần chuyển mới không vẽ đồng bộ; (3) overlay hiện lại sau khi đã `orderOut` thì nhận `MetalView` (lớp Metal) mới. Đo bằng `--bench-tap` (docs/BENCH.md): (1)+(2) còn khựng ở lượt bấm trúng lúc overlay vừa ẩn (1/16 lượt), (2) đơn lẻ 6/6, (3) đơn lẻ 4/16; cả ba: 0/32. Một khung trống vẽ ngay trước `orderOut` (để overlay không nán lại khung đang trượt dở) cũng gây khựng, nên không vẽ.
 - Tiến độ `t ∈ [0,1]` do ngón tay điều khiển (trackpad) hoặc do animation theo thời gian (phím, thả tay). Huỷ giữa chừng thì chạy ngược về 0.
 - Ở fullscreen không cần overlay: vẽ 2 quad ngay trong view chính.
 - Tắt hiệu ứng trong Settings → đổi tức thì.
@@ -366,6 +367,7 @@ Bốn lớp kiểm, từ tự động tới thử tay. Kết quả tổng hợp 
 
 - **Trong app thật (số dùng để so với PLAN mục 3):**
   - `--bench-navigate <thư mục>`: app mở cửa sổ, tự chuyển ảnh 500 lần ở 3 nhịp (từng ảnh có nghỉ, liên tục, nhịp lặp phím), đo từ lúc nhận sự kiện tới lúc drawable được trình chiếu (`MTLDrawable.addPresentedHandler`; trên macOS 27 `presentedTime` luôn bằng 0 nên dùng đồng hồ tại lúc handler chạy, sai lệch dưới 1 khung); in p50/p95/max và số frame rớt.
+  - `--bench-tap <thư mục> [--interval ms] [--settle s]`: bấm → (có hiệu ứng, như nhấn phím không giữ) qua cả thư mục mỗi `interval` ms, bắt đầu `settle` s sau khi ảnh đầu nạp xong; in mỗi lần bấm chạy trễ bao lâu trên main thread, khung đầu của ảnh đó, và mọi lần main thread bị chặn quá 50 ms.
   - `--bench-open <file>`: thời gian từ `application(_:open:)` tới frame đầu và tới frame sắc nét.
 - **Không cửa sổ (`vivu-bench`, để tách riêng phần decode):** `decode <file>`, `huge <file>` (fit-decode nguội/ấm, thời gian đọc vùng ở 100%).
 - **Bộ nhớ:** mọi bench in `phys_footprint` đỉnh (`task_info`).
