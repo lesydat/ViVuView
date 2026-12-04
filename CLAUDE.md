@@ -20,9 +20,9 @@ Dữ liệu thử: `swift run -c release vivu-bench make-fixtures <thư mục ng
 swift build                      # debug (cần Vendor/: chạy Scripts/build-libtiff.sh một lần)
 swift test                       # Swift Testing: ViVuCoreTests, ViVuRenderTests
 Scripts/build-libtiff.sh         # libtiff/libjpeg-turbo/zstd tĩnh universal vào Vendor/ (cần cmake; bundle.sh tự gọi)
-Scripts/bundle.sh                # build/ViVuView.app, universal arm64 + x86_64, ký ad-hoc, kiểm otool -L
-Scripts/dmg.sh [--no-build]      # bundle.sh rồi đóng build/ViVuView-<phiên bản>.dmg (kéo thả vào Applications)
-Scripts/cask.sh [--tap <thư mục>] # cask Homebrew cho tap riêng (version, sha256 từ DMG; postflight gỡ quarantine)
+Scripts/bundle.sh [--arch arm64|x86_64]  # build/ViVuView.app, universal arm64 + x86_64, ký ad-hoc, kiểm otool -L; --arch cắt còn một kiến trúc (Scripts/thin.sh)
+Scripts/dmg.sh [--no-build] [--arch arm64|x86_64|split|all]  # bundle.sh rồi đóng build/ViVuView-<phiên bản>[-<arch>].dmg (kéo thả vào Applications); split ra cả hai bản một kiến trúc, all ra cả ba
+Scripts/cask.sh [--split] [--tap <thư mục>] # cask Homebrew cho tap riêng (version, sha256 từ DMG; postflight gỡ quarantine); --split: một cask cho hai DMG tách
 build/ViVuView.app/Contents/MacOS/ViVuView --script Tests/Scripts/smoke.txt          # smoke, ghi build/smoke/*.png
 arch -x86_64 build/ViVuView.app/Contents/MacOS/ViVuView --script Tests/Scripts/smoke.txt  # lát Intel qua Rosetta
 Scripts/strings.sh               # cập nhật Resources/Localizable.xcstrings từ mã nguồn, liệt kê chuỗi thiếu bản dịch ở từng ngôn ngữ (12 ngôn ngữ, UI_SPEC §12)
