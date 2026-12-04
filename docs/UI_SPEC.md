@@ -351,6 +351,7 @@ Chọn những loại file mà bấm đúp trong Finder sẽ mở bằng ViVuVie
 ## 11. Trạng thái đặc biệt
 
 - **Chưa mở ảnh:** cửa sổ 480×320pt nền đen giữa màn hình, dòng chữ "Kéo ảnh vào đây, bấm đúp hoặc ⌘O để mở". Nhấn đúp vào cửa sổ trống mở hộp chọn file (như ⌘O).
+- **Mở app bằng một file (bấm đúp trong Finder, kéo vào Dock, dòng lệnh):** cửa sổ chưa hiện cho tới khi ảnh đầu tiên (hoặc thông báo lỗi) sẵn sàng, rồi hiện luôn đúng cỡ ảnh, giữa màn hình; không còn cửa sổ trống 480×320 nháy lên trước. Chờ quá `Tuning.launchRevealTimeout` (1 s, ảnh rất nặng) thì cửa sổ hiện trống với vòng xoay rồi co theo ảnh khi xong. Không dùng màn hình chờ (splash) có logo: app macOS không có, và nó chỉ thêm một khung nữa trước ảnh. Đang nạp file thì cửa sổ trống không ghi dòng gợi ý "Kéo ảnh vào đây…".
 - **Đang nạp, chưa có hình nào:** giữ ảnh cũ; status bar ghi tên file mới + `đang nạp…`. Nếu quá 300ms: vòng xoay ở giữa (dưới).
 - **Vòng xoay ở giữa** (giữa vùng ảnh, một cung trắng 22pt vừa quay đều vừa dài ra rồi ngắn lại, không có nền, quầng tối quanh nét như chữ trên thanh; vòng xoay hệ thống màu xám nhạt, khó thấy trên ảnh sáng). Hiện khi người dùng đang chờ điểm ảnh quá 300ms:
   - ảnh đang xem chưa nạp xong (`đang nạp…`), dù đang thấy ảnh cũ, thumbnail mờ hay cửa sổ trống. Đổi ảnh thì 300ms tính lại từ đầu, nên giữ phím lướt qua ảnh chưa nạp không làm vòng xoay nháy;

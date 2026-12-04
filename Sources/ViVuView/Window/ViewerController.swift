@@ -47,6 +47,8 @@ final class ViewerController: NSObject, NSWindowDelegate {
     var info: ImageInfo?
     private var loadWaiters: [CheckedContinuation<Void, Never>] = []
     var isLoading = false
+    /// The window waits for the first picture before it shows (`showWhenLoaded`).
+    private var revealPending = false
     var lastError: String?
     /// Folder, position and decoded neighbours (ViewerController+Navigation.swift).
     let nav = NavigationState()
@@ -153,9 +155,24 @@ final class ViewerController: NSObject, NSWindowDelegate {
     }
 
     func show() {
+        revealPending = false
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(content)
         layoutInfoPanel()
+        // The first frame goes out with the window (hidden until now, its layer may hold nothing yet).
+        metalView.renderNow(synchronously: true)
+    }
+
+    /// Launched to open a file: the window shows with the first picture (or error) instead of empty, unless that
+    /// takes longer than `Tuning.launchRevealTimeout` (docs/UI_SPEC.md §11). The file may arrive after this call
+    /// (Finder sends it after launch finished); `finishLoad` shows the window.
+    func showWhenLoaded() {
+        revealPending = true
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(Tuning.launchRevealTimeout))
+            guard let self, revealPending else { return }
+            show()
+        }
     }
 
     // MARK: Opening
@@ -224,6 +241,7 @@ final class ViewerController: NSObject, NSWindowDelegate {
 
     func finishLoad() {
         isLoading = false
+        if revealPending { show() }
         let waiters = loadWaiters
         loadWaiters = []
         waiters.forEach { $0.resume() }
