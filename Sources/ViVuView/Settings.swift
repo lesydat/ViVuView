@@ -156,7 +156,7 @@ final class Settings {
     init(defaults: UserDefaults) {
         self.defaults = defaults
         func value<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
-            defaults.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
+            defaults.string(forKey: key).flatMap { T(rawValue: $0) } ?? fallback
         }
         func bool(_ key: String, _ fallback: Bool) -> Bool { defaults.object(forKey: key) as? Bool ?? fallback }
         func double(_ key: String, _ fallback: Double, in range: ClosedRange<Double>) -> Double {
