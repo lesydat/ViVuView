@@ -198,14 +198,8 @@ final class BenchRunner {
         viewer.open(entries[0].url)
         await viewer.waitForLoad()
         try? await Task.sleep(for: .seconds(settle))
-        var stalls: [(at: CFTimeInterval, ms: Double)] = []
-        var last = CACurrentMediaTime()
-        let monitor = Timer(timeInterval: 0.005, repeats: true) { _ in
-            let now = CACurrentMediaTime()
-            if now - last > 0.05 { stalls.append((now, (now - last) * 1000)) }
-            last = now
-        }
-        RunLoop.main.add(monitor, forMode: .common)
+        let monitor = StallMonitor()
+        monitor.start()
         let start = CACurrentMediaTime()
         var steps: [(name: String, planned: CFTimeInterval, ran: CFTimeInterval, id: UUID, index: Int?)] = []
         for (i, entry) in entries.enumerated().dropFirst() {
@@ -218,13 +212,13 @@ final class BenchRunner {
             steps.append((entry.url.lastPathComponent, planned, ran, id, viewer.nav.index))
         }
         try? await Task.sleep(for: .seconds(8))
-        monitor.invalidate()
+        monitor.stop()
         for step in steps {
             let shown = results.removeValue(forKey: step.id).map { String(format: "%6.0f ms", ($0 - step.ran) * 1000) } ?? " skipped"
             print(String(format: "t=%6.0f  late %5.0f ms  index %@  first frame %@  %@", (step.ran - start) * 1000,
                          (step.ran - step.planned) * 1000, step.index.map(String.init) ?? "-", shown, step.name))
         }
-        for stall in stalls { print(String(format: "main thread stall %5.0f ms ending at t=%6.0f", stall.ms, (stall.at - start) * 1000)) }
+        for stall in monitor.stalls { print(String(format: "main thread stall %5.0f ms ending at t=%6.0f", stall.ms, (stall.at - start) * 1000)) }
     }
 
     private func waitNeighbourReady(_ entries: [FolderEntry], _ i: Int) async {
@@ -382,5 +376,33 @@ final class BenchRunner {
         getrusage(RUSAGE_SELF, &usage)
         return Double(usage.ru_utime.tv_sec) + Double(usage.ru_utime.tv_usec) / 1e6
             + Double(usage.ru_stime.tv_sec) + Double(usage.ru_stime.tv_usec) / 1e6
+    }
+}
+
+/// Main-thread gaps over 50 ms (`--bench-tap`), seen by a 5 ms timer on the main run loop.
+@MainActor
+private final class StallMonitor {
+    private(set) var stalls: [(at: CFTimeInterval, ms: Double)] = []
+    private var last = CACurrentMediaTime()
+    private var timer: Timer?
+
+    func start() {
+        last = CACurrentMediaTime()
+        let timer = Timer(timeInterval: 0.005, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func tick() {
+        let now = CACurrentMediaTime()
+        if now - last > 0.05 { stalls.append((now, (now - last) * 1000)) }
+        last = now
     }
 }
