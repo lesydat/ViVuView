@@ -133,11 +133,14 @@ final class ScriptRunner {
             try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
             print("snapshot: \(path)")
         case .copyFile(let from, let to):
-            // Files changing on disk under the viewer (folder watcher tests).
+            // Files changing on disk under the viewer (folder watcher tests). The name is stored as the script spells
+            // it: FileManager would store "Bảng.png" decomposed (NFD), browsers store it precomposed (m22).
             let destination = URL(fileURLWithPath: to)
             try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? FileManager.default.removeItem(at: destination)
-            try FileManager.default.copyItem(at: URL(fileURLWithPath: from), to: destination)
+            guard copyfile(from, to, nil, copyfile_flags_t(COPYFILE_ALL)) == 0 else {
+                throw ScriptError.message("copy-file \(from): \(String(cString: strerror(errno)))")
+            }
         case .removeFile(let path):
             try? FileManager.default.removeItem(at: URL(fileURLWithPath: path))
         case .expect(let text):

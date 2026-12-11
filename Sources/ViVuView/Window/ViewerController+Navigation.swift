@@ -49,6 +49,9 @@ final class NavigationState {
     var thumbTask: Task<Void, Never>?
     /// The slot whose pixels are on screen (may lag behind `index` until it decodes).
     var shownURL: URL?
+    /// URLs of this folder's files that came from outside (`open`: Finder, drop, ⌘O), as given. Scans keep them
+    /// (`FolderIndex.keepingURLs`), so every URL in the list, the slots and the thumbnails stays the same one.
+    var openedURLs: [URL] = []
 
     var currentURL: URL? { index.flatMap { entries.indices.contains($0) ? entries[$0].url : nil } }
 }
@@ -82,6 +85,7 @@ extension ViewerController {
             nav.entries = [FolderEntry(url: url, fileSize: 0, modified: .distantPast, created: .distantPast)]
             nav.all = nav.entries
             nav.index = 0
+            nav.openedURLs = [url]
             nav.watcher = FolderWatcher(folder: folder) { [weak self] in self?.rescanFolder() }
             scanFolder(keeping: url)
         } else if let i = nav.entries.firstIndex(where: { $0.url.path == url.path }) {
@@ -90,6 +94,7 @@ extension ViewerController {
             nav.entries.append(FolderEntry(url: url, fileSize: 0, modified: .distantPast, created: .distantPast))
             nav.all = nav.entries
             nav.index = nav.entries.count - 1
+            nav.openedURLs.append(url)
             scanFolder(keeping: url)
         }
         nav.direction = 1
@@ -103,10 +108,13 @@ extension ViewerController {
         let own = appOrder
         let followFinder = settings.sortFollowsFinder
         let asked = nav.currentURL ?? url
+        // A Finder URL may spell "Bảng.png" in another Unicode form than the scan: the file keeps the URL it was opened
+        // with, or the decode keyed by it would never land (docs/TECH_SPEC.md §5.1).
+        let opened = nav.openedURLs
         nav.scanTicket = scheduler.submit(.background, priority: .veryHigh, work: { _ in
             let finder = followFinder ? FinderOrder.order(for: folder) : nil
             let order = finder ?? own
-            let entries = try FolderIndex.scan(folder, order: order)
+            let entries = FolderIndex.keepingURLs(opened, in: try FolderIndex.scan(folder, order: order))
             // A file opened by hand may not be one the scan lists (unknown extension): it stays while it exists.
             let listed = entries.contains { $0.url.path == asked.path }
             return (entries, listed || FileManager.default.fileExists(atPath: asked.path), order, finder != nil)
@@ -135,14 +143,6 @@ extension ViewerController {
             nav.all = all
             nav.entries = entries
             nav.index = found ?? min(nav.index ?? 0, entries.count - 1)
-            // Keep the slots of files already decoded under the URL the scan now uses.
-            for entry in all where nav.slots[entry.url] == nil {
-                if let old = nav.slots.first(where: { $0.key.path == entry.url.path }) {
-                    nav.slots[old.key] = nil
-                    nav.slots[entry.url] = old.value
-                    if nav.shownURL?.path == entry.url.path { nav.shownURL = entry.url }
-                }
-            }
             // Filmstrip and gallery first: they index `nav.entries` and must not draw with the old list.
             folderChanged()
             // The file being viewed was deleted or renamed: its neighbour takes its place (docs/TECH_SPEC.md §10).

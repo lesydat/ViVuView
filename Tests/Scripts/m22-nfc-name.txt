@@ -1,0 +1,21 @@
+# A name stored precomposed (NFC, as browsers save "Bảng tham chiếu.png") opened by its path, as Finder hands it over
+# (a URL made from a path spells it decomposed): the picture turns sharp instead of staying on its thumbnail with the
+# spinner. The picture is large so its decode ends after the folder scan, the order that lost it.
+remove-file build/smoke/m22
+make-fixture build/fixtures/m22/large.png 4000x3000
+copy-file build/fixtures/m22/large.png build/smoke/m22/Bảng-tham-chiếu.png
+copy-file Tests/Fixtures/orientation-1.jpg build/smoke/m22/a.jpg
+open build/smoke/m22/Bảng-tham-chiếu.png
+expect-loaded
+wait 400
+expect pos=2/2
+expect spinner=false
+# Away and back: the same file under the same URL, sharp at once.
+key left
+expect pos=1/2
+key right
+expect pos=2/2
+expect-loaded
+expect spinner=false
+snapshot build/smoke/m22-nfc-name.png
+quit

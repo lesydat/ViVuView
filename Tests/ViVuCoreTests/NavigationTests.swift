@@ -34,6 +34,36 @@ import Testing
         #expect(names == ["2.jpg", "10.JPG", "x.heic"])
     }
 
+    /// A browser saves "Bảng.png" precomposed (NFC); Finder hands over a URL made from the path, which is decomposed.
+    @Test func scanKeepsTheURLAFileWasOpenedWith() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("vivu-nfc-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let name = "Bảng tham chiếu.png".precomposedStringWithCanonicalMapping
+        // POSIX keeps the bytes as given (FileManager's path APIs would store the name decomposed).
+        for file in [name, "a.png"] {
+            let fd = open(dir.path + "/" + file, O_CREAT | O_WRONLY, 0o644)
+            #expect(fd >= 0)
+            close(fd)
+        }
+        let scanned = try FolderIndex.scan(dir, sort: .name, ascending: true)
+        // The real folder path (the scan resolves /var to /private/var, as Finder's URLs do).
+        let folder = try #require(scanned.first).url.deletingLastPathComponent().path
+        let opened = URL(fileURLWithPath: folder + "/" + name)
+        let raw = try #require(scanned.first { $0.url.path == opened.path })
+        // The case this guards: same file, same path, yet two URLs that are not equal.
+        #expect(raw.url != opened)
+
+        // A file no longer there changes nothing; the others keep the scan's URLs.
+        let gone = URL(fileURLWithPath: folder + "/gone.png")
+        let kept = FolderIndex.keepingURLs([gone, opened], in: scanned)
+        #expect(kept.count == scanned.count)
+        #expect(kept.map(\.url).contains(opened))
+        #expect(kept.first { $0.url == opened }?.fileSize == raw.fileSize)
+        #expect(kept.first { $0.name == "a.png" }?.url == scanned.first { $0.name == "a.png" }?.url)
+        #expect(FolderIndex.keepingURLs([], in: scanned) == scanned)
+    }
+
     @Test func preloadOrderFavoursTheBrowsingDirection() {
         let plan = PreloadPlanner.plan(index: 10, count: 100, direction: 1, perSide: 2, wrap: false)
         #expect(plan.screen == [10, 11, 12, 9, 13, 8])
